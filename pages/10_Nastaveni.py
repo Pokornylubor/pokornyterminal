@@ -76,8 +76,6 @@ t = {
         "save_btn": "Uložit veškeré nastavení a synchronizovat na GitHub",
         "saved_msg": "Globální konfigurace (jazyk, modely) bezpečně uložena na GitHub.",
         "no_models": "Klíč nenalezen. Vložte GROQ_API_KEY do Streamlit Secrets.",
-        "future_h": "Budoucí moduly",
-        "future_desc": "Připraveno pro napojení na brokery a webhooky."
     },
     "EN": {
         "title": "GLOBAL SETTINGS",
@@ -92,8 +90,6 @@ t = {
         "save_btn": "Save All Settings & Sync to GitHub",
         "saved_msg": "Global configuration (language, models) safely saved to GitHub.",
         "no_models": "Key not found. Add GROQ_API_KEY to Streamlit Secrets.",
-        "future_h": "Future Modules",
-        "future_desc": "Prepared for broker integration and webhooks."
     }
 }
 _ = t.get(current_lang, t["CZ"])
