@@ -5,6 +5,8 @@ import requests
 import json
 import os
 import sys
+import math
+from datetime import datetime
 import plotly.graph_objects as go
 
 # --- INITIAL SETUP ---
@@ -24,52 +26,84 @@ current_lang = st.session_state.get("lang", "CZ")
 # --- DICTIONARY ---
 t = {
     "CZ": {
-        "title": "OPČNÍ RADAR & SENTIMENT",
-        "desc": "ANALÝZA OPČNÍCH ŘETĚZCŮ, OPEN INTEREST A DETEKCE OPČNÍCH ZDÍ (SMART MONEY).",
+        "title": "OPČNÍ RADAR & GAMMA EXPOSURE",
+        "desc": "INSTITUCIONÁLNÍ ANALÝZA OPČNÍCH ŘETĚZCŮ, GEX (GAMMA EXPOSURE), MAX PAIN, EXPECTED MOVE A SMART MONEY FLOW.",
         "db_select": "DATABÁZE",
         "custom_tick": "VLASTNÍ TICKER",
         "loading": "STAHOVÁNÍ OPČNÍHO ŘETĚZCE...",
         "err_data": "OPČNÍ DATA PRO TENTO TICKER NEJSOU DOSTUPNÁ.",
         "exp_lbl": "EXPIRAČNÍ DATUM:",
-        "bear": "BEARISH (Trh se jistí Puts)",
-        "bull": "BULLISH (Trh sází na Calls)",
+        "zoom_lbl": "ROZSAH GRAFU KOLEM SPOT CENY (± %):",
+        "bear": "BEARISH (Puts)",
+        "bull": "BULLISH (Calls)",
         "neut": "NEUTRÁLNÍ",
         "no_sent": "NEDOSTATEK DAT",
-        "tab_dash": "RADAR DASHBOARD",
-        "tab_raw": "SUROVÝ OPČNÍ ŘETĚZEC (CHAIN)",
+        "gex_pos": "POZITIVNÍ GAMMA (Tlumení volatility)",
+        "gex_neg": "NEGATIVNÍ GAMMA (Akcelerace pohybů)",
+        "tab_dash": "OPČNÍ ZDI & PŘEHLED",
+        "tab_gex": "GEX & VOLATILITA (SKEW)",
+        "tab_uoa": "NEOBVYKLÁ AKTIVITA (FLOW)",
+        "tab_raw": "SUROVÝ ŘETĚZEC (CHAIN)",
+        "spot_lbl": "Spot Cena",
+        "exp_move_lbl": "Expected Move (ATM)",
+        "max_pain_lbl": "Max Pain",
+        "net_gex_lbl": "Net GEX (na 1% pohyb)",
         "wall_call": "Call Wall (Rezistence)",
         "wall_put": "Put Wall (Support)",
-        "chart_h": "DISTRIBUCE KONTRAKTŮ (Opční Zdi)",
+        "chart_h": "DISTRIBUCE KONTRAKTŮ (Opční Zdi & Expected Move)",
+        "gex_chart_h": "NET GAMMA EXPOSURE (GEX) PODLE STRIKU",
+        "skew_chart_h": "VOLATILITY SMILE / IV SKEW (Calls vs. Puts)",
+        "uoa_h": "NEOBVYKLÁ OPČNÍ AKTIVITA (Volume > Open Interest)",
+        "uoa_desc": "Kontrakty, kde dnešní objem (Volume) převyšuje celkový Open Interest — signál otevírání čerstvých institucionálních pozic.",
+        "uoa_empty": "Pro tuto expiraci nebyla detekována žádná výrazná neobvyklá aktivita (Vol > OI).",
         "leg_call": "Calls (Rezistence)",
         "leg_put": "Puts (Support)",
         "axis_x": "Strike Cena (USD)",
         "axis_y": "Objem kontraktů",
+        "axis_gex": "Net GEX ($M / 1% pohyb)",
+        "axis_iv": "Implikovaná volatilita (%)",
         "raw_call": "CALL OPCE (Právo nakoupit)",
         "raw_put": "PUT OPCE (Právo prodat)",
         "err_load": "Chyba při načítání opčního řetězce:",
         "src_lbl": "Zdroj dat:"
     },
     "EN": {
-        "title": "OPTIONS RADAR & SENTIMENT",
-        "desc": "OPTION CHAIN ANALYSIS, OPEN INTEREST AND WALL DETECTION (SMART MONEY).",
+        "title": "OPTIONS RADAR & GAMMA EXPOSURE",
+        "desc": "INSTITUTIONAL OPTION CHAIN ANALYSIS, GEX (GAMMA EXPOSURE), MAX PAIN, EXPECTED MOVE & SMART MONEY FLOW.",
         "db_select": "DATABASE",
         "custom_tick": "CUSTOM TICKER",
         "loading": "LOADING OPTION CHAIN...",
         "err_data": "OPTIONS DATA FOR THIS TICKER NOT AVAILABLE.",
         "exp_lbl": "EXPIRATION DATE:",
-        "bear": "BEARISH (Market hedging with Puts)",
-        "bull": "BULLISH (Market betting on Calls)",
+        "zoom_lbl": "CHART RANGE AROUND SPOT (± %):",
+        "bear": "BEARISH (Puts)",
+        "bull": "BULLISH (Calls)",
         "neut": "NEUTRAL",
         "no_sent": "INSUFFICIENT DATA",
-        "tab_dash": "RADAR DASHBOARD",
+        "gex_pos": "POSITIVE GAMMA (Vol suppression)",
+        "gex_neg": "NEGATIVE GAMMA (Trend acceleration)",
+        "tab_dash": "OPTION WALLS & OVERVIEW",
+        "tab_gex": "GEX & VOLATILITY (SKEW)",
+        "tab_uoa": "UNUSUAL ACTIVITY (FLOW)",
         "tab_raw": "RAW OPTION CHAIN",
+        "spot_lbl": "Spot Price",
+        "exp_move_lbl": "Expected Move (ATM)",
+        "max_pain_lbl": "Max Pain",
+        "net_gex_lbl": "Net GEX (per 1% move)",
         "wall_call": "Call Wall (Resistance)",
         "wall_put": "Put Wall (Support)",
-        "chart_h": "CONTRACT DISTRIBUTION (Option Walls)",
+        "chart_h": "CONTRACT DISTRIBUTION (Option Walls & Expected Move)",
+        "gex_chart_h": "NET GAMMA EXPOSURE (GEX) BY STRIKE",
+        "skew_chart_h": "VOLATILITY SMILE / IV SKEW (Calls vs. Puts)",
+        "uoa_h": "UNUSUAL OPTIONS ACTIVITY (Volume > Open Interest)",
+        "uoa_desc": "Contracts where daily Volume exceeds total Open Interest — signaling fresh institutional positioning.",
+        "uoa_empty": "No significant unusual activity (Vol > OI) detected for this expiration.",
         "leg_call": "Calls (Resistance)",
         "leg_put": "Puts (Support)",
         "axis_x": "Strike Price (USD)",
         "axis_y": "Contract Volume",
+        "axis_gex": "Net GEX ($M / 1% move)",
+        "axis_iv": "Implied Volatility (%)",
         "raw_call": "CALL OPTIONS (Right to Buy)",
         "raw_put": "PUT OPTIONS (Right to Sell)",
         "err_load": "Error loading option chain:",
@@ -100,7 +134,6 @@ data = load_data()
 all_tickers = list(dict.fromkeys(data.get("portfolio", []) + data.get("watchlist", [])))
 
 c1, c2 = st.columns([4, 2])
-
 ph_text = "Vyhledat..." if current_lang == "CZ" else "Search..."
 ph_db = "Vybrat..." if current_lang == "CZ" else "Select..."
 
@@ -109,7 +142,70 @@ sel_tick = c2.selectbox(_["db_select"], all_tickers, index=None, placeholder=ph_
 
 final_tick = custom_tick.upper().strip() if custom_tick.strip() else sel_tick
 
-@st.cache_data(ttl=300)
+# --- QUANT HELPERS ---
+def bs_gamma(S, K, T, sigma, r=0.045):
+    if S <= 0 or K <= 0 or T <= 0 or sigma <= 0.001:
+        return 0.0
+    try:
+        sqrt_t = math.sqrt(T)
+        d1 = (math.log(S / K) + (r + 0.5 * sigma * sigma) * T) / (sigma * sqrt_t)
+        pdf = math.exp(-0.5 * d1 * d1) / math.sqrt(2.0 * math.pi)
+        return pdf / (S * sigma * sqrt_t)
+    except Exception:
+        return 0.0
+
+def calc_max_pain(calls, puts):
+    strikes = sorted(set(calls["strike"].tolist() + puts["strike"].tolist()))
+    if not strikes:
+        return None
+    best_strike, min_pain = None, float("inf")
+    c_strikes = calls["strike"].values
+    c_oi = calls["openInterest"].values
+    p_strikes = puts["strike"].values
+    p_oi = puts["openInterest"].values
+
+    for k in strikes:
+        call_loss = ((k - c_strikes).clip(min=0) * c_oi).sum()
+        put_loss = ((p_strikes - k).clip(min=0) * p_oi).sum()
+        total_pain = call_loss + put_loss
+        if total_pain < min_pain:
+            min_pain = total_pain
+            best_strike = k
+    return best_strike
+
+def calc_expected_move(calls, puts, spot):
+    if not spot or spot <= 0 or calls.empty or puts.empty:
+        return None, None
+    c_idx = (calls["strike"] - spot).abs().idxmin()
+    p_idx = (puts["strike"] - spot).abs().idxmin()
+    c_row = calls.loc[c_idx]
+    p_row = puts.loc[p_idx]
+
+    c_mid = (c_row["bid"] + c_row["ask"]) / 2.0 if (c_row["bid"] > 0 and c_row["ask"] > 0) else c_row["lastPrice"]
+    p_mid = (p_row["bid"] + p_row["ask"]) / 2.0 if (p_row["bid"] > 0 and p_row["ask"] > 0) else p_row["lastPrice"]
+    straddle = float(c_mid + p_mid)
+    if straddle <= 0:
+        return None, None
+    # Standardní tržní konvence ~85 % ATM straddle (nebo 100 % hrubý straddle)
+    em_usd = straddle * 0.85
+    em_pct = (em_usd / spot) * 100.0
+    return em_usd, em_pct
+
+@st.cache_data(ttl=300, show_spinner=False)
+def fetch_spot_price(ticker):
+    try:
+        tkr = yf.Ticker(ticker)
+        p = tkr.fast_info.get("lastPrice")
+        if p and p > 0:
+            return float(p)
+        h = tkr.history(period="2d")
+        if not h.empty:
+            return float(h["Close"].iloc[-1])
+    except Exception:
+        pass
+    return None
+
+@st.cache_data(ttl=300, show_spinner=False)
 def fetch_cboe_options(ticker):
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
@@ -123,7 +219,9 @@ def fetch_cboe_options(ticker):
             r = requests.get(url, headers=headers, timeout=8)
             if r.status_code == 200:
                 payload = r.json()
-                opts = payload.get("data", {}).get("options", [])
+                d_block = payload.get("data", {})
+                spot_cboe = d_block.get("current_price") or d_block.get("close")
+                opts = d_block.get("options", [])
                 if not opts:
                     continue
                 rows = []
@@ -144,43 +242,49 @@ def fetch_cboe_options(ticker):
                             "ask": o.get("ask", 0.0) or 0.0,
                             "volume": o.get("volume", 0) or 0,
                             "openInterest": o.get("open_interest", 0) or 0,
-                            "impliedVolatility": o.get("iv", 0.0) or 0.0
+                            "impliedVolatility": o.get("iv", 0.0) or 0.0,
+                            "delta": o.get("delta", 0.0) or 0.0,
+                            "gamma": o.get("gamma", 0.0) or 0.0
                         })
                 if rows:
-                    return pd.DataFrame(rows)
+                    return pd.DataFrame(rows), (float(spot_cboe) if spot_cboe else None)
         except Exception:
             continue
-    return pd.DataFrame()
+    return pd.DataFrame(), None
 
-@st.cache_data(ttl=300)
+@st.cache_data(ttl=300, show_spinner=False)
 def get_yf_expirations(ticker):
     try:
         return list(yf.Ticker(ticker).options)
     except Exception:
         return []
 
-@st.cache_data(ttl=300)
+@st.cache_data(ttl=300, show_spinner=False)
 def get_yf_chain(ticker, exp_date):
     chain = yf.Ticker(ticker).option_chain(exp_date)
     return chain.calls.copy(), chain.puts.copy()
 
 if final_tick:
-    df_cboe = fetch_cboe_options(final_tick)
+    df_cboe, spot_price = fetch_cboe_options(final_tick)
     source_name = "CBOE Delayed Feed"
-    
+
     if not df_cboe.empty:
         expirations = sorted(df_cboe["expiration"].unique().tolist())
     else:
         source_name = "Yahoo Finance"
         expirations = get_yf_expirations(final_tick)
-    
+
+    if not spot_price:
+        spot_price = fetch_spot_price(final_tick)
+
     if not expirations:
         st.error(_["err_data"])
     else:
-        col_exp, col_src = st.columns([4, 1])
+        col_exp, col_zoom, col_src = st.columns([2.5, 2.5, 1.2])
         selected_exp = col_exp.selectbox(_["exp_lbl"], expirations)
-        col_src.caption(f"{_['src_lbl']} **{source_name}**")
-        
+        zoom_pct = col_zoom.slider(_["zoom_lbl"], min_value=5, max_value=60, value=20, step=5)
+        col_src.markdown(f"<div style='padding-top:28px; text-align:right; color:#9CA3AF; font-size:0.85rem;'>{_['src_lbl']} <b>{source_name}</b></div>", unsafe_allow_html=True)
+
         with st.spinner(f"{_['loading']} {selected_exp}"):
             try:
                 if not df_cboe.empty:
@@ -189,96 +293,224 @@ if final_tick:
                     puts = sub[sub["type"] == "P"].sort_values("strike").reset_index(drop=True)
                 else:
                     calls, puts = get_yf_chain(final_tick, selected_exp)
-                
+                    calls["delta"] = 0.0
+                    calls["gamma"] = 0.0
+                    puts["delta"] = 0.0
+                    puts["gamma"] = 0.0
+
+                # DTE (Days to Expiration) v letech pro BS fallback
+                try:
+                    dte_days = max(1, (datetime.strptime(selected_exp, "%Y-%m-%d").date() - datetime.now().date()).days)
+                except Exception:
+                    dte_days = 7
+                T_years = dte_days / 365.0
+
                 for df_opt in (calls, puts):
-                    df_opt['openInterest'] = pd.to_numeric(df_opt.get('openInterest', 0), errors='coerce').fillna(0)
-                    df_opt['volume'] = pd.to_numeric(df_opt.get('volume', 0), errors='coerce').fillna(0)
-                
-                total_call_oi = calls['openInterest'].sum()
-                total_put_oi = puts['openInterest'].sum()
-                
-                use_volume = (total_call_oi == 0 or total_put_oi == 0) and (calls['volume'].sum() > 0 or puts['volume'].sum() > 0)
-                metric_col = 'volume' if use_volume else 'openInterest'
-                lbl_suffix = "(Volume)" if use_volume else "(OI)"
-                
+                    for col_n in ("openInterest", "volume", "lastPrice", "bid", "ask", "impliedVolatility", "gamma", "delta"):
+                        df_opt[col_n] = pd.to_numeric(df_opt.get(col_n, 0), errors="coerce").fillna(0.0)
+                    # Pokud chybí gamma (Yahoo Finance), dopočítáme přes Black-Scholes
+                    if spot_price and (df_opt["gamma"].abs().sum() == 0):
+                        df_opt["gamma"] = df_opt.apply(
+                            lambda r: bs_gamma(spot_price, r["strike"], T_years, r["impliedVolatility"]), axis=1
+                        )
+
+                total_call_oi = calls["openInterest"].sum()
+                total_put_oi = puts["openInterest"].sum()
+
+                use_volume = (total_call_oi == 0 or total_put_oi == 0) and (calls["volume"].sum() > 0 or puts["volume"].sum() > 0)
+                metric_col = "volume" if use_volume else "openInterest"
+                lbl_suffix = "(Vol)" if use_volume else "(OI)"
+
                 total_call_metric = calls[metric_col].sum()
                 total_put_metric = puts[metric_col].sum()
-                
+
                 if total_call_metric > 0 and total_put_metric > 0:
                     pcr_val = total_put_metric / total_call_metric
                     pcr_str = f"{pcr_val:.2f}"
-                    if pcr_val > 1.2:
-                        sentiment = _["bear"]
-                    elif pcr_val < 0.8:
-                        sentiment = _["bull"]
-                    else:
-                        sentiment = _["neut"]
+                    sentiment = _["bear"] if pcr_val > 1.15 else (_["bull"] if pcr_val < 0.80 else _["neut"])
                 else:
                     pcr_str = "N/A"
                     sentiment = _["no_sent"]
-                
-                call_wall_strike = calls.loc[calls[metric_col].idxmax()]['strike'] if not calls.empty and total_call_metric > 0 else None
-                put_wall_strike = puts.loc[puts[metric_col].idxmax()]['strike'] if not puts.empty and total_put_metric > 0 else None
 
-                tab_dash, tab_raw = st.tabs([_["tab_dash"], _["tab_raw"]])
-                
+                call_wall_strike = calls.loc[calls[metric_col].idxmax()]["strike"] if not calls.empty and total_call_metric > 0 else None
+                put_wall_strike = puts.loc[puts[metric_col].idxmax()]["strike"] if not puts.empty and total_put_metric > 0 else None
+                max_pain_strike = calc_max_pain(calls, puts) if (total_call_oi > 0 or total_put_oi > 0) else None
+                em_usd, em_pct = calc_expected_move(calls, puts, spot_price)
+
+                # --- NET GEX VÝPOČET ($M na 1% pohyb spotu) ---
+                net_gex_total_m = 0.0
+                df_gex = pd.DataFrame()
+                if spot_price and spot_price > 0:
+                    calls["gex_m"] = calls["gamma"] * calls["openInterest"] * 100.0 * (spot_price ** 2) * 0.01 / 1e6
+                    puts["gex_m"] = -1.0 * puts["gamma"] * puts["openInterest"] * 100.0 * (spot_price ** 2) * 0.01 / 1e6
+
+                    g_c = calls[["strike", "gex_m"]].rename(columns={"gex_m": "call_gex"})
+                    g_p = puts[["strike", "gex_m"]].rename(columns={"gex_m": "put_gex"})
+                    df_gex = pd.merge(g_c, g_p, on="strike", how="outer").fillna(0.0).sort_values("strike")
+                    df_gex["net_gex"] = df_gex["call_gex"] + df_gex["put_gex"]
+                    net_gex_total_m = float(df_gex["net_gex"].sum())
+
+                # Zoom filtr kolem Spot ceny
+                if spot_price and spot_price > 0:
+                    low_b = spot_price * (1.0 - zoom_pct / 100.0)
+                    high_b = spot_price * (1.0 + zoom_pct / 100.0)
+                    calls_z = calls[(calls["strike"] >= low_b) & (calls["strike"] <= high_b)]
+                    puts_z = puts[(puts["strike"] >= low_b) & (puts["strike"] <= high_b)]
+                    df_gex_z = df_gex[(df_gex["strike"] >= low_b) & (df_gex["strike"] <= high_b)] if not df_gex.empty else df_gex
+                else:
+                    calls_z, puts_z, df_gex_z = calls, puts, df_gex
+
+                # --- HORNÍ INSTITUCIONÁLNÍ METRIKY ---
+                m1, m2, m3, m4, m5, m6 = st.columns(6)
+                m1.metric(_["spot_lbl"], f"${spot_price:,.2f}" if spot_price else "N/A", f"DTE: {dte_days}d", delta_color="off")
+                m2.metric(_["exp_move_lbl"], f"±${em_usd:,.2f}" if em_usd else "N/A", f"±{em_pct:.2f}%" if em_pct else "", delta_color="off")
+                m3.metric(f"Put/Call {lbl_suffix}", pcr_str, sentiment, delta_color="off")
+                m4.metric(_["max_pain_lbl"], f"${max_pain_strike:,.2f}" if max_pain_strike else "N/A")
+                m5.metric(_["wall_call"], f"${call_wall_strike:,.2f}" if call_wall_strike else "N/A")
+                m6.metric(_["wall_put"], f"${put_wall_strike:,.2f}" if put_wall_strike else "N/A")
+
+                if net_gex_total_m != 0:
+                    gex_regime = _["gex_pos"] if net_gex_total_m > 0 else _["gex_neg"]
+                    if net_gex_total_m > 0:
+                        st.success(f"**{_['net_gex_lbl']}:** `+{net_gex_total_m:,.2f} M USD` — {gex_regime}")
+                    else:
+                        st.error(f"**{_['net_gex_lbl']}:** `{net_gex_total_m:,.2f} M USD` — {gex_regime}")
+
+                tab_dash, tab_gex, tab_uoa, tab_raw = st.tabs([_["tab_dash"], _["tab_gex"], _["tab_uoa"], _["tab_raw"]])
+
+                # --- TAB 1: OPČNÍ ZDI ---
                 with tab_dash:
-                    st.subheader(f"{_['exp_lbl']} {selected_exp}")
-                    
-                    col1, col2, col3, col4, col5 = st.columns(5)
-                    col1.metric(f"Put/Call Ratio {lbl_suffix}", pcr_str, sentiment, delta_color="off")
-                    col2.metric(f"Call {lbl_suffix}", f"{int(total_call_metric):,}")
-                    col3.metric(f"Put {lbl_suffix}", f"{int(total_put_metric):,}")
-                    col4.metric(_["wall_call"], f"${call_wall_strike:,.2f}" if call_wall_strike else "N/A")
-                    col5.metric(_["wall_put"], f"${put_wall_strike:,.2f}" if put_wall_strike else "N/A")
-                    
-                    st.markdown("---")
-                    
                     st.subheader(_["chart_h"])
                     fig = go.Figure()
-                    
-                    if not calls.empty and total_call_metric > 0:
+
+                    if not calls_z.empty and total_call_metric > 0:
                         fig.add_trace(go.Bar(
-                            x=calls['strike'], y=calls[metric_col], 
-                            name=_["leg_call"], marker_color='#26A69A', opacity=0.8
+                            x=calls_z["strike"], y=calls_z[metric_col],
+                            name=_["leg_call"], marker_color="#26A69A", opacity=0.85
                         ))
-                    
-                    if not puts.empty and total_put_metric > 0:
+                    if not puts_z.empty and total_put_metric > 0:
                         fig.add_trace(go.Bar(
-                            x=puts['strike'], y=puts[metric_col], 
-                            name=_["leg_put"], marker_color='#EF5350', opacity=0.8
+                            x=puts_z["strike"], y=puts_z[metric_col],
+                            name=_["leg_put"], marker_color="#EF5350", opacity=0.85
                         ))
-                        
+
+                    if spot_price:
+                        fig.add_vline(x=spot_price, line_width=2, line_dash="solid", line_color="#FFFFFF", annotation_text=f"Spot ${spot_price:.2f}", annotation_position="top")
+                    if max_pain_strike and (not spot_price or (low_b <= max_pain_strike <= high_b)):
+                        fig.add_vline(x=max_pain_strike, line_width=1.5, line_dash="dot", line_color="#F59E0B", annotation_text=f"Max Pain ${max_pain_strike:.0f}", annotation_position="bottom right")
+                    if spot_price and em_usd:
+                        fig.add_vrect(x0=spot_price - em_usd, x1=spot_price + em_usd, fillcolor="rgba(59, 130, 246, 0.08)", line_width=0)
+
                     fig.update_layout(
                         template="plotly_dark",
-                        barmode='group',
-                        margin=dict(l=0, r=0, t=10, b=0),
-                        height=500,
-                        hovermode='x unified',
+                        barmode="group",
+                        margin=dict(l=0, r=0, t=25, b=0),
+                        height=480,
+                        hovermode="x unified",
                         xaxis_title=_["axis_x"],
                         yaxis_title=_["axis_y"],
-                        yaxis=dict(fixedrange=False, showgrid=True, gridcolor='#2B2B2B'),
-                        xaxis=dict(fixedrange=False, showgrid=False, tickformat=".0f")
+                        yaxis=dict(fixedrange=False, showgrid=True, gridcolor="#2B2B2B"),
+                        xaxis=dict(fixedrange=False, showgrid=False)
                     )
-                    st.plotly_chart(fig, use_container_width=True, config={'displayModeBar': False})
-                    
+                    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+
+                # --- TAB 2: GEX & VOLATILITY SKEW ---
+                with tab_gex:
+                    st.subheader(_["gex_chart_h"])
+                    if not df_gex_z.empty:
+                        fig_gex = go.Figure()
+                        bar_colors = ["#22C55E" if v >= 0 else "#EF4444" for v in df_gex_z["net_gex"]]
+                        fig_gex.add_trace(go.Bar(
+                            x=df_gex_z["strike"], y=df_gex_z["net_gex"],
+                            name="Net GEX ($M)", marker_color=bar_colors
+                        ))
+                        if spot_price:
+                            fig_gex.add_vline(x=spot_price, line_width=2, line_dash="solid", line_color="#FFFFFF", annotation_text=f"Spot ${spot_price:.2f}", annotation_position="top")
+                        fig_gex.add_hline(y=0, line_width=1, line_color="#71717A")
+                        fig_gex.update_layout(
+                            template="plotly_dark",
+                            margin=dict(l=0, r=0, t=25, b=0),
+                            height=400,
+                            hovermode="x unified",
+                            xaxis_title=_["axis_x"],
+                            yaxis_title=_["axis_gex"],
+                            yaxis=dict(showgrid=True, gridcolor="#2B2B2B")
+                        )
+                        st.plotly_chart(fig_gex, use_container_width=True, config={"displayModeBar": False})
+
+                    st.markdown("---")
+                    st.subheader(_["skew_chart_h"])
+                    c_iv = calls_z[calls_z["impliedVolatility"] > 0.01]
+                    p_iv = puts_z[puts_z["impliedVolatility"] > 0.01]
+                    fig_iv = go.Figure()
+                    if not c_iv.empty:
+                        fig_iv.add_trace(go.Scatter(x=c_iv["strike"], y=c_iv["impliedVolatility"] * 100.0, mode="lines+markers", name="Call IV (%)", line=dict(color="#26A69A", width=2)))
+                    if not p_iv.empty:
+                        fig_iv.add_trace(go.Scatter(x=p_iv["strike"], y=p_iv["impliedVolatility"] * 100.0, mode="lines+markers", name="Put IV (%)", line=dict(color="#EF5350", width=2)))
+                    if spot_price:
+                        fig_iv.add_vline(x=spot_price, line_width=1.5, line_dash="dash", line_color="#FFFFFF")
+                    fig_iv.update_layout(
+                        template="plotly_dark",
+                        margin=dict(l=0, r=0, t=15, b=0),
+                        height=360,
+                        hovermode="x unified",
+                        xaxis_title=_["axis_x"],
+                        yaxis_title=_["axis_iv"],
+                        yaxis=dict(showgrid=True, gridcolor="#2B2B2B", ticksuffix="%")
+                    )
+                    st.plotly_chart(fig_iv, use_container_width=True, config={"displayModeBar": False})
+
+                # --- TAB 3: UNUSUAL OPTIONS ACTIVITY (SMART MONEY FLOW) ---
+                with tab_uoa:
+                    st.subheader(_["uoa_h"])
+                    st.caption(_["uoa_desc"])
+
+                    c_u = calls.copy()
+                    c_u["Type"] = "CALL"
+                    p_u = puts.copy()
+                    p_u["Type"] = "PUT"
+                    df_all = pd.concat([c_u, p_u], ignore_index=True)
+
+                    df_all["mid"] = df_all.apply(lambda r: (r["bid"] + r["ask"]) / 2.0 if (r["bid"] > 0 and r["ask"] > 0) else r["lastPrice"], axis=1)
+                    df_all["Vol/OI"] = df_all.apply(lambda r: r["volume"] / r["openInterest"] if r["openInterest"] > 0 else float(r["volume"]), axis=1)
+                    df_all["Premium ($)"] = df_all["volume"] * df_all["mid"] * 100.0
+
+                    uoa = df_all[(df_all["volume"] >= 50) & (df_all["volume"] > df_all["openInterest"])].sort_values("Premium ($)", ascending=False).head(20)
+
+                    if uoa.empty:
+                        st.info(_["uoa_empty"])
+                    else:
+                        uoa_disp = uoa[["Type", "strike", "volume", "openInterest", "Vol/OI", "mid", "Premium ($)", "impliedVolatility"]].copy()
+                        uoa_disp.columns = ["Typ", "Strike", "Volume", "Open Interest", "Vol / OI", "Mid Cena", "Prémium ($)", "IV"]
+                        st.dataframe(
+                            uoa_disp.style.format({
+                                "Strike": "${:,.2f}",
+                                "Volume": "{:,.0f}",
+                                "Open Interest": "{:,.0f}",
+                                "Vol / OI": "{:.2f}x",
+                                "Mid Cena": "${:,.2f}",
+                                "Prémium ($)": "${:,.0f}",
+                                "IV": "{:.1%}"
+                            }),
+                            use_container_width=True,
+                            hide_index=True
+                        )
+
+                # --- TAB 4: SUROVÝ ŘETĚZEC ---
                 with tab_raw:
-                    cols_show = ['strike', 'lastPrice', 'bid', 'ask', 'volume', 'openInterest', 'impliedVolatility']
+                    cols_show = ["strike", "lastPrice", "bid", "ask", "volume", "openInterest", "impliedVolatility", "delta", "gamma"]
+                    fmt_raw = {
+                        "strike": "${:.2f}", "lastPrice": "${:.2f}", "bid": "${:.2f}", "ask": "${:.2f}",
+                        "volume": "{:,.0f}", "openInterest": "{:,.0f}", "impliedVolatility": "{:.2%}",
+                        "delta": "{:.3f}", "gamma": "{:.4f}"
+                    }
                     if not calls.empty:
                         st.subheader(_["raw_call"])
-                        st.dataframe(
-                            calls[cols_show].style.format(
-                                {'strike': '${:.2f}', 'lastPrice': '${:.2f}', 'bid': '${:.2f}', 'ask': '${:.2f}', 'impliedVolatility': '{:.2%}'}
-                            ), use_container_width=True, hide_index=True
-                        )
-                    
+                        st.dataframe(calls[cols_show].style.format(fmt_raw), use_container_width=True, hide_index=True)
+
                     if not puts.empty:
                         st.subheader(_["raw_put"])
-                        st.dataframe(
-                            puts[cols_show].style.format(
-                                {'strike': '${:.2f}', 'lastPrice': '${:.2f}', 'bid': '${:.2f}', 'ask': '${:.2f}', 'impliedVolatility': '{:.2%}'}
-                            ), use_container_width=True, hide_index=True
-                        )
-                    
+                        st.dataframe(puts[cols_show].style.format(fmt_raw), use_container_width=True, hide_index=True)
+
             except Exception as e:
                 st.error(f"{_['err_load']} {str(e)}")
