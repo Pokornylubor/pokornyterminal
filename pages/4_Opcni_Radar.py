@@ -6,7 +6,11 @@ import json
 import os
 import sys
 import math
+import random
+import urllib.request
+import urllib.error
 from datetime import datetime
+from zoneinfo import ZoneInfo
 import plotly.graph_objects as go
 
 # --- INITIAL SETUP ---
@@ -21,13 +25,82 @@ WATCHLIST_FILE = os.path.join(hlavni_slozka, "watchlist.json")
 import menu
 menu.vykresli_menu()
 
+USER_AGENTS = [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:127.0) Gecko/20100101 Firefox/127.0"
+]
+
+# --- INSTITUTIONAL TERMINAL CSS ---
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+.stApp { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+
+.opt-sec-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #71717A;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin: 18px 0 10px 0;
+}
+.opt-regime-bar {
+    width: 100%;
+    padding: 12px 18px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.84rem;
+    margin: 10px 0 18px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.opt-memo-box {
+    width: 100%;
+    padding: 24px 28px;
+    background-color: #0D0F12;
+    border: 1px solid #1F2227;
+    border-radius: 6px;
+    margin: 14px 0 18px 0;
+}
+.opt-memo-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: #71717A;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #1F2227;
+}
+</style>
+""", unsafe_allow_html=True)
+
 current_lang = st.session_state.get("lang", "CZ")
 
 # --- DICTIONARY ---
 t = {
     "CZ": {
         "title": "OPČNÍ RADAR & GAMMA EXPOSURE",
-        "desc": "INSTITUCIONÁLNÍ ANALÝZA OPČNÍCH ŘETĚZCŮ, GEX (GAMMA EXPOSURE), MAX PAIN, EXPECTED MOVE A SMART MONEY FLOW.",
+        "desc": "INSTITUCIONÁLNÍ ANALÝZA OPČNÍCH ŘETĚZCŮ, GEX (GAMMA EXPOSURE), MAX PAIN, EXPECTED MOVE, SMART MONEY FLOW A AI ROZBOR.",
+        "help_title": "NÁPOVĚDA & VYSVĚTLIVKY (CO CO ZNAMENÁ)",
+        "help_text": """
+* **Spot Cena & DTE:** Aktuální tržní cena akcie a počet kalendářních dnů do vypršení opcí (*Days to Expiration*).
+* **Expected Move (ATM):** Očekávaný cenový pohyb do expirace odvozený z ceny ATM Straddle (Call + Put na aktuální ceně). V grafu je vyznačen modrým pásmem.
+* **Put/Call Ratio (PCR):** Poměr objemu Put opcí ku Call opcím. Hodnota **> 1.15** značí defenzivní zajišťování (Bearish), **< 0.80** převahu sázek na růst (Bullish).
+* **Max Pain:** Cenová úroveň (strike), na které při expiraci vyprší nejvyšší celková dolarová hodnota opcí bezcenně. Cena má před expirací často tendenci k této úrovni tíhnout.
+* **Call Wall (Rezistence) & Put Wall (Support):** Striky s nejvyšším Open Interestem (nebo Volume). Fungují jako magnety a silné technické bariéry, které market makeři brání.
+* **Net GEX (Gamma Exposure):** Měří, jak musí market makeři (dealeři) zajišťovat své knihy při 1% pohybu ceny.
+  * **Pozitivní Gamma (+GEX):** Dealeři nakupují poklesy a prodávají růsty → **tlumí volatilitu**, trh se drží v rozpětí.
+  * **Negativní Gamma (-GEX):** Dealeři prodávají do poklesu a nakupují do růstu → **akceleruje trendy a prudké pohyby**.
+* **IV Skew (Volatility Smile):** Porovnání implikované volatility (IV) napříč striky. Pokud je Put IV výrazně výše než Call IV, trh platí vysokou prémii za pojištění proti pádu.
+* **Neobvyklá aktivita (Unusual Activity / Flow):** Kontrakty, kde dnešní **Volume > Open Interest**. Značí otevírání čerstvých institucionálních pozic (nikoliv jen zavírání starých).
+        """,
         "db_select": "DATABÁZE",
         "custom_tick": "VLASTNÍ TICKER",
         "loading": "STAHOVÁNÍ OPČNÍHO ŘETĚZCE...",
@@ -38,22 +111,23 @@ t = {
         "bull": "BULLISH (Calls)",
         "neut": "NEUTRÁLNÍ",
         "no_sent": "NEDOSTATEK DAT",
-        "gex_pos": "POZITIVNÍ GAMMA (Tlumení volatility)",
-        "gex_neg": "NEGATIVNÍ GAMMA (Akcelerace pohybů)",
+        "gex_pos": "POZITIVNÍ GAMMA (Tlumení volatility / Mean-reversion)",
+        "gex_neg": "NEGATIVNÍ GAMMA (Akcelerace pohybů / Vyšší volatilita)",
         "tab_dash": "OPČNÍ ZDI & PŘEHLED",
         "tab_gex": "GEX & VOLATILITA (SKEW)",
         "tab_uoa": "NEOBVYKLÁ AKTIVITA (FLOW)",
+        "tab_ai": "AI ANALÝZA OPČNÍHO TOKU",
         "tab_raw": "SUROVÝ ŘETĚZEC (CHAIN)",
         "spot_lbl": "Spot Cena",
         "exp_move_lbl": "Expected Move (ATM)",
         "max_pain_lbl": "Max Pain",
-        "net_gex_lbl": "Net GEX (na 1% pohyb)",
+        "net_gex_lbl": "NET GEX (NA 1% POHYB)",
         "wall_call": "Call Wall (Rezistence)",
         "wall_put": "Put Wall (Support)",
-        "chart_h": "DISTRIBUCE KONTRAKTŮ (Opční Zdi & Expected Move)",
+        "chart_h": "DISTRIBUCE KONTRAKTŮ (OPČNÍ ZDI & EXPECTED MOVE)",
         "gex_chart_h": "NET GAMMA EXPOSURE (GEX) PODLE STRIKU",
-        "skew_chart_h": "VOLATILITY SMILE / IV SKEW (Calls vs. Puts)",
-        "uoa_h": "NEOBVYKLÁ OPČNÍ AKTIVITA (Volume > Open Interest)",
+        "skew_chart_h": "VOLATILITY SMILE / IV SKEW (CALLS VS. PUTS)",
+        "uoa_h": "NEOBVYKLÁ OPČNÍ AKTIVITA (VOLUME > OPEN INTEREST)",
         "uoa_desc": "Kontrakty, kde dnešní objem (Volume) převyšuje celkový Open Interest — signál otevírání čerstvých institucionálních pozic.",
         "uoa_empty": "Pro tuto expiraci nebyla detekována žádná výrazná neobvyklá aktivita (Vol > OI).",
         "leg_call": "Calls (Rezistence)",
@@ -65,11 +139,30 @@ t = {
         "raw_call": "CALL OPCE (Právo nakoupit)",
         "raw_put": "PUT OPCE (Právo prodat)",
         "err_load": "Chyba při načítání opčního řetězce:",
-        "src_lbl": "Zdroj dat:"
+        "src_lbl": "Zdroj dat:",
+        "ai_no_key": "Pro AI analýzu nastavte GROQ_API_KEY v Secrets a vyberte model v Nastavení.",
+        "ai_gen_btn": "Vygenerovat AI kvantitativní rozbor opčního řetězce",
+        "ai_spin": "AI vyhodnocuje GEX režim, opční zdi, Expected Move a Smart Money Flow...",
+        "ai_chat_h": "KONZULTACE S AI NAD TÍMTO OPČNÍM ŘETĚZCEM",
+        "ai_chat_ph": "Zeptejte se na klíčové úrovně, hedging, volatilitu nebo UOA...",
+        "ai_clr_chat": "Nový chat"
     },
     "EN": {
         "title": "OPTIONS RADAR & GAMMA EXPOSURE",
-        "desc": "INSTITUTIONAL OPTION CHAIN ANALYSIS, GEX (GAMMA EXPOSURE), MAX PAIN, EXPECTED MOVE & SMART MONEY FLOW.",
+        "desc": "INSTITUTIONAL OPTION CHAIN ANALYSIS, GEX (GAMMA EXPOSURE), MAX PAIN, EXPECTED MOVE, SMART MONEY FLOW & AI BRIEF.",
+        "help_title": "GUIDE & GLOSSARY (METRIC EXPLANATIONS)",
+        "help_text": """
+* **Spot Price & DTE:** Current underlying stock price and calendar Days to Expiration.
+* **Expected Move (ATM):** Implied price range until expiration derived from the ATM Straddle (Call + Put). Shaded in blue on the chart.
+* **Put/Call Ratio (PCR):** Ratio of Put volume/OI to Call volume/OI. **> 1.15** indicates defensive hedging (Bearish), **< 0.80** bullish positioning.
+* **Max Pain:** Strike price where the maximum total dollar value of options would expire worthless. Price often gravitates near this level into expiration.
+* **Call Wall (Resistance) & Put Wall (Support):** Strikes with the largest Open Interest (or Volume). They act as key dealer-defended magnets and barriers.
+* **Net GEX (Gamma Exposure):** Measures dealer hedging flows per 1% spot move.
+  * **Positive Gamma (+GEX):** Dealers buy dips and sell rips → **suppresses volatility**, range-bound action.
+  * **Negative Gamma (-GEX):** Dealers sell into drops and buy into rallies → **accelerates trends and volatility**.
+* **IV Skew (Volatility Smile):** Implied Volatility across strikes. Elevated Put IV vs. Call IV signals heavy downside crash protection demand.
+* **Unusual Activity (Flow):** Contracts where daily **Volume > Open Interest**, signaling fresh institutional positioning.
+        """,
         "db_select": "DATABASE",
         "custom_tick": "CUSTOM TICKER",
         "loading": "LOADING OPTION CHAIN...",
@@ -80,22 +173,23 @@ t = {
         "bull": "BULLISH (Calls)",
         "neut": "NEUTRAL",
         "no_sent": "INSUFFICIENT DATA",
-        "gex_pos": "POSITIVE GAMMA (Vol suppression)",
-        "gex_neg": "NEGATIVE GAMMA (Trend acceleration)",
+        "gex_pos": "POSITIVE GAMMA (Vol suppression / Mean-reversion)",
+        "gex_neg": "NEGATIVE GAMMA (Trend acceleration / Higher vol)",
         "tab_dash": "OPTION WALLS & OVERVIEW",
         "tab_gex": "GEX & VOLATILITY (SKEW)",
         "tab_uoa": "UNUSUAL ACTIVITY (FLOW)",
+        "tab_ai": "AI OPTIONS ANALYSIS",
         "tab_raw": "RAW OPTION CHAIN",
         "spot_lbl": "Spot Price",
         "exp_move_lbl": "Expected Move (ATM)",
         "max_pain_lbl": "Max Pain",
-        "net_gex_lbl": "Net GEX (per 1% move)",
+        "net_gex_lbl": "NET GEX (PER 1% MOVE)",
         "wall_call": "Call Wall (Resistance)",
         "wall_put": "Put Wall (Support)",
-        "chart_h": "CONTRACT DISTRIBUTION (Option Walls & Expected Move)",
+        "chart_h": "CONTRACT DISTRIBUTION (OPTION WALLS & EXPECTED MOVE)",
         "gex_chart_h": "NET GAMMA EXPOSURE (GEX) BY STRIKE",
-        "skew_chart_h": "VOLATILITY SMILE / IV SKEW (Calls vs. Puts)",
-        "uoa_h": "UNUSUAL OPTIONS ACTIVITY (Volume > Open Interest)",
+        "skew_chart_h": "VOLATILITY SMILE / IV SKEW (CALLS VS. PUTS)",
+        "uoa_h": "UNUSUAL OPTIONS ACTIVITY (VOLUME > OPEN INTEREST)",
         "uoa_desc": "Contracts where daily Volume exceeds total Open Interest — signaling fresh institutional positioning.",
         "uoa_empty": "No significant unusual activity (Vol > OI) detected for this expiration.",
         "leg_call": "Calls (Resistance)",
@@ -107,13 +201,23 @@ t = {
         "raw_call": "CALL OPTIONS (Right to Buy)",
         "raw_put": "PUT OPTIONS (Right to Sell)",
         "err_load": "Error loading option chain:",
-        "src_lbl": "Data source:"
+        "src_lbl": "Data source:",
+        "ai_no_key": "Configure GROQ_API_KEY in Secrets and select a model in Settings.",
+        "ai_gen_btn": "Generate AI Quantitative Options Analysis",
+        "ai_spin": "AI is evaluating GEX regime, option walls, Expected Move & Smart Money Flow...",
+        "ai_chat_h": "AI CONSULTATION ON THIS OPTION CHAIN",
+        "ai_chat_ph": "Ask about key levels, hedging, volatility, or UOA...",
+        "ai_clr_chat": "Clear chat"
     }
 }
 _ = t.get(current_lang, t["CZ"])
 
 st.title(_["title"])
 st.caption(_["desc"])
+
+with st.expander(_["help_title"], expanded=False):
+    st.markdown(_["help_text"])
+
 st.markdown("---")
 
 def load_data():
@@ -122,7 +226,7 @@ def load_data():
             with open(WATCHLIST_FILE, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 if isinstance(data, list):
-                    return {"portfolio": data, "watchlist": []}
+                    return {"portfolio": data, "watchlist": [], "settings": {}}
                 return data
         except Exception as e:
             st.error(f"Kritická chyba při čtení watchlist.json: {e}")
@@ -132,6 +236,63 @@ def load_data():
 
 data = load_data()
 all_tickers = list(dict.fromkeys(data.get("portfolio", []) + data.get("watchlist", [])))
+saved_settings = data.get("settings", {})
+
+api_key = str(st.secrets.get("GROQ_API_KEY", "")).strip()
+model_provider = st.session_state.get("ai_provider", saved_settings.get("ai_provider", "Groq"))
+selected_model = st.session_state.get("ai_model", saved_settings.get("ai_model", ""))
+
+# --- SESSION STATE FOR AI ---
+for k, v in [("opt_ai_ctx_key", None), ("opt_ai_memo", None), ("opt_ai_chat", [])]:
+    if k not in st.session_state:
+        st.session_state[k] = v
+
+# --- GROQ / OPENAI API ---
+@st.cache_data(ttl=3600, show_spinner=False)
+def get_groq_available_models(api_klic):
+    try:
+        req = urllib.request.Request(
+            "https://api.groq.com/openai/v1/models",
+            headers={"Authorization": f"Bearer {api_klic}", "User-Agent": random.choice(USER_AGENTS)}
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            items = json.loads(resp.read().decode("utf-8")).get("data", [])
+            skip = ("whisper", "tts", "guard", "prompt-guard", "orpheus")
+            return [m["id"] for m in items if m.get("id") and not any(s in m["id"].lower() for s in skip)]
+    except Exception:
+        return []
+
+def call_llm_api(messages, api_klic, provider, model_name, temperature=0.2, timeout=35, max_tokens=1600):
+    url = "https://api.groq.com/openai/v1/chat/completions" if provider == "Groq" else "https://api.openai.com/v1/chat/completions"
+    models_to_try = [model_name]
+    if provider == "Groq":
+        for m in get_groq_available_models(api_klic):
+            if m not in models_to_try:
+                models_to_try.append(m)
+
+    last_err = ""
+    for mdl in models_to_try:
+        payload = json.dumps({
+            "model": mdl,
+            "messages": messages,
+            "temperature": temperature,
+            "max_tokens": max_tokens
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            url, data=payload,
+            headers={"Authorization": f"Bearer {api_klic}", "Content-Type": "application/json", "User-Agent": random.choice(USER_AGENTS)},
+            method="POST"
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))["choices"][0]["message"]["content"]
+        except urllib.error.HTTPError as e:
+            err_txt = e.read().decode("utf-8", errors="ignore")[:250]
+            last_err = f"HTTP {e.code}: {err_txt}"
+            if e.code in (400, 404, 413, 429) and mdl != models_to_try[-1]:
+                continue
+            raise RuntimeError(last_err)
+    raise RuntimeError(last_err)
 
 c1, c2 = st.columns([4, 2])
 ph_text = "Vyhledat..." if current_lang == "CZ" else "Search..."
@@ -186,7 +347,6 @@ def calc_expected_move(calls, puts, spot):
     straddle = float(c_mid + p_mid)
     if straddle <= 0:
         return None, None
-    # Standardní tržní konvence ~85 % ATM straddle (nebo 100 % hrubý straddle)
     em_usd = straddle * 0.85
     em_pct = (em_usd / spot) * 100.0
     return em_usd, em_pct
@@ -283,7 +443,13 @@ if final_tick:
         col_exp, col_zoom, col_src = st.columns([2.5, 2.5, 1.2])
         selected_exp = col_exp.selectbox(_["exp_lbl"], expirations)
         zoom_pct = col_zoom.slider(_["zoom_lbl"], min_value=5, max_value=60, value=20, step=5)
-        col_src.markdown(f"<div style='padding-top:28px; text-align:right; color:#9CA3AF; font-size:0.85rem;'>{_['src_lbl']} <b>{source_name}</b></div>", unsafe_allow_html=True)
+        col_src.markdown(f"<div style='padding-top:28px; text-align:right; color:#71717A; font-family:JetBrains Mono,monospace; font-size:0.78rem;'>{_['src_lbl']} <b>{source_name}</b></div>", unsafe_allow_html=True)
+
+        ctx_key = f"{final_tick}_{selected_exp}"
+        if st.session_state.opt_ai_ctx_key != ctx_key:
+            st.session_state.opt_ai_ctx_key = ctx_key
+            st.session_state.opt_ai_memo = None
+            st.session_state.opt_ai_chat = []
 
         with st.spinner(f"{_['loading']} {selected_exp}"):
             try:
@@ -298,7 +464,6 @@ if final_tick:
                     puts["delta"] = 0.0
                     puts["gamma"] = 0.0
 
-                # DTE (Days to Expiration) v letech pro BS fallback
                 try:
                     dte_days = max(1, (datetime.strptime(selected_exp, "%Y-%m-%d").date() - datetime.now().date()).days)
                 except Exception:
@@ -308,7 +473,6 @@ if final_tick:
                 for df_opt in (calls, puts):
                     for col_n in ("openInterest", "volume", "lastPrice", "bid", "ask", "impliedVolatility", "gamma", "delta"):
                         df_opt[col_n] = pd.to_numeric(df_opt.get(col_n, 0), errors="coerce").fillna(0.0)
-                    # Pokud chybí gamma (Yahoo Finance), dopočítáme přes Black-Scholes
                     if spot_price and (df_opt["gamma"].abs().sum() == 0):
                         df_opt["gamma"] = df_opt.apply(
                             lambda r: bs_gamma(spot_price, r["strike"], T_years, r["impliedVolatility"]), axis=1
@@ -329,6 +493,7 @@ if final_tick:
                     pcr_str = f"{pcr_val:.2f}"
                     sentiment = _["bear"] if pcr_val > 1.15 else (_["bull"] if pcr_val < 0.80 else _["neut"])
                 else:
+                    pcr_val = None
                     pcr_str = "N/A"
                     sentiment = _["no_sent"]
 
@@ -349,6 +514,17 @@ if final_tick:
                     df_gex = pd.merge(g_c, g_p, on="strike", how="outer").fillna(0.0).sort_values("strike")
                     df_gex["net_gex"] = df_gex["call_gex"] + df_gex["put_gex"]
                     net_gex_total_m = float(df_gex["net_gex"].sum())
+
+                # --- UNUSUAL OPTIONS ACTIVITY (PŘÍPRAVA PRO TAB I AI) ---
+                c_u = calls.copy()
+                c_u["Type"] = "CALL"
+                p_u = puts.copy()
+                p_u["Type"] = "PUT"
+                df_all = pd.concat([c_u, p_u], ignore_index=True)
+                df_all["mid"] = df_all.apply(lambda r: (r["bid"] + r["ask"]) / 2.0 if (r["bid"] > 0 and r["ask"] > 0) else r["lastPrice"], axis=1)
+                df_all["Vol/OI"] = df_all.apply(lambda r: r["volume"] / r["openInterest"] if r["openInterest"] > 0 else float(r["volume"]), axis=1)
+                df_all["Premium ($)"] = df_all["volume"] * df_all["mid"] * 100.0
+                uoa = df_all[(df_all["volume"] >= 50) & (df_all["volume"] > df_all["openInterest"])].sort_values("Premium ($)", ascending=False).head(20)
 
                 # Zoom filtr kolem Spot ceny
                 if spot_price and spot_price > 0:
@@ -371,16 +547,21 @@ if final_tick:
 
                 if net_gex_total_m != 0:
                     gex_regime = _["gex_pos"] if net_gex_total_m > 0 else _["gex_neg"]
-                    if net_gex_total_m > 0:
-                        st.success(f"**{_['net_gex_lbl']}:** `+{net_gex_total_m:,.2f} M USD` — {gex_regime}")
-                    else:
-                        st.error(f"**{_['net_gex_lbl']}:** `{net_gex_total_m:,.2f} M USD` — {gex_regime}")
+                    bar_bg = "rgba(34, 197, 94, 0.10)" if net_gex_total_m > 0 else "rgba(239, 68, 68, 0.10)"
+                    bar_bd = "#22C55E" if net_gex_total_m > 0 else "#EF4444"
+                    st.markdown(
+                        f'<div class="opt-regime-bar" style="background:{bar_bg}; border:1px solid {bar_bd}; color:#F4F4F5;">'
+                        f'<span><b>{_["net_gex_lbl"]}:</b> <span style="color:{bar_bd}; font-weight:700;">{net_gex_total_m:+,.2f} M USD</span></span>'
+                        f'<span style="color:#D4D4D8;">{gex_regime}</span>'
+                        f'</div>',
+                        unsafe_allow_html=True
+                    )
 
-                tab_dash, tab_gex, tab_uoa, tab_raw = st.tabs([_["tab_dash"], _["tab_gex"], _["tab_uoa"], _["tab_raw"]])
+                tab_dash, tab_gex, tab_uoa, tab_ai, tab_raw = st.tabs([_["tab_dash"], _["tab_gex"], _["tab_uoa"], _["tab_ai"], _["tab_raw"]])
 
                 # --- TAB 1: OPČNÍ ZDI ---
                 with tab_dash:
-                    st.subheader(_["chart_h"])
+                    st.markdown(f'<div class="opt-sec-label">{_["chart_h"]}</div>', unsafe_allow_html=True)
                     fig = go.Figure()
 
                     if not calls_z.empty and total_call_metric > 0:
@@ -403,20 +584,22 @@ if final_tick:
 
                     fig.update_layout(
                         template="plotly_dark",
+                        paper_bgcolor="#0D0F12",
+                        plot_bgcolor="#0D0F12",
                         barmode="group",
                         margin=dict(l=0, r=0, t=25, b=0),
                         height=480,
                         hovermode="x unified",
                         xaxis_title=_["axis_x"],
                         yaxis_title=_["axis_y"],
-                        yaxis=dict(fixedrange=False, showgrid=True, gridcolor="#2B2B2B"),
+                        yaxis=dict(fixedrange=False, showgrid=True, gridcolor="#1F2227"),
                         xaxis=dict(fixedrange=False, showgrid=False)
                     )
                     st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 
                 # --- TAB 2: GEX & VOLATILITY SKEW ---
                 with tab_gex:
-                    st.subheader(_["gex_chart_h"])
+                    st.markdown(f'<div class="opt-sec-label">{_["gex_chart_h"]}</div>', unsafe_allow_html=True)
                     if not df_gex_z.empty:
                         fig_gex = go.Figure()
                         bar_colors = ["#22C55E" if v >= 0 else "#EF4444" for v in df_gex_z["net_gex"]]
@@ -429,17 +612,19 @@ if final_tick:
                         fig_gex.add_hline(y=0, line_width=1, line_color="#71717A")
                         fig_gex.update_layout(
                             template="plotly_dark",
+                            paper_bgcolor="#0D0F12",
+                            plot_bgcolor="#0D0F12",
                             margin=dict(l=0, r=0, t=25, b=0),
                             height=400,
                             hovermode="x unified",
                             xaxis_title=_["axis_x"],
                             yaxis_title=_["axis_gex"],
-                            yaxis=dict(showgrid=True, gridcolor="#2B2B2B")
+                            yaxis=dict(showgrid=True, gridcolor="#1F2227")
                         )
                         st.plotly_chart(fig_gex, use_container_width=True, config={"displayModeBar": False})
 
                     st.markdown("---")
-                    st.subheader(_["skew_chart_h"])
+                    st.markdown(f'<div class="opt-sec-label">{_["skew_chart_h"]}</div>', unsafe_allow_html=True)
                     c_iv = calls_z[calls_z["impliedVolatility"] > 0.01]
                     p_iv = puts_z[puts_z["impliedVolatility"] > 0.01]
                     fig_iv = go.Figure()
@@ -451,52 +636,141 @@ if final_tick:
                         fig_iv.add_vline(x=spot_price, line_width=1.5, line_dash="dash", line_color="#FFFFFF")
                     fig_iv.update_layout(
                         template="plotly_dark",
+                        paper_bgcolor="#0D0F12",
+                        plot_bgcolor="#0D0F12",
                         margin=dict(l=0, r=0, t=15, b=0),
                         height=360,
                         hovermode="x unified",
                         xaxis_title=_["axis_x"],
                         yaxis_title=_["axis_iv"],
-                        yaxis=dict(showgrid=True, gridcolor="#2B2B2B", ticksuffix="%")
+                        yaxis=dict(showgrid=True, gridcolor="#1F2227", ticksuffix="%")
                     )
                     st.plotly_chart(fig_iv, use_container_width=True, config={"displayModeBar": False})
 
                 # --- TAB 3: UNUSUAL OPTIONS ACTIVITY (SMART MONEY FLOW) ---
                 with tab_uoa:
-                    st.subheader(_["uoa_h"])
+                    st.markdown(f'<div class="opt-sec-label">{_["uoa_h"]}</div>', unsafe_allow_html=True)
                     st.caption(_["uoa_desc"])
-
-                    c_u = calls.copy()
-                    c_u["Type"] = "CALL"
-                    p_u = puts.copy()
-                    p_u["Type"] = "PUT"
-                    df_all = pd.concat([c_u, p_u], ignore_index=True)
-
-                    df_all["mid"] = df_all.apply(lambda r: (r["bid"] + r["ask"]) / 2.0 if (r["bid"] > 0 and r["ask"] > 0) else r["lastPrice"], axis=1)
-                    df_all["Vol/OI"] = df_all.apply(lambda r: r["volume"] / r["openInterest"] if r["openInterest"] > 0 else float(r["volume"]), axis=1)
-                    df_all["Premium ($)"] = df_all["volume"] * df_all["mid"] * 100.0
-
-                    uoa = df_all[(df_all["volume"] >= 50) & (df_all["volume"] > df_all["openInterest"])].sort_values("Premium ($)", ascending=False).head(20)
 
                     if uoa.empty:
                         st.info(_["uoa_empty"])
                     else:
                         uoa_disp = uoa[["Type", "strike", "volume", "openInterest", "Vol/OI", "mid", "Premium ($)", "impliedVolatility"]].copy()
-                        uoa_disp.columns = ["Typ", "Strike", "Volume", "Open Interest", "Vol / OI", "Mid Cena", "Prémium ($)", "IV"]
-                        st.dataframe(
-                            uoa_disp.style.format({
-                                "Strike": "${:,.2f}",
-                                "Volume": "{:,.0f}",
-                                "Open Interest": "{:,.0f}",
-                                "Vol / OI": "{:.2f}x",
-                                "Mid Cena": "${:,.2f}",
-                                "Prémium ($)": "${:,.0f}",
-                                "IV": "{:.1%}"
-                            }),
-                            use_container_width=True,
-                            hide_index=True
-                        )
+                        uoa_disp.columns = ["Typ", "Strike", "Volume", "Open Interest", "Vol / OI", "Mid Cena", "Prémium ($)", "IV"] if current_lang == "CZ" else ["Type", "Strike", "Volume", "Open Interest", "Vol / OI", "Mid Price", "Premium ($)", "IV"]
+                        fmt_uoa = {
+                            "Strike": "${:,.2f}", "Volume": "{:,.0f}", "Open Interest": "{:,.0f}",
+                            "Vol / OI": "{:.2f}x", uoa_disp.columns[5]: "${:,.2f}",
+                            uoa_disp.columns[6]: "${:,.0f}", "IV": "{:.1%}"
+                        }
+                        st.dataframe(uoa_disp.style.format(fmt_uoa), use_container_width=True, hide_index=True)
 
-                # --- TAB 4: SUROVÝ ŘETĚZEC ---
+                # --- TAB 4: AI ANALÝZA OPČNÍHO TOKU ---
+                with tab_ai:
+                    if not api_key or not selected_model:
+                        st.warning(_["ai_no_key"])
+                    else:
+                        top_pos_gex = df_gex.sort_values("net_gex", ascending=False).head(3)[["strike", "net_gex"]].to_dict("records") if not df_gex.empty else []
+                        top_neg_gex = df_gex.sort_values("net_gex", ascending=True).head(3)[["strike", "net_gex"]].to_dict("records") if not df_gex.empty else []
+                        top_uoa_list = [
+                            f"{r['Type']} ${r['strike']:.1f} | Vol {int(r['volume'])} vs OI {int(r['openInterest'])} | Prem ${r['Premium ($)']:.0f} | IV {r['impliedVolatility']*100:.1f}%"
+                            for _, r in uoa.head(6).iterrows()
+                        ] if not uoa.empty else []
+
+                        opt_context = {
+                            "ticker": final_tick,
+                            "expiration": selected_exp,
+                            "dte_days": dte_days,
+                            "spot_price": round(spot_price, 2) if spot_price else None,
+                            "expected_move_usd": round(em_usd, 2) if em_usd else None,
+                            "expected_move_pct": round(em_pct, 2) if em_pct else None,
+                            "put_call_ratio": round(pcr_val, 2) if pcr_val else None,
+                            "call_wall": call_wall_strike,
+                            "put_wall": put_wall_strike,
+                            "max_pain": max_pain_strike,
+                            "net_gex_total_M_usd": round(net_gex_total_m, 2),
+                            "top_positive_gex_strikes": top_pos_gex,
+                            "top_negative_gex_strikes": top_neg_gex,
+                            "top_unusual_activity": top_uoa_list
+                        }
+                        opt_json_str = json.dumps(opt_context, ensure_ascii=False)
+
+                        if st.button(_["ai_gen_btn"], type="primary", use_container_width=True):
+                            now_dt = datetime.now(ZoneInfo("Europe/Prague"))
+                            datum_str = now_dt.strftime("%d. %m. %Y %H:%M")
+                            lang_instr = "výhradně spisovnou, přirozenou češtinou bez omáček" if current_lang == "CZ" else "in clean, concise institutional English"
+                            prompt_opt = f"""Jsi seniorní kvantitativní opční analytik (styl SpotGamma / institutional derivatives desk).
+Vypracuj hutný a akční rozbor opčního řetězce pro **{final_tick}** (expirace **{selected_exp}**, DTE {dte_days} dnů) {lang_instr}. Začni rovnou bodem 1.
+
+PŘÍSNÁ PRAVIDLA:
+- Používej výhradně čísla z přiloženého JSONu. Nikdy si nevymýšlej vlastní ceny ani striky.
+- Rozsah cca 350–450 slov.
+
+STRUKTURA VÝSTUPU:
+1. **GAMMA REŽIM & OČEKÁVANÁ VOLATILITA**
+   - Zhodnoť Net GEX ({net_gex_total_m:+.2f} M USD), zda dealeři tlumí nebo akcelerují pohyb, a porovnej s Expected Move.
+2. **KLÍČOVÉ CENOVÉ ÚROVNĚ (ZDI & MAGNETY)**
+   - Rozeber přesnou pozici Spot ceny vůči Call Wall, Put Wall a Max Pain — kde leží nejbližší support/rezistence a kde hrozí akcelerace při průrazu.
+3. **SMART MONEY FLOW & NEOBVYKLÁ AKTIVITA**
+   - Vyhodnoť Put/Call Ratio a případné čerstvé UOA kontrakty (Vol > OI) včetně dolarového prémia.
+4. **AKČNÍ ZÁVĚR PRO SWINGOVÉHO / POZIČNÍHO OBCHODNÍKA**
+   - 2–3 konkrétní body, jak s těmito úrovněmi pracovat při časování vstupu nebo řízení rizika.
+
+SUROVÁ OPČNÍ DATA:
+{opt_json_str}"""
+                            with st.spinner(_["ai_spin"]):
+                                try:
+                                    memo_txt = call_llm_api([{"role": "user", "content": prompt_opt}], api_key, model_provider, selected_model, temperature=0.2, timeout=35, max_tokens=1600)
+                                    st.session_state.opt_ai_memo = {
+                                        "datum": datum_str,
+                                        "ticker": final_tick,
+                                        "exp": selected_exp,
+                                        "obsah": memo_txt
+                                    }
+                                except Exception as e:
+                                    st.error(f"AI Error: {e}")
+
+                        if st.session_state.opt_ai_memo:
+                            mo = st.session_state.opt_ai_memo
+                            st.markdown(
+                                f'<div class="opt-memo-box">'
+                                f'<div class="opt-memo-meta">{mo["datum"]}  ·  AI OPČNÍ ROZBOR  ·  {mo["ticker"]} ({mo["exp"]})</div>',
+                                unsafe_allow_html=True
+                            )
+                            st.markdown(mo["obsah"])
+                            st.markdown('</div>', unsafe_allow_html=True)
+
+                        c_ch1, c_ch2 = st.columns([5, 1.2])
+                        c_ch1.markdown(f'<div class="opt-sec-label">{_["ai_chat_h"]}</div>', unsafe_allow_html=True)
+                        if st.session_state.opt_ai_chat:
+                            if c_ch2.button(_["ai_clr_chat"], use_container_width=True, key="clr_opt_chat"):
+                                st.session_state.opt_ai_chat = []
+                                st.rerun()
+
+                        for msg in st.session_state.opt_ai_chat:
+                            with st.chat_message(msg["role"]):
+                                st.markdown(msg["content"])
+
+                        if q_opt := st.chat_input(_["ai_chat_ph"], key="opt_ai_chat_in"):
+                            st.session_state.opt_ai_chat.append({"role": "user", "content": q_opt})
+                            with st.chat_message("user"):
+                                st.markdown(q_opt)
+                            with st.chat_message("assistant"):
+                                with st.spinner(_["ai_spin"]):
+                                    lang_rep = "Odpovídej čistou češtinou, věcně a s přesnými čísly." if current_lang == "CZ" else "Answer in clean, concise English with exact numbers."
+                                    msgs = [{"role": "system", "content": f"Jsi Senior Derivatives / Options Quant Analyst. Máš přesná data opčního řetězce: {opt_json_str}. {lang_rep}"}]
+                                    for m in st.session_state.opt_ai_chat[-6:-1]:
+                                        msgs.append({"role": m["role"], "content": m["content"]})
+                                    msgs.append({"role": "user", "content": q_opt})
+                                    try:
+                                        ans = call_llm_api(msgs, api_key, model_provider, selected_model, temperature=0.2, timeout=30, max_tokens=1000)
+                                    except Exception as e:
+                                        ans = f"AI Error ({e})."
+                                    st.markdown(ans)
+                            if not ans.startswith("AI Error"):
+                                st.session_state.opt_ai_chat.append({"role": "assistant", "content": ans})
+                                st.rerun()
+
+                # --- TAB 5: SUROVÝ ŘETĚZEC ---
                 with tab_raw:
                     cols_show = ["strike", "lastPrice", "bid", "ask", "volume", "openInterest", "impliedVolatility", "delta", "gamma"]
                     fmt_raw = {
@@ -505,11 +779,11 @@ if final_tick:
                         "delta": "{:.3f}", "gamma": "{:.4f}"
                     }
                     if not calls.empty:
-                        st.subheader(_["raw_call"])
+                        st.markdown(f'<div class="opt-sec-label">{_["raw_call"]}</div>', unsafe_allow_html=True)
                         st.dataframe(calls[cols_show].style.format(fmt_raw), use_container_width=True, hide_index=True)
 
                     if not puts.empty:
-                        st.subheader(_["raw_put"])
+                        st.markdown(f'<div class="opt-sec-label">{_["raw_put"]}</div>', unsafe_allow_html=True)
                         st.dataframe(puts[cols_show].style.format(fmt_raw), use_container_width=True, hide_index=True)
 
             except Exception as e:
