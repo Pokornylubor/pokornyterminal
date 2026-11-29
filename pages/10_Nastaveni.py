@@ -15,6 +15,9 @@ sys.path.append(hlavni_slozka)
 import menu
 menu.vykresli_menu()
 
+if "lang" not in st.session_state:
+    st.session_state["lang"] = "CZ"
+
 current_lang = st.session_state.get("lang", "CZ")
 WATCHLIST_FILE = os.path.join(hlavni_slozka, "watchlist.json")
 
@@ -23,7 +26,8 @@ def load_watchlist_data():
         try:
             with open(WATCHLIST_FILE, "r", encoding="utf-8") as f:
                 return json.load(f)
-        except: pass
+        except Exception:
+            pass
     return {}
 
 def save_settings_to_json(lang, provider, model):
@@ -56,7 +60,7 @@ def save_settings_to_json(lang, provider, model):
             if push_res.returncode != 0:
                 st.error(f"Chyba synchronizace s GitHubem: {push_res.stderr}")
                 return False
-            return True
+        return True
     except Exception as e:
         st.error(f"Kritická chyba spojení: {e}")
         return False
@@ -71,10 +75,13 @@ t = {
         "ai_h": "Umělá inteligence",
         "ai_desc": "Propojení aplikace s LLM servery pro datovou analýzu.",
         "api_lbl": "Dočasný API Klíč:",
+        "api_ok": "API Klíč je bezpečně načten z tajného trezoru Streamlit Cloud.",
+        "api_err": "Neplatný klíč nebo výpadek API.",
         "prov_lbl": "Poskytovatel:",
         "mod_lbl": "Výchozí model:",
         "save_btn": "Uložit veškeré nastavení a synchronizovat na GitHub",
-        "saved_msg": "Globální konfigurace (jazyk, modely) bezpečně uložena na GitHub.",
+        "saving_spin": "Ukládám a synchronizuji s GitHubem...",
+        "saved_msg": "Globální konfigurace (jazyk, modely) bezpečně uložena.",
         "no_models": "Klíč nenalezen. Vložte GROQ_API_KEY do Streamlit Secrets.",
     },
     "EN": {
@@ -85,10 +92,13 @@ t = {
         "ai_h": "Artificial Intelligence",
         "ai_desc": "Connection to LLM servers for data analysis.",
         "api_lbl": "Temporary API Key:",
+        "api_ok": "API Key is securely loaded from Streamlit Cloud Secrets.",
+        "api_err": "Invalid API key or service outage.",
         "prov_lbl": "Provider:",
         "mod_lbl": "Default Model:",
         "save_btn": "Save All Settings & Sync to GitHub",
-        "saved_msg": "Global configuration (language, models) safely saved to GitHub.",
+        "saving_spin": "Saving and syncing to GitHub...",
+        "saved_msg": "Global configuration (language, models) safely saved.",
         "no_models": "Key not found. Add GROQ_API_KEY to Streamlit Secrets.",
     }
 }
@@ -100,16 +110,18 @@ st.markdown("---")
 
 @st.cache_data(ttl=300)
 def fetch_available_models(api_klic, provider):
-    if not api_klic: return []
+    if not api_klic:
+        return []
     try:
         if provider == "Groq":
             client = OpenAI(api_key=api_klic, base_url="https://api.groq.com/openai/v1")
             models = client.models.list().data
-            llm_models = [m.id for m in models if "whisper" not in m.id and "tool-use" not in m.id]
+            skip = ("whisper", "tool-use", "tts", "guard", "orpheus")
+            llm_models = [m.id for m in models if not any(s in m.id.lower() for s in skip)]
             return sorted(llm_models, reverse=True)
         else:
             return ["gpt-4o-mini", "gpt-4o", "gpt-3.5-turbo"]
-    except:
+    except Exception:
         return []
 
 col1, col2 = st.columns(2, gap="large")
@@ -119,13 +131,9 @@ with col1:
         st.markdown(f"#### {_['ui_h']}")
         new_lang = st.radio(_["lang_lbl"], ["CZ", "EN"], index=0 if current_lang == "CZ" else 1, horizontal=True)
         
-        if new_lang != st.session_state.lang:
-            st.session_state.lang = new_lang
+        if new_lang != current_lang:
+            st.session_state["lang"] = new_lang
             st.rerun()
-
-    with st.container(border=True):
-        st.markdown(f"#### {_['future_h']}")
-        st.info(_["future_desc"])
 
 with col2:
     with st.container(border=True):
@@ -135,12 +143,14 @@ with col2:
         app_data = load_watchlist_data()
         saved_settings = app_data.get("settings", {})
         
-        if "ai_provider" not in st.session_state: st.session_state.ai_provider = saved_settings.get("ai_provider", "Groq")
-        if "ai_model" not in st.session_state: st.session_state.ai_model = saved_settings.get("ai_model", "")
+        if "ai_provider" not in st.session_state:
+            st.session_state.ai_provider = saved_settings.get("ai_provider", "Groq")
+        if "ai_model" not in st.session_state:
+            st.session_state.ai_model = saved_settings.get("ai_model", "")
 
         has_secret = "GROQ_API_KEY" in st.secrets
         if has_secret:
-            st.success("API Klíč je bezpečně načten z tajného trezoru Streamlit Cloud.")
+            st.success(_["api_ok"])
             temp_api = st.secrets["GROQ_API_KEY"]
         else:
             temp_api = st.text_input(_["api_lbl"], type="password", placeholder="gsk_...", help="Pouze pro tuto relaci. Pro trvalé uložení vložte GROQ_API_KEY do Secrets.")
@@ -155,16 +165,16 @@ with col2:
                 idx = models.index(st.session_state.ai_model) if st.session_state.ai_model in models else 0
                 temp_model = st.selectbox(_["mod_lbl"], models, index=idx)
             else:
-                st.error("Neplatný klíč nebo výpadek API.")
+                st.error(_["api_err"])
         else:
             st.warning(_["no_models"])
             
         if st.button(_["save_btn"], type="primary", use_container_width=True):
-            with st.spinner("Ukládám a synchronizuji s GitHubem..."):
+            with st.spinner(_["saving_spin"]):
                 st.session_state.ai_provider = temp_prov
                 if temp_model:
                     st.session_state.ai_model = temp_model
                 
-                success = save_settings_to_json(st.session_state.lang, temp_prov, temp_model)
+                success = save_settings_to_json(st.session_state.get("lang", "CZ"), temp_prov, temp_model or "")
                 if success:
                     st.success(_["saved_msg"])
