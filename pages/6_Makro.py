@@ -74,6 +74,12 @@ t = {
         "fed_current_bracket": "Aktuální pásmo sazeb FEDu:",
         "fed_next": "Zasedání FOMC:",
         "fed_days": "Zbývá dní:",
+        "fed_contract": "Kontrakt",
+        "fed_price": "Cena kontraktu",
+        "fed_vol": "Objem (Prior Vol)",
+        "fed_ease": "SNÍŽENÍ (EASE)",
+        "fed_hold": "BEZE ZMĚNY",
+        "fed_hike": "ZVÝŠENÍ (HIKE)",
         "fed_y": "Pravděpodobnost (%)",
         "fed_x": "Cílová sazba (v bps)",
         "f_tgt": "CÍLOVÁ SAZBA (BPS)",
@@ -93,7 +99,7 @@ t = {
 Základní ukazatel zdraví ekonomiky. Výnos krátkodobých dluhopisů vyšší než 10Y znamená inverzi.
 
 **2. Očekávání sazeb FEDu (CME Metodika)**
-Pravděpodobnosti vypočítané přímo z měsíčních 30-Day Fed Funds futures kontraktů na CBOT (`ZQ*.CBT`) s využitím oficiální EFFR z NY Fed, kotevních měsíců bez FOMC a konvoluce pravděpodobnostního stromu napříč zasedáními.
+Pravděpodobnosti vypočítané přímo z měsíčních 30-Day Fed Funds futures kontraktů na CBOT (`ZQ*.CBT`) s využitím oficiální EFFR z NY Fed, kotevních měsíců bez FOMC, konvoluce pravděpodobnostního stromu a přesného kalendářního zarovnání (1D / 1W / 1M).
 
 **3. Fear & Greed Index**
 Agregovaný sentiment trhu. <25: Extreme Fear (příležitost k akumulaci). >75: Extreme Greed (zvýšené riziko korekce).
@@ -154,6 +160,12 @@ Pokud S&P roste a RSP klesá, trh je tažen úzkou skupinou firem.
         "fed_current_bracket": "Current FED Target Bracket:",
         "fed_next": "FOMC Meeting:",
         "fed_days": "Days remaining:",
+        "fed_contract": "Contract",
+        "fed_price": "Contract Price",
+        "fed_vol": "Prior Volume",
+        "fed_ease": "EASE",
+        "fed_hold": "NO CHANGE",
+        "fed_hike": "HIKE",
         "fed_y": "Probability (%)",
         "fed_x": "Target Rate (in bps)",
         "f_tgt": "TARGET RATE (BPS)",
@@ -173,7 +185,7 @@ Pokud S&P roste a RSP klesá, trh je tažen úzkou skupinou firem.
 Primary economic health indicator. 3M > 10Y implies inversion.
 
 **2. FED Rate Expectations (CME Methodology)**
-Implied probabilities calculated from monthly CBOT 30-Day Fed Funds futures (`ZQ*.CBT`) using official NY Fed EFFR, no-meeting anchor months, and multi-meeting binomial tree convolution.
+Implied probabilities calculated from monthly CBOT 30-Day Fed Funds futures (`ZQ*.CBT`) using official NY Fed EFFR, no-meeting anchor months, multi-meeting binomial tree convolution, and exact calendar-date alignment (1D / 1W / 1M).
 
 **3. Fear & Greed Index**
 Aggregated market sentiment. <25: Extreme Fear. >75: Extreme Greed.
@@ -260,8 +272,8 @@ def fetch_cme_fedwatch_data():
     Přesná replika oficiální CME FedWatch metodiky:
     1. Oficiální EFFR a cílové pásmo z NY Fed API (fallback na front-month ZQ).
     2. Kotevní měsíce bez FOMC (pokud v měsíci M+1 není zasedání, jeho ZQ kontrakt je přímo sazba po zasedání M).
-    3. Správné řetězení r_start (používá r_end z předchozího zasedání, pokud v měsíci M-1 bylo zasedání).
-    4. Konvoluce pravděpodobnostního stromu napříč všemi zasedáními (více sloupců pro vzdálenější zasedání).
+    3. Přesné kalendářní zarovnání pro NOW, 1 DAY, 1 WEEK, 1 MONTH.
+    4. Konvoluce pravděpodobnostního stromu napříč všemi zasedáními + EASE / NO CHANGE / HIKE.
     """
     today = datetime.now()
     future_meetings = [d for d in FOMC_DATES if d.date() >= today.date()]
@@ -278,12 +290,23 @@ def fetch_cme_fedwatch_data():
         months_needed.add(add_months(m_dt.year, m_dt.month, 1))
 
     zq_hist = {}
+    zq_meta = {}
     for (y, m) in sorted(months_needed):
         sym = zq_ticker_for(y, m)
         try:
             h = yf.Ticker(sym, session=session).history(period="3mo")
             if not h.empty:
+                idx = h.index
+                if idx.tz is not None:
+                    idx = idx.tz_localize(None)
+                h.index = idx.normalize()
+                h = h[~h.index.duplicated(keep='last')].sort_index()
                 zq_hist[(y, m)] = (100.0 - h['Close']).dropna()
+                zq_meta[(y, m)] = {
+                    "contract": sym,
+                    "price": float(h['Close'].iloc[-1]),
+                    "volume": int(h['Volume'].iloc[-1]) if 'Volume' in h.columns and pd.notna(h['Volume'].iloc[-1]) else 0
+                }
         except Exception:
             pass
 
@@ -292,7 +315,6 @@ def fetch_cme_fedwatch_data():
 
     ny_effr, ny_lower = fetch_nyfed_effr()
 
-    # Fallback pokud NY Fed API neodpovídá
     curr_series = zq_hist.get((today.year, today.month))
     if curr_series is None or curr_series.empty:
         curr_series = zq_hist[sorted(zq_hist.keys())[0]]
@@ -304,27 +326,40 @@ def fetch_cme_fedwatch_data():
         effr_now = float(curr_series.iloc[-1])
         curr_lower = round((effr_now - 0.125) / 0.25) * 0.25
 
-    def get_rate_at_offset(series, offset):
-        if series is None or series.empty:
-            return None
-        if offset == 0:
-            return float(series.iloc[-1])
-        if len(series) > offset:
-            return float(series.iloc[-(offset + 1)])
-        return float(series.iloc[0])
+    # Přesné kalendářní referenční datumy (stejně jako CME FedWatch)
+    last_trade_dt = curr_series.index[-1]
+    snap_targets = {
+        "now": last_trade_dt,
+        "1d": last_trade_dt - pd.Timedelta(days=1),
+        "1w": last_trade_dt - pd.Timedelta(days=7),
+        "1m": last_trade_dt - pd.Timedelta(days=30)
+    }
 
-    offsets = (0, 1, 5, 21)
-    # Inicializace stavu před 1. budoucím zasedáním pro každý časový snapshot (Nyní, 1D, 1W, 1M)
+    def get_rate_on_or_before(series, target_dt):
+        if series is None or series.empty:
+            return None, None
+        sub = series[series.index <= target_dt]
+        if not sub.empty:
+            return float(sub.iloc[-1]), sub.index[-1]
+        return float(series.iloc[0]), series.index[0]
+
+    # Zjistíme reálná obchodní data pro hlavičky sloupců
+    snap_actual_dates = {}
+    for sk, t_dt in snap_targets.items():
+        _, act_dt = get_rate_on_or_before(curr_series, t_dt)
+        snap_actual_dates[sk] = act_dt.strftime("%d. %m. %Y") if act_dt is not None else ""
+
+    snap_keys = ("now", "1d", "1w", "1m")
     prev_end_rate = {}
     prob_trees = {}
-    for off in offsets:
-        # Pokud jsme v měsíci bez FOMC, jeho ZQ na daném offsetu je přesná EFFR
+    for sk in snap_keys:
         if (today.year, today.month) not in fomc_months and (today.year, today.month) in zq_hist:
-            base_r = get_rate_at_offset(zq_hist[(today.year, today.month)], off) or effr_now
+            base_r, _ = get_rate_on_or_before(zq_hist[(today.year, today.month)], snap_targets[sk])
+            base_r = base_r if base_r is not None else effr_now
         else:
             base_r = effr_now
-        prev_end_rate[off] = base_r
-        prob_trees[off] = {round(curr_lower, 2): 1.0}
+        prev_end_rate[sk] = base_r
+        prob_trees[sk] = {round(curr_lower, 2): 1.0}
 
     meetings_output = []
 
@@ -345,29 +380,29 @@ def fetch_cme_fedwatch_data():
         days_after = days_in_month - days_before
 
         snap_probs = {}
-        for off in offsets:
-            r_month = get_rate_at_offset(s_mtg, off)
+        ease_pct, hold_pct, hike_pct = 0.0, 0.0, 0.0
+
+        for sk in snap_keys:
+            t_dt = snap_targets[sk]
+            r_month, _ = get_rate_on_or_before(s_mtg, t_dt)
             if r_month is None:
                 continue
 
-            # 1) Kotevní měsíc M+1 bez FOMC -> nejpřesnější sazba po zasedání M
             if ym_next not in fomc_months and s_next is not None and not s_next.empty:
-                r_end = get_rate_at_offset(s_next, off)
+                r_end, _ = get_rate_on_or_before(s_next, t_dt)
             else:
-                # 2) Jinak vážený průměr dnů v měsíci M
                 if ym_prev not in fomc_months and s_prev is not None and not s_prev.empty:
-                    r_start = get_rate_at_offset(s_prev, off)
+                    r_start, _ = get_rate_on_or_before(s_prev, t_dt)
                 else:
-                    r_start = prev_end_rate[off]
+                    r_start = prev_end_rate[sk]
 
                 if days_after > 0:
                     r_end = (r_month * days_in_month - days_before * r_start) / days_after
                 else:
                     r_end = r_month
 
-            # Změna oproti očekávané sazbě před tímto zasedáním
-            delta_rate = r_end - prev_end_rate[off]
-            prev_end_rate[off] = r_end
+            delta_rate = r_end - prev_end_rate[sk]
+            prev_end_rate[sk] = r_end
 
             steps = delta_rate / 0.25
             k_low = math.floor(steps)
@@ -375,9 +410,8 @@ def fetch_cme_fedwatch_data():
             p_high = max(0.0, min(1.0, steps - k_low))
             p_low = 1.0 - p_high
 
-            # Konvoluce s pravděpodobnostním stromem předchozího zasedání
             new_tree = {}
-            for b_low, b_prob in prob_trees[off].items():
+            for b_low, b_prob in prob_trees[sk].items():
                 if b_prob < 1e-6:
                     continue
                 t1 = round(b_low + k_low * 0.25, 2)
@@ -385,23 +419,37 @@ def fetch_cme_fedwatch_data():
                 new_tree[t1] = new_tree.get(t1, 0.0) + b_prob * p_low
                 new_tree[t2] = new_tree.get(t2, 0.0) + b_prob * p_high
 
-            prob_trees[off] = new_tree
+            prob_trees[sk] = new_tree
 
-            # Převod na popisky v bps (např. 375-400)
             formatted = {}
             for b_low, b_prob in new_tree.items():
                 pct = b_prob * 100.0
+                if sk == "now":
+                    if b_low < curr_lower - 0.01:
+                        ease_pct += pct
+                    elif abs(b_low - curr_lower) <= 0.01:
+                        hold_pct += pct
+                    else:
+                        hike_pct += pct
                 if pct >= 0.05:
                     lbl = f"{int(round(b_low * 100))}-{int(round((b_low + 0.25) * 100))}"
                     formatted[lbl] = pct
-            snap_probs[off] = formatted
+            snap_probs[sk] = formatted
 
+        meta_info = zq_meta.get(ym, {"contract": zq_ticker_for(mtg.year, mtg.month), "price": 0.0, "volume": 0})
         meetings_output.append({
             "date": mtg,
             "date_str": mtg.strftime("%d. %m. %Y"),
             "curr_bracket": f"{int(round(curr_lower * 100))}-{int(round((curr_lower + 0.25) * 100))}",
             "curr_lower": curr_lower,
             "effr_now": effr_now,
+            "contract": meta_info["contract"],
+            "price": meta_info["price"],
+            "volume": meta_info["volume"],
+            "ease": ease_pct,
+            "hold": hold_pct,
+            "hike": hike_pct,
+            "snap_dates": snap_actual_dates,
             "probs": snap_probs
         })
 
@@ -715,12 +763,23 @@ if macro_data:
             today = datetime.now()
             days_left = max(0, (sel_mtg["date"].date() - today.date()).days)
 
-            mc1, mc2 = st.columns(2)
-            mc1.info(f"**{_['fed_next']}** {sel_mtg['date_str']}")
-            mc2.warning(f"**{_['fed_days']}** {days_left}")
+            # Horní CME informační lišta (Kontrakt, Cena, Objem + Ease / No Change / Hike)
+            fm1, fm2, fm3, fm4, fm5, fm6 = st.columns(6)
+            fm1.metric(_["fed_contract"], sel_mtg["contract"].replace(".CBT", ""))
+            fm2.metric(_["fed_price"], f"{sel_mtg['price']:.4f}")
+            fm3.metric(_["fed_vol"], f"{sel_mtg['volume']:,}")
+            fm4.metric(_["fed_ease"], f"{sel_mtg['ease']:.1f} %")
+            fm5.metric(_["fed_hold"], f"{sel_mtg['hold']:.1f} %")
+            fm6.metric(_["fed_hike"], f"{sel_mtg['hike']:.1f} %")
 
             curr_b = sel_mtg["curr_bracket"]
-            st.markdown(f"<div style='text-align: center; margin-top: 20px; margin-bottom: 5px; font-size: 16px; color: #ECEFF1;'>{_['fed_curr_lbl']} <b>{curr_b} bps</b> (EFFR: {sel_mtg['effr_now']:.2f} %)</div>", unsafe_allow_html=True)
+            st.markdown(
+                f"<div style='text-align: center; margin-top: 14px; margin-bottom: 6px; font-size: 15px; color: #ECEFF1;'>"
+                f"{_['fed_next']} <b>{sel_mtg['date_str']}</b> ({_['fed_days']} <b>{days_left}</b>)  |  "
+                f"{_['fed_curr_lbl']} <b>{curr_b} bps</b> (EFFR: {sel_mtg['effr_now']:.2f} %)"
+                f"</div>",
+                unsafe_allow_html=True
+            )
 
             probs_map = sel_mtg["probs"]
             all_brackets = sorted(
@@ -728,7 +787,7 @@ if macro_data:
                 key=lambda x: int(x.split("-")[0])
             )
 
-            now_snap = probs_map.get(0, {})
+            now_snap = probs_map.get("now", {})
             x_vals = all_brackets
             y_vals = [now_snap.get(b, 0.0) for b in x_vals]
 
@@ -750,15 +809,21 @@ if macro_data:
             )
             st.plotly_chart(fig_fed, use_container_width=True, config={'displayModeBar': False})
 
+            sd = sel_mtg["snap_dates"]
+            col_now = f"{_['f_now']} ({sd.get('now', '')})"
+            col_1d = f"{_['f_1d']} ({sd.get('1d', '')})"
+            col_1w = f"{_['f_1w']} ({sd.get('1w', '')})"
+            col_1m = f"{_['f_1m']} ({sd.get('1m', '')})"
+
             rows_tbl = []
             for b in all_brackets:
                 lbl_b = f"{b}{_['fed_curr_tbl']}" if b == curr_b else b
                 rows_tbl.append({
                     _["f_tgt"]: lbl_b,
-                    _["f_now"]: f"{probs_map.get(0, {}).get(b, 0.0):.1f}%",
-                    _["f_1d"]: f"{probs_map.get(1, {}).get(b, 0.0):.1f}%",
-                    _["f_1w"]: f"{probs_map.get(5, {}).get(b, 0.0):.1f}%",
-                    _["f_1m"]: f"{probs_map.get(21, {}).get(b, 0.0):.1f}%"
+                    col_now: f"{probs_map.get('now', {}).get(b, 0.0):.1f}%",
+                    col_1d: f"{probs_map.get('1d', {}).get(b, 0.0):.1f}%",
+                    col_1w: f"{probs_map.get('1w', {}).get(b, 0.0):.1f}%",
+                    col_1m: f"{probs_map.get('1m', {}).get(b, 0.0):.1f}%"
                 })
 
             df_fed_prob = pd.DataFrame(rows_tbl).set_index(_["f_tgt"])
