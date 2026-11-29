@@ -3,11 +3,17 @@ import pandas as pd
 import yfinance as yf
 import os
 import sys
+import json
 import math
+import random
 import calendar
 import requests
+import subprocess
+import urllib.request
+import urllib.error
 import plotly.graph_objects as go
 from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 # --- INITIAL SETUP ---
 st.set_page_config(page_title="POKORNY TERMINAL | MACRO", layout="wide", initial_sidebar_state="collapsed")
@@ -15,22 +21,59 @@ st.set_page_config(page_title="POKORNY TERMINAL | MACRO", layout="wide", initial
 aktualni_slozka = os.path.dirname(os.path.abspath(__file__))
 hlavni_slozka = os.path.dirname(aktualni_slozka) if os.path.basename(aktualni_slozka) == "pages" else aktualni_slozka
 sys.path.append(hlavni_slozka)
+WATCHLIST_FILE = os.path.join(hlavni_slozka, "watchlist.json")
+MACRO_ARCHIVE_FILE = os.path.join(hlavni_slozka, "macro_ai_archive.json")
 
 import menu
 menu.vykresli_menu()
+
+USER_AGENTS = [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:127.0) Gecko/20100101 Firefox/127.0"
+]
+
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+.stApp { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+.mac-sec-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #71717A;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin: 18px 0 10px 0;
+}
+.mac-memo-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: #71717A;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #1F2227;
+}
+</style>
+""", unsafe_allow_html=True)
 
 # --- BYPASS YAHOO BLOCKING ---
 session = requests.Session()
 session.headers['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
 
+current_lang = st.session_state.get("lang", "CZ")
+
 # --- DICTIONARY ---
 t = {
     "CZ": {
         "title": "MAKROEKONOMICKÝ PANEL & RIZIKA",
-        "desc": "SLEDOVÁNÍ VÝNOSOVÉ KŘIVKY, INDEXŮ, VOLATILITY, INFLACE A LIKVIDITY.",
+        "desc": "SLEDOVÁNÍ VÝNOSOVÉ KŘIVKY, INDEXŮ, VOLATILITY, FEDWATCH, LIKVIDITY A AI MAKRO SYNTÉZY.",
         "tab_dash": "MAKRO DASHBOARD",
         "tab_analysis": "ANALÝZA & SROVNÁNÍ",
         "tab_fed": "FEDWATCH TOOL",
+        "tab_ai": "AI MAKRO ROZBOR",
         "h_eval": "Vyhodnocení tržního prostředí",
         "eval_yc": "Výnosová křivka",
         "eval_yc_inv": "INVERZE (10Y < 3M). Úvěrový trh pod tlakem. Historický signál recese.",
@@ -71,7 +114,6 @@ t = {
         "loading": "Načítání makroekonomických dat...",
         "fed_title": "Pravděpodobnost cílové sazby (CME FedWatch Model)",
         "fed_sel_mtg": "Zasedání FOMC:",
-        "fed_current_bracket": "Aktuální pásmo sazeb FEDu:",
         "fed_next": "Zasedání FOMC:",
         "fed_days": "Zbývá dní:",
         "fed_contract": "Kontrakt",
@@ -93,13 +135,26 @@ t = {
         "chart_yc": "Spread výnosové křivky (10Y minus 3M)",
         "chart_vix": "Index strachu (VIX)",
         "sys_risk": "Systémová rizika",
+        "ai_no_key": "Pro AI analýzu nastavte GROQ_API_KEY v Secrets a vyberte model v Nastavení.",
+        "ai_gen_btn": "Vygenerovat AI makroekonomický & FedWatch rozbor",
+        "ai_spin": "AI syntetizuje výnosovou křivku, FedWatch, VIX, DXY, indexy a sentiment...",
+        "ai_save": "Uložit do macro_ai_archive.json (GitHub)",
+        "ai_saved_ok": "Makro rozbor uložen do archivu a synchronizován na GitHub.",
+        "ai_already_saved": "Tento makro rozbor je již uložený.",
+        "ai_hide": "Skrýt rozbor",
+        "ai_saved_list": "ULOŽENÉ MAKRO AI ROZBORY",
+        "ai_load": "Načíst",
+        "ai_del": "Smazat",
+        "ai_chat_h": "KONZULTACE S AI NAD MAKRO DATY",
+        "ai_chat_ph": "Zeptejte se na výnosovou křivku, sazby Fedu, rotaci do RSP/RUT nebo rizika...",
+        "ai_clr_chat": "Nový chat",
         "help_title": "NÁPOVĚDA",
         "help_text": """
 **1. Výnosová křivka (Spread 10Y - 3M)**
 Základní ukazatel zdraví ekonomiky. Výnos krátkodobých dluhopisů vyšší než 10Y znamená inverzi.
 
 **2. Očekávání sazeb FEDu (CME Metodika)**
-Pravděpodobnosti vypočítané přímo z měsíčních 30-Day Fed Funds futures kontraktů na CBOT (`ZQ*.CBT`) s využitím oficiální EFFR z NY Fed, kotevních měsíců bez FOMC, konvoluce pravděpodobnostního stromu a přesného kalendářního zarovnání (1D / 1W / 1M).
+Pravděpodobnosti vypočítané přímo z měsíčních 30-Day Fed Funds futures kontraktů na CBOT (`ZQ*.CBT`) s využitím oficiální EFFR z NY Fed, kotevních měsíců bez FOMC a konvoluce pravděpodobnostního stromu.
 
 **3. Fear & Greed Index**
 Agregovaný sentiment trhu. <25: Extreme Fear (příležitost k akumulaci). >75: Extreme Greed (zvýšené riziko korekce).
@@ -113,10 +168,11 @@ Pokud S&P roste a RSP klesá, trh je tažen úzkou skupinou firem.
     },
     "EN": {
         "title": "MACROECONOMIC DASHBOARD & RISK",
-        "desc": "TRACKING YIELD CURVE, INDICES, VOLATILITY, INFLATION, AND LIQUIDITY.",
+        "desc": "TRACKING YIELD CURVE, INDICES, VOLATILITY, FEDWATCH, LIQUIDITY & AI MACRO SYNTHESIS.",
         "tab_dash": "MACRO DASHBOARD",
         "tab_analysis": "DEEP ANALYSIS & COMPARISON",
         "tab_fed": "FEDWATCH TOOL",
+        "tab_ai": "AI MACRO BRIEF",
         "h_eval": "Market Environment Evaluation",
         "eval_yc": "Yield Curve",
         "eval_yc_inv": "INVERTED (10Y < 3M). Credit market under pressure. Recession signal.",
@@ -157,7 +213,6 @@ Pokud S&P roste a RSP klesá, trh je tažen úzkou skupinou firem.
         "loading": "Loading macroeconomic data...",
         "fed_title": "Target Rate Probabilities (CME FedWatch Model)",
         "fed_sel_mtg": "FOMC Meeting:",
-        "fed_current_bracket": "Current FED Target Bracket:",
         "fed_next": "FOMC Meeting:",
         "fed_days": "Days remaining:",
         "fed_contract": "Contract",
@@ -179,13 +234,26 @@ Pokud S&P roste a RSP klesá, trh je tažen úzkou skupinou firem.
         "chart_yc": "Yield Curve Spread (10Y minus 3M)",
         "chart_vix": "VIX History",
         "sys_risk": "Systemic Risks",
+        "ai_no_key": "Configure GROQ_API_KEY in Secrets and select a model in Settings.",
+        "ai_gen_btn": "Generate AI Macro & FedWatch Synthesis",
+        "ai_spin": "AI is synthesizing yield curve, FedWatch, VIX, DXY, indices & sentiment...",
+        "ai_save": "Save to macro_ai_archive.json (GitHub)",
+        "ai_saved_ok": "Macro brief saved to archive and synced to GitHub.",
+        "ai_already_saved": "This macro brief is already saved.",
+        "ai_hide": "Hide brief",
+        "ai_saved_list": "SAVED MACRO AI BRIEFS",
+        "ai_load": "Load",
+        "ai_del": "Delete",
+        "ai_chat_h": "AI CONSULTATION ON MACRO DATA",
+        "ai_chat_ph": "Ask about yield curve, Fed rates, RSP/RUT breadth, or risks...",
+        "ai_clr_chat": "Clear chat",
         "help_title": "GUIDE",
         "help_text": """
 **1. Yield Curve (10Y - 3M Spread)**
 Primary economic health indicator. 3M > 10Y implies inversion.
 
 **2. FED Rate Expectations (CME Methodology)**
-Implied probabilities calculated from monthly CBOT 30-Day Fed Funds futures (`ZQ*.CBT`) using official NY Fed EFFR, no-meeting anchor months, multi-meeting binomial tree convolution, and exact calendar-date alignment (1D / 1W / 1M).
+Implied probabilities calculated from monthly CBOT 30-Day Fed Funds futures (`ZQ*.CBT`) using official NY Fed EFFR, no-meeting anchor months, and multi-meeting binomial tree convolution.
 
 **3. Fear & Greed Index**
 Aggregated market sentiment. <25: Extreme Fear. >75: Extreme Greed.
@@ -198,7 +266,7 @@ Divergence signals narrow market breadth.
         """
     }
 }
-_ = t.get(st.session_state.get("lang", "CZ"), t["CZ"])
+_ = t.get(current_lang, t["CZ"])
 
 st.title(_["title"])
 st.caption(_["desc"])
@@ -207,6 +275,103 @@ with st.expander(_["help_title"]):
     st.markdown(_["help_text"])
 
 st.markdown("---")
+
+# --- GITHUB, SETTINGS & ARCHIVE HELPERS ---
+def git_sync_file(file_path, commit_msg):
+    try:
+        if "GITHUB_TOKEN" in st.secrets:
+            token = st.secrets["GITHUB_TOKEN"]
+            owner = st.secrets["GITHUB_OWNER"]
+            repo = st.secrets["GITHUB_REPO"]
+            remote_url = f"https://{owner}:{token}@github.com/{owner}/{repo}.git"
+            subprocess.run(["git", "config", "--global", "user.email", "bot@pokornyterminal.cz"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["git", "config", "--global", "user.name", "Terminal Bot"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["git", "pull", "--rebase", remote_url, "main"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["git", "add", file_path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["git", "commit", "-m", commit_msg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["git", "push", remote_url, "HEAD:main"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+
+def load_settings():
+    if os.path.exists(WATCHLIST_FILE):
+        try:
+            with open(WATCHLIST_FILE, "r", encoding="utf-8") as f:
+                return json.load(f).get("settings", {})
+        except Exception:
+            pass
+    return {}
+
+def load_macro_archive():
+    if os.path.exists(MACRO_ARCHIVE_FILE):
+        try:
+            with open(MACRO_ARCHIVE_FILE, "r", encoding="utf-8") as f:
+                d = json.load(f)
+                if isinstance(d, list):
+                    return d
+        except Exception:
+            pass
+    return []
+
+def save_macro_archive(arch_list, commit_msg="Macro AI: Aktualizace archivu"):
+    with open(MACRO_ARCHIVE_FILE, "w", encoding="utf-8") as f:
+        json.dump(arch_list, f, indent=4, ensure_ascii=False)
+    git_sync_file(MACRO_ARCHIVE_FILE, commit_msg)
+
+saved_settings = load_settings()
+api_key = str(st.secrets.get("GROQ_API_KEY", "")).strip()
+model_provider = st.session_state.get("ai_provider", saved_settings.get("ai_provider", "Groq"))
+selected_model = st.session_state.get("ai_model", saved_settings.get("ai_model", ""))
+
+for k, v in [("mac_ai_memo", None), ("mac_ai_saved_id", None), ("mac_ai_chat", [])]:
+    if k not in st.session_state:
+        st.session_state[k] = v
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def get_groq_available_models(api_klic):
+    try:
+        req = urllib.request.Request(
+            "https://api.groq.com/openai/v1/models",
+            headers={"Authorization": f"Bearer {api_klic}", "User-Agent": random.choice(USER_AGENTS)}
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            items = json.loads(resp.read().decode("utf-8")).get("data", [])
+            skip = ("whisper", "tts", "guard", "prompt-guard", "orpheus")
+            return [m["id"] for m in items if m.get("id") and not any(s in m["id"].lower() for s in skip)]
+    except Exception:
+        return []
+
+def call_llm_api(messages, api_klic, provider, model_name, temperature=0.2, timeout=35, max_tokens=1800):
+    url = "https://api.groq.com/openai/v1/chat/completions" if provider == "Groq" else "https://api.openai.com/v1/chat/completions"
+    models_to_try = [model_name]
+    if provider == "Groq":
+        for m in get_groq_available_models(api_klic):
+            if m not in models_to_try:
+                models_to_try.append(m)
+
+    last_err = ""
+    for mdl in models_to_try:
+        payload = json.dumps({
+            "model": mdl,
+            "messages": messages,
+            "temperature": temperature,
+            "max_tokens": max_tokens
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            url, data=payload,
+            headers={"Authorization": f"Bearer {api_klic}", "Content-Type": "application/json", "User-Agent": random.choice(USER_AGENTS)},
+            method="POST"
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))["choices"][0]["message"]["content"]
+        except urllib.error.HTTPError as e:
+            err_txt = e.read().decode("utf-8", errors="ignore")[:250]
+            last_err = f"HTTP {e.code}: {err_txt}"
+            if e.code in (400, 404, 413, 429) and mdl != models_to_try[-1]:
+                continue
+            raise RuntimeError(last_err)
+    raise RuntimeError(last_err)
 
 MACRO_TICKERS = {
     "10Y": ("^TNX", _["m_10y"]),
@@ -254,27 +419,17 @@ def safe_iloc(df, steps_back):
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def fetch_nyfed_effr():
-    """Stáhne oficiální EFFR a cílové pásmo FEDu přímo z NY Fed API."""
     try:
         r = requests.get("https://markets.newyorkfed.org/api/rates/unsecured/effr/last/1.json", timeout=6)
         if r.status_code == 200:
             ref = r.json().get("refRates", [{}])[0]
-            effr = float(ref.get("percentRate"))
-            t_from = float(ref.get("targetRateFrom"))
-            return effr, t_from
+            return float(ref.get("percentRate")), float(ref.get("targetRateFrom"))
     except Exception:
         pass
     return None, None
 
 @st.cache_data(ttl=1800, show_spinner=False)
 def fetch_cme_fedwatch_data():
-    """
-    Přesná replika oficiální CME FedWatch metodiky:
-    1. Oficiální EFFR a cílové pásmo z NY Fed API (fallback na front-month ZQ).
-    2. Kotevní měsíce bez FOMC (pokud v měsíci M+1 není zasedání, jeho ZQ kontrakt je přímo sazba po zasedání M).
-    3. Přesné kalendářní zarovnání pro NOW, 1 DAY, 1 WEEK, 1 MONTH.
-    4. Konvoluce pravděpodobnostního stromu napříč všemi zasedáními + EASE / NO CHANGE / HIKE.
-    """
     today = datetime.now()
     future_meetings = [d for d in FOMC_DATES if d.date() >= today.date()]
     if not future_meetings:
@@ -326,7 +481,6 @@ def fetch_cme_fedwatch_data():
         effr_now = float(curr_series.iloc[-1])
         curr_lower = round((effr_now - 0.125) / 0.25) * 0.25
 
-    # Přesné kalendářní referenční datumy (stejně jako CME FedWatch)
     last_trade_dt = curr_series.index[-1]
     snap_targets = {
         "now": last_trade_dt,
@@ -343,7 +497,6 @@ def fetch_cme_fedwatch_data():
             return float(sub.iloc[-1]), sub.index[-1]
         return float(series.iloc[0]), series.index[0]
 
-    # Zjistíme reálná obchodní data pro hlavičky sloupců
     snap_actual_dates = {}
     for sk, t_dt in snap_targets.items():
         _, act_dt = get_rate_on_or_before(curr_series, t_dt)
@@ -461,7 +614,7 @@ def fetch_fng():
         r = requests.get('https://production.dataviz.cnn.io/index/fearandgreed/graphdata', headers=session.headers, timeout=5)
         data = r.json()
         return data['fear_and_greed']['score'], data['fear_and_greed']['rating']
-    except:
+    except Exception:
         return None, None
 
 @st.cache_data(ttl=3600)
@@ -518,7 +671,7 @@ def fetch_macro_data():
                 hist['SMA50'] = hist['Close'].rolling(window=50).mean()
                 hist['SMA200'] = hist['Close'].rolling(window=200).mean()
                 history[key] = hist[['Close', 'SMA50', 'SMA200']]
-        except:
+        except Exception:
             pass
     return data, history
 
@@ -528,7 +681,7 @@ with st.spinner(_["loading"]):
     fedwatch_meetings = fetch_cme_fedwatch_data()
 
 if macro_data:
-    tab_dash, tab_analysis, tab_fed = st.tabs([_["tab_dash"], _["tab_analysis"], _["tab_fed"]])
+    tab_dash, tab_analysis, tab_fed, tab_ai = st.tabs([_["tab_dash"], _["tab_analysis"], _["tab_fed"], _["tab_ai"]])
 
     with tab_dash:
         def render_metric(col, key, is_curr=False, is_crypto=False):
@@ -602,19 +755,19 @@ if macro_data:
         with ec2:
             if fng_score is not None:
                 if fng_score < 25: 
-                    state_text = "Extrémní strach" if st.session_state.lang == "CZ" else "Extreme Fear"
+                    state_text = "Extrémní strach" if current_lang == "CZ" else "Extreme Fear"
                     color = "#EF5350"
                 elif fng_score < 45: 
-                    state_text = "Strach" if st.session_state.lang == "CZ" else "Fear"
+                    state_text = "Strach" if current_lang == "CZ" else "Fear"
                     color = "#FFA726"
                 elif fng_score <= 55: 
-                    state_text = "Neutrální" if st.session_state.lang == "CZ" else "Neutral"
+                    state_text = "Neutrální" if current_lang == "CZ" else "Neutral"
                     color = "#9E9E9E"
                 elif fng_score <= 75: 
-                    state_text = "Chamtivost" if st.session_state.lang == "CZ" else "Greed"
+                    state_text = "Chamtivost" if current_lang == "CZ" else "Greed"
                     color = "#66BB6A"
                 else: 
-                    state_text = "Extrémní chamtivost" if st.session_state.lang == "CZ" else "Extreme Greed"
+                    state_text = "Extrémní chamtivost" if current_lang == "CZ" else "Extreme Greed"
                     color = "#2E7D32"
                 
                 st.markdown(f"**{_['eval_fng']}:** <span style='color:{color}; font-weight:bold;'>{state_text}</span>", unsafe_allow_html=True)
@@ -718,11 +871,7 @@ if macro_data:
                     
                 if not df_hist.empty:
                     first_val = df_hist['Close'].iloc[0]
-                    if first_val != 0:
-                        pct_series = ((df_hist['Close'] / first_val) - 1) * 100
-                    else:
-                        pct_series = df_hist['Close'] * 0
-                        
+                    pct_series = ((df_hist['Close'] / first_val) - 1) * 100 if first_val != 0 else df_hist['Close'] * 0
                     fig_comp.add_trace(go.Scatter(x=df_hist.index, y=pct_series, mode='lines', name=asset_name, line=dict(width=2)))
             
             fig_comp.update_layout(template="plotly_dark", height=400, margin=dict(l=0, r=0, t=10, b=0), hovermode='x unified', yaxis_ticksuffix="%")
@@ -763,7 +912,6 @@ if macro_data:
             today = datetime.now()
             days_left = max(0, (sel_mtg["date"].date() - today.date()).days)
 
-            # Horní CME informační lišta (Kontrakt, Cena, Objem + Ease / No Change / Hike)
             fm1, fm2, fm3, fm4, fm5, fm6 = st.columns(6)
             fm1.metric(_["fed_contract"], sel_mtg["contract"].replace(".CBT", ""))
             fm2.metric(_["fed_price"], f"{sel_mtg['price']:.4f}")
@@ -830,3 +978,166 @@ if macro_data:
             st.table(df_fed_prob)
         else:
             st.warning(_["fed_err"])
+
+    with tab_ai:
+        if not api_key or not selected_model:
+            st.warning(_["ai_no_key"])
+        else:
+            # Sestavení kompletního makro kontextu pro AI
+            y10_v = macro_data.get("10Y", {}).get("price")
+            y3m_v = macro_data.get("3M", {}).get("price")
+            macro_snapshot = {
+                "yield_curve_10y_minus_3m": round(y10_v - y3m_v, 2) if (y10_v is not None and y3m_v is not None) else None,
+                "fear_and_greed": {"score": round(fng_score, 1), "rating": fng_rating} if fng_score is not None else None,
+                "assets": {
+                    k: {
+                        "price": round(v["price"], 2),
+                        "1w": v["performance"].get(_["p_1w"]),
+                        "1m": v["performance"].get(_["p_1m"]),
+                        "ytd": v["performance"].get(_["p_ytd"])
+                    } for k, v in macro_data.items()
+                },
+                "fedwatch_next_3": [
+                    {
+                        "meeting": m["date_str"],
+                        "current_bracket": m["curr_bracket"],
+                        "ease_pct": round(m["ease"], 1),
+                        "hold_pct": round(m["hold"], 1),
+                        "hike_pct": round(m["hike"], 1),
+                        "probs_now": {bk: round(bv, 1) for bk, bv in m["probs"].get("now", {}).items()}
+                    } for m in (fedwatch_meetings[:3] if fedwatch_meetings else [])
+                ]
+            }
+            macro_json_str = json.dumps(macro_snapshot, ensure_ascii=False)
+
+            if st.button(_["ai_gen_btn"], type="primary", use_container_width=True):
+                now_dt = datetime.now(ZoneInfo("Europe/Prague"))
+                datum_str = now_dt.strftime("%d. %m. %Y %H:%M")
+                lang_instr = "výhradně spisovnou, přirozenou češtinou bez omáček" if current_lang == "CZ" else "in clean, concise institutional English"
+                prompt_mac = f"""Jsi hlavní makroekonomický stratég a portfolio manažer. Dnešní datum je {datum_str}.
+Na základě PŘESNĚ TĚCHTO aktuálních makro dat a CME FedWatch vypracuj hutný institucionální makro rozbor {lang_instr} (rozsah 400–550 slov, začni rovnou bodem 1).
+
+PŘÍSNÁ PRAVIDLA:
+- Používej výhradně čísla z přiloženého JSONu. Nevymýšlej si žádná vlastní data.
+- Vyhodnoť reálný režim trhu (Risk-On vs. Risk-Off) a šířku trhu (S&P 500 vs. RSP a Russell 2000).
+
+STRUKTURA VÝSTUPU:
+1. **MAKRO REŽIM, VÝNOSOVÁ KŘIVKA & FEDWATCH**
+   - Rozeber spread 10Y-3M, úroveň 10Y/30Y výnosů a co trh naceňuje na nejbližších 3 zasedáních FOMC.
+2. **AKCIOVÉ INDEXY, ŠÍŘKA TRHU & SENTIMENT**
+   - Porovnej výkonnost S&P 500, NASDAQ, RSP (Equal Weight) a Russell 2000 v kontextu VIX a Fear & Greed.
+3. **DOLAR (DXY), KOMODITY & LIKVIDITA**
+   - Zhodnoť vliv DXY na zlato, ropu (WTI/Brent) a Bitcoin.
+4. **AKČNÍ POZICOVÁNÍ PRO INVESTORA**
+   - 3 konkrétní strategické závěry (alokace kapitálu, řízení rizika, na co si dát v příštím týdnu pozor).
+
+SUROVÁ MAKRO DATA:
+{macro_json_str}"""
+                with st.spinner(_["ai_spin"]):
+                    try:
+                        memo_txt = call_llm_api([{"role": "user", "content": prompt_mac}], api_key, model_provider, selected_model, temperature=0.2, timeout=35, max_tokens=1800)
+                        rep_id = f"{now_dt.strftime('%Y%m%d_%H%M%S')}_MACRO"
+                        st.session_state.mac_ai_memo = {
+                            "id": rep_id,
+                            "datum": datum_str,
+                            "hlavni_nadpis": f"Makro & FedWatch Rozbor ({datum_str})",
+                            "obsah": memo_txt,
+                            "chat": []
+                        }
+                        st.session_state.mac_ai_saved_id = None
+                        st.session_state.mac_ai_chat = []
+                    except Exception as e:
+                        st.error(f"AI Error: {e}")
+
+            if st.session_state.mac_ai_memo:
+                mo = st.session_state.mac_ai_memo
+                with st.container(border=True):
+                    st.markdown(
+                        f'<div class="mac-memo-meta">{mo["datum"]}  ·  AI MAKRO & FEDWATCH ROZBOR</div>',
+                        unsafe_allow_html=True
+                    )
+                    st.markdown(mo["obsah"])
+
+                saved_chat_len = len(mo.get("chat", []))
+                curr_chat_len = len(st.session_state.mac_ai_chat)
+                has_unsaved_chat = (st.session_state.mac_ai_saved_id == mo["id"] and curr_chat_len != saved_chat_len)
+
+                ca1, ca2 = st.columns([4, 1.2])
+                with ca1:
+                    if st.session_state.mac_ai_saved_id == mo["id"] and not has_unsaved_chat:
+                        st.info(_["ai_already_saved"])
+                    else:
+                        btn_lbl = (
+                            f"Aktualizovat Rozbor + Chat ({curr_chat_len} zpráv) na GitHub"
+                            if has_unsaved_chat else _["ai_save"]
+                        )
+                        if st.button(btn_lbl, key="save_mac_ai_btn"):
+                            arch = load_macro_archive()
+                            mo["chat"] = list(st.session_state.mac_ai_chat)
+                            idx_ex = next((i for i, x in enumerate(arch) if x.get("id") == mo["id"]), None)
+                            if idx_ex is not None:
+                                arch[idx_ex] = mo
+                            else:
+                                arch.insert(0, mo)
+                            save_macro_archive(arch, commit_msg=f"Macro AI: Uložen rozbor ({mo['datum']})")
+                            st.session_state.mac_ai_memo = mo
+                            st.session_state.mac_ai_saved_id = mo["id"]
+                            st.success(_["ai_saved_ok"])
+                with ca2:
+                    if st.button(_["ai_hide"], use_container_width=True, key="hide_mac_ai_btn"):
+                        st.session_state.mac_ai_memo = None
+                        st.session_state.mac_ai_saved_id = None
+                        st.rerun()
+
+            c_ch1, c_ch2 = st.columns([5, 1.2])
+            c_ch1.markdown(f'<div class="mac-sec-label">{_["ai_chat_h"]}</div>', unsafe_allow_html=True)
+            if st.session_state.mac_ai_chat:
+                if c_ch2.button(_["ai_clr_chat"], use_container_width=True, key="clr_mac_chat"):
+                    st.session_state.mac_ai_chat = []
+                    st.rerun()
+
+            for msg in st.session_state.mac_ai_chat:
+                with st.chat_message(msg["role"]):
+                    st.markdown(msg["content"])
+
+            if q_mac := st.chat_input(_["ai_chat_ph"], key="mac_ai_chat_in"):
+                st.session_state.mac_ai_chat.append({"role": "user", "content": q_mac})
+                with st.chat_message("user"):
+                    st.markdown(q_mac)
+                with st.chat_message("assistant"):
+                    with st.spinner(_["ai_spin"]):
+                        lang_rep = "Odpovídej čistou češtinou, věcně a s přesnými čísly." if current_lang == "CZ" else "Answer in clean, concise English with exact numbers."
+                        msgs = [{"role": "system", "content": f"Jsi Chief Macro Strategist. Máš aktuální makro data a FedWatch: {macro_json_str}. {lang_rep}"}]
+                        for m in st.session_state.mac_ai_chat[-6:-1]:
+                            msgs.append({"role": m["role"], "content": m["content"]})
+                        msgs.append({"role": "user", "content": q_mac})
+                        try:
+                            ans = call_llm_api(msgs, api_key, model_provider, selected_model, temperature=0.2, timeout=30, max_tokens=1000)
+                        except Exception as e:
+                            ans = f"AI Error ({e})."
+                        st.markdown(ans)
+                if not ans.startswith("AI Error"):
+                    st.session_state.mac_ai_chat.append({"role": "assistant", "content": ans})
+                    st.rerun()
+
+            all_mac_arch = load_macro_archive()
+            if all_mac_arch:
+                st.markdown("---")
+                st.markdown(f'<div class="mac-sec-label">{_["ai_saved_list"]} · {len(all_mac_arch)}</div>', unsafe_allow_html=True)
+                for sm in all_mac_arch:
+                    chat_cnt = len(sm.get("chat", []))
+                    chat_tag = f" · {chat_cnt} zpráv" if chat_cnt > 0 else ""
+                    sc1, sc2, sc3 = st.columns([5, 1, 1])
+                    sc1.markdown(f"`{sm.get('datum', '')}` · **{sm.get('hlavni_nadpis', '')}**{chat_tag}")
+                    if sc2.button(_["ai_load"], key=f"load_mac_{sm.get('id')}", use_container_width=True):
+                        st.session_state.mac_ai_memo = sm
+                        st.session_state.mac_ai_saved_id = sm.get("id")
+                        st.session_state.mac_ai_chat = list(sm.get("chat", []))
+                        st.rerun()
+                    if sc3.button(_["ai_del"], key=f"del_mac_{sm.get('id')}", use_container_width=True):
+                        new_arch = [r for r in all_mac_arch if r.get("id") != sm.get("id")]
+                        save_macro_archive(new_arch, commit_msg="Macro AI: Smazán rozbor")
+                        if st.session_state.mac_ai_memo and st.session_state.mac_ai_memo.get("id") == sm.get("id"):
+                            st.session_state.mac_ai_memo = None
+                            st.session_state.mac_ai_chat = []
+                        st.rerun()

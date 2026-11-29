@@ -7,6 +7,7 @@ import os
 import sys
 import math
 import random
+import subprocess
 import urllib.request
 import urllib.error
 from datetime import datetime
@@ -21,6 +22,7 @@ aktualni_slozka = os.path.dirname(os.path.abspath(__file__))
 hlavni_slozka = os.path.dirname(aktualni_slozka) if os.path.basename(aktualni_slozka) == "pages" else aktualni_slozka
 sys.path.append(hlavni_slozka)
 WATCHLIST_FILE = os.path.join(hlavni_slozka, "watchlist.json")
+OPT_ARCHIVE_FILE = os.path.join(hlavni_slozka, "options_ai_archive.json")
 
 import menu
 menu.vykresli_menu()
@@ -60,22 +62,14 @@ st.markdown("""
     flex-wrap: wrap;
     gap: 8px;
 }
-.opt-memo-box {
-    width: 100%;
-    padding: 24px 28px;
-    background-color: #0D0F12;
-    border: 1px solid #1F2227;
-    border-radius: 6px;
-    margin: 14px 0 18px 0;
-}
 .opt-memo-meta {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.78rem;
     color: #71717A;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
     border-bottom: 1px solid #1F2227;
 }
 </style>
@@ -99,7 +93,7 @@ t = {
   * **Pozitivní Gamma (+GEX):** Dealeři nakupují poklesy a prodávají růsty → **tlumí volatilitu**, trh se drží v rozpětí.
   * **Negativní Gamma (-GEX):** Dealeři prodávají do poklesu a nakupují do růstu → **akceleruje trendy a prudké pohyby**.
 * **IV Skew (Volatility Smile):** Porovnání implikované volatility (IV) napříč striky. Pokud je Put IV výrazně výše než Call IV, trh platí vysokou prémii za pojištění proti pádu.
-* **Neobvyklá aktivita (Unusual Activity / Flow):** Kontrakty, kde dnešní **Volume > Open Interest**. Značí otevírání čerstvých institucionálních pozic (nikoliv jen zavírání starých).
+* **Neobvyklá aktivita (Unusual Activity / Flow):** Kontrakty, kde dnešní **Volume > Open Interest**. Značí otevírání čerstvých institucionálních pozic.
         """,
         "db_select": "DATABÁZE",
         "custom_tick": "VLASTNÍ TICKER",
@@ -143,6 +137,13 @@ t = {
         "ai_no_key": "Pro AI analýzu nastavte GROQ_API_KEY v Secrets a vyberte model v Nastavení.",
         "ai_gen_btn": "Vygenerovat AI kvantitativní rozbor opčního řetězce",
         "ai_spin": "AI vyhodnocuje GEX režim, opční zdi, Expected Move a Smart Money Flow...",
+        "ai_save": "Uložit do options_ai_archive.json (GitHub)",
+        "ai_saved_ok": "Analýza uložena do archivu a synchronizována na GitHub.",
+        "ai_already_saved": "Tato analýza je již uložená.",
+        "ai_hide": "Skrýt analýzu",
+        "ai_saved_list": "ULOŽENÉ OPČNÍ AI ANALÝZY",
+        "ai_load": "Načíst",
+        "ai_del": "Smazat",
         "ai_chat_h": "KONZULTACE S AI NAD TÍMTO OPČNÍM ŘETĚZCEM",
         "ai_chat_ph": "Zeptejte se na klíčové úrovně, hedging, volatilitu nebo UOA...",
         "ai_clr_chat": "Nový chat"
@@ -205,6 +206,13 @@ t = {
         "ai_no_key": "Configure GROQ_API_KEY in Secrets and select a model in Settings.",
         "ai_gen_btn": "Generate AI Quantitative Options Analysis",
         "ai_spin": "AI is evaluating GEX regime, option walls, Expected Move & Smart Money Flow...",
+        "ai_save": "Save to options_ai_archive.json (GitHub)",
+        "ai_saved_ok": "Analysis saved to archive and synced to GitHub.",
+        "ai_already_saved": "This analysis is already saved.",
+        "ai_hide": "Hide analysis",
+        "ai_saved_list": "SAVED OPTIONS AI ANALYSES",
+        "ai_load": "Load",
+        "ai_del": "Delete",
         "ai_chat_h": "AI CONSULTATION ON THIS OPTION CHAIN",
         "ai_chat_ph": "Ask about key levels, hedging, volatility, or UOA...",
         "ai_clr_chat": "Clear chat"
@@ -219,6 +227,39 @@ with st.expander(_["help_title"], expanded=False):
     st.markdown(_["help_text"])
 
 st.markdown("---")
+
+# --- GITHUB & ARCHIVE HELPERS ---
+def git_sync_file(file_path, commit_msg):
+    try:
+        if "GITHUB_TOKEN" in st.secrets:
+            token = st.secrets["GITHUB_TOKEN"]
+            owner = st.secrets["GITHUB_OWNER"]
+            repo = st.secrets["GITHUB_REPO"]
+            remote_url = f"https://{owner}:{token}@github.com/{owner}/{repo}.git"
+            subprocess.run(["git", "config", "--global", "user.email", "bot@pokornyterminal.cz"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["git", "config", "--global", "user.name", "Terminal Bot"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["git", "pull", "--rebase", remote_url, "main"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["git", "add", file_path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["git", "commit", "-m", commit_msg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["git", "push", remote_url, "HEAD:main"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+
+def load_opt_archive():
+    if os.path.exists(OPT_ARCHIVE_FILE):
+        try:
+            with open(OPT_ARCHIVE_FILE, "r", encoding="utf-8") as f:
+                d = json.load(f)
+                if isinstance(d, list):
+                    return d
+        except Exception:
+            pass
+    return []
+
+def save_opt_archive(arch_list, commit_msg="Options AI: Aktualizace archivu"):
+    with open(OPT_ARCHIVE_FILE, "w", encoding="utf-8") as f:
+        json.dump(arch_list, f, indent=4, ensure_ascii=False)
+    git_sync_file(OPT_ARCHIVE_FILE, commit_msg)
 
 def load_data():
     if os.path.exists(WATCHLIST_FILE):
@@ -243,7 +284,12 @@ model_provider = st.session_state.get("ai_provider", saved_settings.get("ai_prov
 selected_model = st.session_state.get("ai_model", saved_settings.get("ai_model", ""))
 
 # --- SESSION STATE FOR AI ---
-for k, v in [("opt_ai_ctx_key", None), ("opt_ai_memo", None), ("opt_ai_chat", [])]:
+for k, v in [
+    ("opt_ai_ctx_key", None),
+    ("opt_ai_memo", None),
+    ("opt_ai_saved_id", None),
+    ("opt_ai_chat", [])
+]:
     if k not in st.session_state:
         st.session_state[k] = v
 
@@ -449,6 +495,7 @@ if final_tick:
         if st.session_state.opt_ai_ctx_key != ctx_key:
             st.session_state.opt_ai_ctx_key = ctx_key
             st.session_state.opt_ai_memo = None
+            st.session_state.opt_ai_saved_id = None
             st.session_state.opt_ai_chat = []
 
         with st.spinner(f"{_['loading']} {selected_exp}"):
@@ -502,7 +549,6 @@ if final_tick:
                 max_pain_strike = calc_max_pain(calls, puts) if (total_call_oi > 0 or total_put_oi > 0) else None
                 em_usd, em_pct = calc_expected_move(calls, puts, spot_price)
 
-                # --- NET GEX VÝPOČET ($M na 1% pohyb spotu) ---
                 net_gex_total_m = 0.0
                 df_gex = pd.DataFrame()
                 if spot_price and spot_price > 0:
@@ -515,7 +561,6 @@ if final_tick:
                     df_gex["net_gex"] = df_gex["call_gex"] + df_gex["put_gex"]
                     net_gex_total_m = float(df_gex["net_gex"].sum())
 
-                # --- UNUSUAL OPTIONS ACTIVITY (PŘÍPRAVA PRO TAB I AI) ---
                 c_u = calls.copy()
                 c_u["Type"] = "CALL"
                 p_u = puts.copy()
@@ -526,7 +571,6 @@ if final_tick:
                 df_all["Premium ($)"] = df_all["volume"] * df_all["mid"] * 100.0
                 uoa = df_all[(df_all["volume"] >= 50) & (df_all["volume"] > df_all["openInterest"])].sort_values("Premium ($)", ascending=False).head(20)
 
-                # Zoom filtr kolem Spot ceny
                 if spot_price and spot_price > 0:
                     low_b = spot_price * (1.0 - zoom_pct / 100.0)
                     high_b = spot_price * (1.0 + zoom_pct / 100.0)
@@ -565,15 +609,9 @@ if final_tick:
                     fig = go.Figure()
 
                     if not calls_z.empty and total_call_metric > 0:
-                        fig.add_trace(go.Bar(
-                            x=calls_z["strike"], y=calls_z[metric_col],
-                            name=_["leg_call"], marker_color="#26A69A", opacity=0.85
-                        ))
+                        fig.add_trace(go.Bar(x=calls_z["strike"], y=calls_z[metric_col], name=_["leg_call"], marker_color="#26A69A", opacity=0.85))
                     if not puts_z.empty and total_put_metric > 0:
-                        fig.add_trace(go.Bar(
-                            x=puts_z["strike"], y=puts_z[metric_col],
-                            name=_["leg_put"], marker_color="#EF5350", opacity=0.85
-                        ))
+                        fig.add_trace(go.Bar(x=puts_z["strike"], y=puts_z[metric_col], name=_["leg_put"], marker_color="#EF5350", opacity=0.85))
 
                     if spot_price:
                         fig.add_vline(x=spot_price, line_width=2, line_dash="solid", line_color="#FFFFFF", annotation_text=f"Spot ${spot_price:.2f}", annotation_position="top")
@@ -583,15 +621,9 @@ if final_tick:
                         fig.add_vrect(x0=spot_price - em_usd, x1=spot_price + em_usd, fillcolor="rgba(59, 130, 246, 0.08)", line_width=0)
 
                     fig.update_layout(
-                        template="plotly_dark",
-                        paper_bgcolor="#0D0F12",
-                        plot_bgcolor="#0D0F12",
-                        barmode="group",
-                        margin=dict(l=0, r=0, t=25, b=0),
-                        height=480,
-                        hovermode="x unified",
-                        xaxis_title=_["axis_x"],
-                        yaxis_title=_["axis_y"],
+                        template="plotly_dark", paper_bgcolor="#0D0F12", plot_bgcolor="#0D0F12",
+                        barmode="group", margin=dict(l=0, r=0, t=25, b=0), height=480,
+                        hovermode="x unified", xaxis_title=_["axis_x"], yaxis_title=_["axis_y"],
                         yaxis=dict(fixedrange=False, showgrid=True, gridcolor="#1F2227"),
                         xaxis=dict(fixedrange=False, showgrid=False)
                     )
@@ -603,22 +635,14 @@ if final_tick:
                     if not df_gex_z.empty:
                         fig_gex = go.Figure()
                         bar_colors = ["#22C55E" if v >= 0 else "#EF4444" for v in df_gex_z["net_gex"]]
-                        fig_gex.add_trace(go.Bar(
-                            x=df_gex_z["strike"], y=df_gex_z["net_gex"],
-                            name="Net GEX ($M)", marker_color=bar_colors
-                        ))
+                        fig_gex.add_trace(go.Bar(x=df_gex_z["strike"], y=df_gex_z["net_gex"], name="Net GEX ($M)", marker_color=bar_colors))
                         if spot_price:
                             fig_gex.add_vline(x=spot_price, line_width=2, line_dash="solid", line_color="#FFFFFF", annotation_text=f"Spot ${spot_price:.2f}", annotation_position="top")
                         fig_gex.add_hline(y=0, line_width=1, line_color="#71717A")
                         fig_gex.update_layout(
-                            template="plotly_dark",
-                            paper_bgcolor="#0D0F12",
-                            plot_bgcolor="#0D0F12",
-                            margin=dict(l=0, r=0, t=25, b=0),
-                            height=400,
-                            hovermode="x unified",
-                            xaxis_title=_["axis_x"],
-                            yaxis_title=_["axis_gex"],
+                            template="plotly_dark", paper_bgcolor="#0D0F12", plot_bgcolor="#0D0F12",
+                            margin=dict(l=0, r=0, t=25, b=0), height=400, hovermode="x unified",
+                            xaxis_title=_["axis_x"], yaxis_title=_["axis_gex"],
                             yaxis=dict(showgrid=True, gridcolor="#1F2227")
                         )
                         st.plotly_chart(fig_gex, use_container_width=True, config={"displayModeBar": False})
@@ -635,19 +659,14 @@ if final_tick:
                     if spot_price:
                         fig_iv.add_vline(x=spot_price, line_width=1.5, line_dash="dash", line_color="#FFFFFF")
                     fig_iv.update_layout(
-                        template="plotly_dark",
-                        paper_bgcolor="#0D0F12",
-                        plot_bgcolor="#0D0F12",
-                        margin=dict(l=0, r=0, t=15, b=0),
-                        height=360,
-                        hovermode="x unified",
-                        xaxis_title=_["axis_x"],
-                        yaxis_title=_["axis_iv"],
+                        template="plotly_dark", paper_bgcolor="#0D0F12", plot_bgcolor="#0D0F12",
+                        margin=dict(l=0, r=0, t=15, b=0), height=360, hovermode="x unified",
+                        xaxis_title=_["axis_x"], yaxis_title=_["axis_iv"],
                         yaxis=dict(showgrid=True, gridcolor="#1F2227", ticksuffix="%")
                     )
                     st.plotly_chart(fig_iv, use_container_width=True, config={"displayModeBar": False})
 
-                # --- TAB 3: UNUSUAL OPTIONS ACTIVITY (SMART MONEY FLOW) ---
+                # --- TAB 3: UNUSUAL OPTIONS ACTIVITY ---
                 with tab_uoa:
                     st.markdown(f'<div class="opt-sec-label">{_["uoa_h"]}</div>', unsafe_allow_html=True)
                     st.caption(_["uoa_desc"])
@@ -664,7 +683,7 @@ if final_tick:
                         }
                         st.dataframe(uoa_disp.style.format(fmt_uoa), use_container_width=True, hide_index=True)
 
-                # --- TAB 4: AI ANALÝZA OPČNÍHO TOKU ---
+                # --- TAB 4: AI ANALÝZA OPČNÍHO TOKU + ARCHIV ---
                 with tab_ai:
                     if not api_key or not selected_model:
                         st.warning(_["ai_no_key"])
@@ -720,24 +739,60 @@ SUROVÁ OPČNÍ DATA:
                             with st.spinner(_["ai_spin"]):
                                 try:
                                     memo_txt = call_llm_api([{"role": "user", "content": prompt_opt}], api_key, model_provider, selected_model, temperature=0.2, timeout=35, max_tokens=1600)
+                                    rep_id = f"{now_dt.strftime('%Y%m%d_%H%M%S')}_OPT_{final_tick}"
                                     st.session_state.opt_ai_memo = {
+                                        "id": rep_id,
                                         "datum": datum_str,
                                         "ticker": final_tick,
                                         "exp": selected_exp,
-                                        "obsah": memo_txt
+                                        "hlavni_nadpis": f"Opční AI Rozbor: {final_tick} (Exp: {selected_exp})",
+                                        "obsah": memo_txt,
+                                        "chat": []
                                     }
+                                    st.session_state.opt_ai_saved_id = None
+                                    st.session_state.opt_ai_chat = []
                                 except Exception as e:
                                     st.error(f"AI Error: {e}")
 
                         if st.session_state.opt_ai_memo:
                             mo = st.session_state.opt_ai_memo
-                            st.markdown(
-                                f'<div class="opt-memo-box">'
-                                f'<div class="opt-memo-meta">{mo["datum"]}  ·  AI OPČNÍ ROZBOR  ·  {mo["ticker"]} ({mo["exp"]})</div>',
-                                unsafe_allow_html=True
-                            )
-                            st.markdown(mo["obsah"])
-                            st.markdown('</div>', unsafe_allow_html=True)
+                            with st.container(border=True):
+                                st.markdown(
+                                    f'<div class="opt-memo-meta">{mo["datum"]}  ·  AI OPČNÍ ROZBOR  ·  {mo["ticker"]} ({mo["exp"]})</div>',
+                                    unsafe_allow_html=True
+                                )
+                                st.markdown(mo["obsah"])
+
+                            saved_chat_len = len(mo.get("chat", []))
+                            curr_chat_len = len(st.session_state.opt_ai_chat)
+                            has_unsaved_chat = (st.session_state.opt_ai_saved_id == mo["id"] and curr_chat_len != saved_chat_len)
+
+                            ca1, ca2 = st.columns([4, 1.2])
+                            with ca1:
+                                if st.session_state.opt_ai_saved_id == mo["id"] and not has_unsaved_chat:
+                                    st.info(_["ai_already_saved"])
+                                else:
+                                    btn_lbl = (
+                                        f"Aktualizovat Analýzu + Chat ({curr_chat_len} zpráv) na GitHub"
+                                        if has_unsaved_chat else _["ai_save"]
+                                    )
+                                    if st.button(btn_lbl, key="save_opt_ai_btn"):
+                                        arch = load_opt_archive()
+                                        mo["chat"] = list(st.session_state.opt_ai_chat)
+                                        idx_ex = next((i for i, x in enumerate(arch) if x.get("id") == mo["id"]), None)
+                                        if idx_ex is not None:
+                                            arch[idx_ex] = mo
+                                        else:
+                                            arch.insert(0, mo)
+                                        save_opt_archive(arch, commit_msg=f"Options AI: Uložen rozbor {mo['ticker']} ({mo['exp']})")
+                                        st.session_state.opt_ai_memo = mo
+                                        st.session_state.opt_ai_saved_id = mo["id"]
+                                        st.success(_["ai_saved_ok"])
+                            with ca2:
+                                if st.button(_["ai_hide"], use_container_width=True, key="hide_opt_ai_btn"):
+                                    st.session_state.opt_ai_memo = None
+                                    st.session_state.opt_ai_saved_id = None
+                                    st.rerun()
 
                         c_ch1, c_ch2 = st.columns([5, 1.2])
                         c_ch1.markdown(f'<div class="opt-sec-label">{_["ai_chat_h"]}</div>', unsafe_allow_html=True)
@@ -769,6 +824,29 @@ SUROVÁ OPČNÍ DATA:
                             if not ans.startswith("AI Error"):
                                 st.session_state.opt_ai_chat.append({"role": "assistant", "content": ans})
                                 st.rerun()
+
+                        # --- ARCHIV ULOŽENÝCH OPČNÍCH ANALÝZ ---
+                        all_opt_arch = load_opt_archive()
+                        if all_opt_arch:
+                            st.markdown("---")
+                            st.markdown(f'<div class="opt-sec-label">{_["ai_saved_list"]} · {len(all_opt_arch)}</div>', unsafe_allow_html=True)
+                            for sm in all_opt_arch:
+                                chat_cnt = len(sm.get("chat", []))
+                                chat_tag = f" · {chat_cnt} zpráv" if chat_cnt > 0 else ""
+                                sc1, sc2, sc3 = st.columns([5, 1, 1])
+                                sc1.markdown(f"`{sm.get('datum', '')}` · **{sm.get('hlavni_nadpis', '')}**{chat_tag}")
+                                if sc2.button(_["ai_load"], key=f"load_opt_{sm.get('id')}", use_container_width=True):
+                                    st.session_state.opt_ai_memo = sm
+                                    st.session_state.opt_ai_saved_id = sm.get("id")
+                                    st.session_state.opt_ai_chat = list(sm.get("chat", []))
+                                    st.rerun()
+                                if sc3.button(_["ai_del"], key=f"del_opt_{sm.get('id')}", use_container_width=True):
+                                    new_arch = [r for r in all_opt_arch if r.get("id") != sm.get("id")]
+                                    save_opt_archive(new_arch, commit_msg=f"Options AI: Smazán rozbor {sm.get('ticker', '')}")
+                                    if st.session_state.opt_ai_memo and st.session_state.opt_ai_memo.get("id") == sm.get("id"):
+                                        st.session_state.opt_ai_memo = None
+                                        st.session_state.opt_ai_chat = []
+                                    st.rerun()
 
                 # --- TAB 5: SUROVÝ ŘETĚZEC ---
                 with tab_raw:
