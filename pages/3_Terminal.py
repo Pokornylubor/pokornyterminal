@@ -86,22 +86,14 @@ st.markdown("""
     letter-spacing: 0.1em;
     margin: 18px 0 10px 0;
 }
-.term-memo-box {
-    width: 100%;
-    padding: 24px 28px;
-    background-color: #0D0F12;
-    border: 1px solid #1F2227;
-    border-radius: 6px;
-    margin: 14px 0 18px 0;
-}
 .term-memo-meta {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.78rem;
     color: #71717A;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
     border-bottom: 1px solid #1F2227;
 }
 
@@ -446,8 +438,8 @@ col_sel1, col_sel2, col_sel3 = st.columns([2.5, 1.5, 3])
 ph_text = "Vyhledat..." if current_lang == "CZ" else "Search..."
 ph_db = "Vybrat..." if current_lang == "CZ" else "Select..."
 
-custom_tick = col_sel1.text_input(f"🔍 {_['custom_tick']}", placeholder=ph_text)
-sel_tick = col_sel2.selectbox(f"📂 {_['db_select']}", all_tickers, index=None, placeholder=ph_db)
+custom_tick = col_sel1.text_input(_["custom_tick"], placeholder=ph_text)
+sel_tick = col_sel2.selectbox(_["db_select"], all_tickers, index=None, placeholder=ph_db)
 period_type = col_sel3.radio(_["periodicity"], [_["annual"], _["quarterly"]], horizontal=True)
 
 final_tick = custom_tick.upper().strip() if custom_tick.strip() else sel_tick
@@ -733,7 +725,7 @@ if final_tick:
         latest_fx = 1.0
 
         if currency_code != "USD":
-            convert_to_usd = c_u1.toggle(f"💱 {_['convert_usd'].replace('{curr}', currency_code)}", value=False)
+            convert_to_usd = c_u1.toggle(_["convert_usd"].replace("{curr}", currency_code), value=False)
             if convert_to_usd:
                 display_currency = "USD"
                 fx_hist = load_fx_history(currency_code)
@@ -1017,7 +1009,7 @@ if final_tick:
                         styles[ec] = "color: #9CA3AF; font-style: italic;"
                 return styles
 
-            st.caption("☑️ Klikněte na čtvereček vlevo u libovolné metriky pro její vykreslení do grafu." if current_lang == "CZ" else "☑️ Click the checkbox next to any metric to plot it on the chart.")
+            st.caption("Vyberte libovolné řádky vlevo pro jejich vykreslení do grafu." if current_lang == "CZ" else "Select any rows on the left to plot them on the chart.")
 
             kf_event = st.dataframe(
                 df_kf.style.apply(style_kf, axis=None),
@@ -1220,13 +1212,12 @@ Používej výhradně tato data:
 
                 if st.session_state.term_ai_memo_obj:
                     m_obj = st.session_state.term_ai_memo_obj
-                    st.markdown(
-                        f'<div class="term-memo-box">'
-                        f'<div class="term-memo-meta">{m_obj.get("datum", "")}  ·  INVESTIČNÍ MEMO  ·  {short_name} ({final_tick})</div>',
-                        unsafe_allow_html=True
-                    )
-                    st.markdown(m_obj.get("obsah", m_obj.get("co_se_stalo", "")))
-                    st.markdown('</div>', unsafe_allow_html=True)
+                    with st.container(border=True):
+                        st.markdown(
+                            f'<div class="term-memo-meta">{m_obj.get("datum", "")}  ·  INVESTIČNÍ MEMO  ·  {short_name} ({final_tick})</div>',
+                            unsafe_allow_html=True
+                        )
+                        st.markdown(m_obj.get("obsah", m_obj.get("co_se_stalo", "")))
 
                     saved_chat_len = len(m_obj.get("chat", []))
                     curr_chat_len = len(st.session_state.term_ai_chat)
@@ -1238,9 +1229,9 @@ Používej výhradně tato data:
                             st.info(_["ai_already_saved"])
                         else:
                             btn_lbl = (
-                                f"💾 Aktualizovat Memo + Chat ({curr_chat_len} zpráv) na GitHub"
+                                f"Aktualizovat Memo + Chat ({curr_chat_len} zpráv) na GitHub"
                                 if has_unsaved_chat else
-                                f"💾 {_['ai_save']}"
+                                _["ai_save"]
                             )
                             if st.button(btn_lbl):
                                 memos = load_memos()
@@ -1255,7 +1246,7 @@ Používej výhradně tato data:
                                 st.session_state.term_ai_saved_id = m_obj["id"]
                                 st.success(_["ai_saved_ok"])
                     with c_act2:
-                        hide_lbl = "✖️ Skrýt memo" if current_lang == "CZ" else "✖️ Hide memo"
+                        hide_lbl = "Skrýt memo" if current_lang == "CZ" else "Hide memo"
                         if st.button(hide_lbl, use_container_width=True):
                             st.session_state.term_ai_memo_obj = None
                             st.session_state.term_ai_saved_id = None
@@ -1264,7 +1255,7 @@ Používej výhradně tato data:
                 c_ch1, c_ch2 = st.columns([5, 1.2])
                 c_ch1.markdown(f'<div class="term-sec-label">{_["ai_chat_h"]}</div>', unsafe_allow_html=True)
                 if st.session_state.term_ai_chat:
-                    clr_lbl = "🧹 Nový chat" if current_lang == "CZ" else "🧹 Clear chat"
+                    clr_lbl = "Nový chat" if current_lang == "CZ" else "Clear chat"
                     if c_ch2.button(clr_lbl, use_container_width=True):
                         st.session_state.term_ai_chat = []
                         st.rerun()
@@ -1293,9 +1284,9 @@ Používej výhradně tato data:
                                 msgs.append({"role": m["role"], "content": m["content"]})
                             msgs.append({"role": "user", "content": q_term})
                             try: ans = call_llm_api(msgs, api_key, model_provider, selected_model, temperature=0.25, timeout=25, max_tokens=650)
-                            except Exception as e: ans = f"⚠️ AI Error ({e})."
+                            except Exception as e: ans = f"AI Error ({e})."
                             st.markdown(ans)
-                    if not ans.startswith("⚠️"):
+                    if not ans.startswith("AI Error"):
                         st.session_state.term_ai_chat.append({"role": "assistant", "content": ans})
                         st.rerun()
 
@@ -1305,7 +1296,7 @@ Používej výhradně tato data:
                     st.markdown(f'<div class="term-sec-label">{_["ai_saved_list"]} ({final_tick}) · {len(saved_memos)}</div>', unsafe_allow_html=True)
                     for sm in saved_memos:
                         chat_cnt = len(sm.get("chat", []))
-                        chat_tag = f" · 💬 {chat_cnt}" if chat_cnt > 0 else ""
+                        chat_tag = f" · {chat_cnt} zpráv" if (chat_cnt > 0 and current_lang == "CZ") else (f" · {chat_cnt} msgs" if chat_cnt > 0 else "")
                         c_m1, c_m2, c_m3 = st.columns([5, 1, 1])
                         c_m1.markdown(f"`{sm.get('datum', '')}` · **{sm.get('hlavni_nadpis', final_tick)}**{chat_tag}")
                         if c_m2.button(_["ai_load_btn"], key=f"load_m_{sm.get('id')}", use_container_width=True):
@@ -1409,7 +1400,7 @@ Používej výhradně tato data:
             if news_articles:
                 for art in news_articles:
                     st.markdown(f"### [{art['title']}]({art['link']})")
-                    st.caption(f"🕒 {_['news_date']}: **{art['date']}** | 🏢 {_['news_pub']}: **{art['publisher']}**")
+                    st.caption(f"{_['news_date']}: **{art['date']}** · {_['news_pub']}: **{art['publisher']}**")
                     st.markdown("---")
             else:
                 st.info(_["news_na"])
