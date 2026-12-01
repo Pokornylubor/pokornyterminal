@@ -1,1 +1,28 @@
-[]
+[
+    {
+        "id": "20261201_201725_NEWS_04dbd61d10d0_CZ",
+        "raw_id": "04dbd61d10d0",
+        "lang": "CZ",
+        "datum": "út 1. 12. 2026 17:33 SEČ",
+        "pub_disp": "út 1. 12. 2026 17:33 SEČ",
+        "pub_utc_iso": "2026-12-01T16:33:00+00:00",
+        "typ": "ZPRÁVA (AI)",
+        "tema": "BE",
+        "source": "Watchlist (BE)",
+        "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPdjZCbmZab2EwMzE4N1JscktTdEFuTURHa2tIdU9hRzhoTmlTZ1VieV9kWm5fbFFreTZCWjVjSE5LWjBFZm8wa3hqa0NpWDZ0aGlqVy1TUjBseDgwakc1bmZmUmJieWFJLWZJM2lEdl92b2w0MkNZclRQNFVfOTNjX1hYNmpKNURZcThLb3B3R0pqdF9TVkhhYQ?oc=5",
+        "title": "Bloom Energy Rockets On Huge SpaceX AI Data Center Order - Investor's Business Daily",
+        "summary": "Bloom Energy Rockets On Huge SpaceX AI Data Center Order Investor's Business Daily",
+        "full_text": "Bloom Energy Rockets On Huge SpaceX AI Data Center Order Investor's Business Daily",
+        "hlavni_nadpis": "Bloom Energy výrazně zdražuje po obrovské objednávce od SpaceX pro AI datové centrum",
+        "titulek_cz": "Bloom Energy výrazně zdražuje po obrovské objednávce od SpaceX pro AI datové centrum",
+        "preklad_shrnuti": "Akcie společnosti Bloom Energy výrazně stouply poté, co společnost oznámila, že získala velkou objednávku od SpaceX na dodávku energetických systémů pro umělé datové centrum. Zpráva potvrzuje rostoucí poptávku po specializovaném energetickém řešení pro infrastrukturu umělé inteligence. Článek neuvádí konkrétní finanční částku objednávky, ale zdůrazňuje její strategický význam pro obě firmy.",
+        "kategorie": "Firmy",
+        "hlavni_ticker": "BE",
+        "sentiment_score": 0.05,
+        "sentiment_skore": 0.05,
+        "rezim": "RISK-ON",
+        "co_se_stalo": "Společnost Bloom Energy oznámila uzavření smlouvy s firmou SpaceX. Cílem této spolupráce je zajištění energetického zásobování pro nové datové centrum zaměřené na výpočetní výkon pro umělou inteligenci. Trh na tuto zprávu reagoval prudkým nárůstem kurzu akcií Bloom Energy.",
+        "proc_to_hybe_trhem": "Tato zpráva posiluje sentiment v sektoru energetické infrastruktury a umělé inteligence, což může mít mírně pozitivní dopad na širší trh. Ukazuje na konkrétní realizaci investic do hardwaru pro AI, což podporuje optimismus investorů ohledně udržitelnosti růstu tohoto sektoru.",
+        "reakce_trhu": "S&P 500 (SPY): +0.05 % za 30 min | BE: +0.85 % za 30 min."
+    }
+]
