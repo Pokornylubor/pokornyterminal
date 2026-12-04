@@ -474,8 +474,8 @@ if not api_key or not selected_model:
 # --- SESSION STATE ---
 for key, default in [
     ("live_selected_item", None),
-    ("live_analyzed_cache", {}),       # key: f"{item_id}_{lang}"
-    ("live_card_lang_override", {}),   # key: item_id -> "CZ" / "EN"
+    ("live_analyzed_cache", {}),
+    ("live_card_lang_override", {}),
     ("live_excluded_sentiment", set()),
     ("live_chat_history", {}),
     ("live_hidden_ids", set()),
@@ -557,7 +557,7 @@ DEFAULT_NOISE_PATTERNS = (
     "why ", "3 stocks to", "2 stocks to", "motley fool", "investorplace", "prediction:",
     "401(k)", "i'm in my", "should i ", "am i a ", "my son", "my daughter", "my husband",
     "my wife", "inheritance", "is it time to buy", "24/7 wall st", "buyer beware",
-    "i hate that", "the moneyist", "retire at", "retirement savings"
+    "i hate that", "the moneyist", "retire at", "retirement savings", "gotrade"
 )
 
 CZ_DAYS = {0: "po", 1: "út", 2: "st", 3: "čt", 4: "pá", 5: "so", 6: "ne"}
@@ -636,9 +636,8 @@ def fetch_live_wire_feed(user_tickers_tuple):
         tasks.append((src_name, url, tkey, None))
 
     for tkr in list(user_tickers_tuple)[:12]:
-        q_enc = requests.utils.quote(f"{tkr} stock earnings OR guidance OR news when:2d")
-        gn_url = f"https://news.google.com/rss/search?q={q_enc}&hl=en-US&gl=US&ceid=US:en"
-        tasks.append((f"Watchlist ({tkr})", gn_url, "EQUITIES", tkr))
+        yf_url = f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={tkr}®ion=US&lang=en-US"
+        tasks.append((f"Watchlist ({tkr})", yf_url, "EQUITIES", tkr))
 
     raw_all = []
     with ThreadPoolExecutor(max_workers=10) as ex:
@@ -966,7 +965,7 @@ def chat_s_ai(otazka, context_str, historie, api_klic, provider, model_name, lan
     try:
         return call_llm_api(messages, api_klic, provider, model_name, temperature=0.25, timeout=25, max_tokens=900)
     except Exception as e:
-        return f"⚠️ AI Error ({e})."
+        return f"AI Error ({e})."
 
 def vykresli_report_kartu(rep):
     if rep.get("typ") in ("ZPRÁVA (AI)", "AI NEWS CARD", "MOODIX KARTA"):
@@ -1080,7 +1079,7 @@ with tab_live:
                         }, ensure_ascii=False)
                         ans = chat_s_ai(q_news, ctx, chat_list[:-1], api_key, model_provider, selected_model, active_card_lang)
                         st.markdown(ans)
-                if not ans.startswith("⚠️"):
+                if not ans.startswith("AI Error"):
                     chat_list.append({"role": "assistant", "content": ans})
                     st.rerun()
     else:
@@ -1116,7 +1115,6 @@ with tab_live:
         with st.spinner(_["spin_search"]):
             wire_items = fetch_live_wire_feed(tuple(tickers))
 
-        # Unikátní analyzované zprávy (preferujeme aktuální jazyk, jinak jiný uložený)
         unique_analyzed = {}
         for k_cache, c_val in st.session_state.live_analyzed_cache.items():
             rid = c_val.get("raw_id")
@@ -1140,7 +1138,7 @@ with tab_live:
                     tag_ex = "" if is_in else f" *{_['sent_excluded_tag']}*"
                     disp_mgr_title = c_obj.get("hlavni_nadpis") if c_obj.get("lang") == current_lang else c_obj.get("title", c_obj.get("hlavni_nadpis", ""))
                     m1.markdown(f"`{sc_v:+.4f}` · **{disp_mgr_title}**{tag_ex}")
-                    tog_lbl = _["sent_remove"] if is_in else "+ Zahrnout" if current_lang == "CZ" else "+ Include"
+                    tog_lbl = _["sent_remove"] if is_in else ("+ Zahrnout" if current_lang == "CZ" else "+ Include")
                     if m2.button(tog_lbl, key=f"mgr_sent_{rid}", use_container_width=True):
                         if is_in:
                             st.session_state.live_excluded_sentiment.add(rid)
@@ -1288,7 +1286,7 @@ with tab_gen:
                 with st.spinner(_["spin_chat"]):
                     odpoved = chat_s_ai(prompt, json.dumps(rep, ensure_ascii=False, default=str), st.session_state.lab_chat[:-1], api_key, model_provider, selected_model, current_lang)
                     st.markdown(odpoved)
-            if not odpoved.startswith("⚠️"):
+            if not odpoved.startswith("AI Error"):
                 st.session_state.lab_chat.append({"role": "assistant", "content": odpoved})
 
 with tab_lib:
@@ -1328,7 +1326,7 @@ with tab_lib:
                     with st.spinner(_["spin_chat"]):
                         odpoved = chat_s_ai(prompt_lib, json.dumps(selected_rep, ensure_ascii=False, default=str), st.session_state.lib_chat[:-1], api_key, model_provider, selected_model, current_lang)
                         st.markdown(odpoved)
-                if not odpoved.startswith("⚠️"):
+                if not odpoved.startswith("AI Error"):
                     st.session_state.lib_chat.append({"role": "assistant", "content": odpoved})
         else:
             f1, f2 = st.columns([1.2, 2.8])
