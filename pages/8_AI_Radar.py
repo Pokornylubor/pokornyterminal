@@ -237,6 +237,8 @@ t = {
         "noise_inp": "Vlastní blokovaná slova (oddělená čárkou):",
         "noise_ph": "např. 401(k), BMW, Moneyist, Buy the Dip",
         "noise_reset": "Obnovit skryté zprávy",
+        "feed_count": "Zobrazeno {shown} z {total} zpráv",
+        "load_more": "Načíst dalších 50 zpráv",
         "session_stats": "Započítáno v sentimentu: **{cnt}** zpráv | Kumulativní S&P 500 Sentiment: **{reg} ({sc:+.4f})**",
         "sent_mgr_exp": "Spravovat zprávy v celkovém sentimentu",
         "sent_include": "Započítat do celkového S&P 500 sentimentu",
@@ -276,7 +278,7 @@ t = {
         "btn_save": "Uložit do Archivu (GitHub)",
         "saved_ok": "Uloženo do Archivu a synchronizováno na GitHub.",
         "already_saved": "Již uloženo v Archivu.",
-        "spin_search": "Stahování zpráv z CNBC, MarketWatch, Yahoo Finance a Watchlistu...",
+        "spin_search": "Stahování zpráv z CNBC, WSJ, MarketWatch, Seeking Alpha, Investing.com, Reuters, Yahoo & Watchlistu...",
         "spin_ai": "AI analyzuje zprávu, počítá S&P 500 skóre a měří minutovou reakci trhu...",
         "spin_chat": "AI formuluje odpověď...",
         "err_api": "AI API klíč nebo model nebyl nalezen. Zkontrolujte GROQ_API_KEY v Secrets a Nastavení.",
@@ -331,6 +333,8 @@ t = {
         "noise_inp": "Custom blocked keywords (comma-separated):",
         "noise_ph": "e.g. 401(k), BMW, Moneyist, Buy the Dip",
         "noise_reset": "Restore hidden news",
+        "feed_count": "Showing {shown} of {total} articles",
+        "load_more": "Load 50 more articles",
         "session_stats": "Included in sentiment: **{cnt}** news | Cumulative S&P 500 Sentiment: **{reg} ({sc:+.4f})**",
         "sent_mgr_exp": "Manage news in cumulative sentiment",
         "sent_include": "Include in cumulative S&P 500 sentiment",
@@ -370,7 +374,7 @@ t = {
         "btn_save": "Save to Archive (GitHub)",
         "saved_ok": "Saved to Archive and synced to GitHub.",
         "already_saved": "Already saved in Archive.",
-        "spin_search": "Fetching news from CNBC, MarketWatch, Yahoo Finance & Watchlist...",
+        "spin_search": "Fetching news from CNBC, WSJ, MarketWatch, Seeking Alpha, Investing.com, Reuters, Yahoo & Watchlist...",
         "spin_ai": "AI is analyzing article, scoring S&P 500 impact & checking 1m prices...",
         "spin_chat": "AI is formulating response...",
         "err_api": "AI API key or model not found. Check GROQ_API_KEY in Secrets and Settings.",
@@ -480,6 +484,7 @@ for key, default in [
     ("live_chat_history", {}),
     ("live_hidden_ids", set()),
     ("live_custom_block", ""),
+    ("live_visible_count", 50),
     ("lab_current_report", None),
     ("lab_chat", []),
     ("lab_saved_id", None),
@@ -542,15 +547,26 @@ def call_llm_api(messages, api_klic, provider, model_name, temperature=0.15, tim
             raise RuntimeError(last_err)
     raise RuntimeError(last_err)
 
-# --- MULTI-SOURCE REAL-TIME NEWS ENGINE ---
+# --- MULTI-SOURCE REAL-TIME NEWS ENGINE (EXPANDED) ---
 WIRE_FEEDS = [
     ("CNBC Top News", "https://www.cnbc.com/id/100003114/device/rss/rss.html", "MARKET"),
     ("CNBC Finance", "https://www.cnbc.com/id/10000664/device/rss/rss.html", "EQUITIES"),
     ("CNBC Economy", "https://www.cnbc.com/id/20910258/device/rss/rss.html", "MACRO"),
     ("CNBC Earnings", "https://www.cnbc.com/id/15839135/device/rss/rss.html", "EQUITIES"),
+    ("CNBC Investing", "https://www.cnbc.com/id/15839069/device/rss/rss.html", "MARKET"),
+    ("CNBC Tech", "https://www.cnbc.com/id/19854910/device/rss/rss.html", "EQUITIES"),
+    ("CNBC World", "https://www.cnbc.com/id/100727362/device/rss/rss.html", "TRADE"),
+    ("CNBC Energy", "https://www.cnbc.com/id/19836768/device/rss/rss.html", "COMMODITIES"),
+    ("WSJ Markets", "https://feeds.a.dj.com/rss/RSSMarketsMain.xml", "MARKET"),
+    ("WSJ Business", "https://feeds.a.dj.com/rss/WSJcomUSBusiness.xml", "EQUITIES"),
     ("MarketWatch", "https://feeds.marketwatch.com/marketwatch/topstories/", "MARKET"),
     ("MarketWatch Bulletins", "https://feeds.marketwatch.com/marketwatch/realtimeheadlines/", "MARKET"),
-    ("Yahoo Finance", "https://finance.yahoo.com/news/rssindex", "MARKET")
+    ("Seeking Alpha", "https://seekingalpha.com/market_currents.xml", "EQUITIES"),
+    ("Investing.com Stocks", "https://www.investing.com/rss/news_25.rss", "EQUITIES"),
+    ("Investing.com Economy", "https://www.investing.com/rss/news_14.rss", "MACRO"),
+    ("Investing.com Commodities", "https://www.investing.com/rss/news_11.rss", "COMMODITIES"),
+    ("Yahoo Finance", "https://finance.yahoo.com/news/rssindex", "MARKET"),
+    ("Reuters / Bloomberg Wire", "https://news.google.com/rss/search?q=(site:reuters.com+OR+site:bloomberg.com)+(stocks+OR+Fed+OR+tariffs+OR+oil+OR+gold)+when:2d&hl=en-US&gl=US&ceid=US:en", "MARKET")
 ]
 
 DEFAULT_NOISE_PATTERNS = (
@@ -595,7 +611,7 @@ def parse_single_rss(source_name, url, default_key, matched_ticker=None):
         if resp.status_code != 200:
             return []
         root = ET.fromstring(resp.content)
-        for item in root.findall(".//item")[:14]:
+        for item in root.findall(".//item")[:25]:
             title = (item.find("title").text or "").strip() if item.find("title") is not None else ""
             if not title:
                 continue
@@ -635,12 +651,13 @@ def fetch_live_wire_feed(user_tickers_tuple):
     for src_name, url, tkey in WIRE_FEEDS:
         tasks.append((src_name, url, tkey, None))
 
-    for tkr in list(user_tickers_tuple)[:12]:
+    # Všechny tickery z portfolia a watchlistu bez umělého omezení
+    for tkr in list(user_tickers_tuple):
         yf_url = f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={tkr}®ion=US&lang=en-US"
         tasks.append((f"Watchlist ({tkr})", yf_url, "EQUITIES", tkr))
 
     raw_all = []
-    with ThreadPoolExecutor(max_workers=10) as ex:
+    with ThreadPoolExecutor(max_workers=16) as ex:
         futures = [ex.submit(parse_single_rss, s, u, tg, tk) for (s, u, tg, tk) in tasks]
         for fut in as_completed(futures):
             raw_all.extend(fut.result())
@@ -668,7 +685,7 @@ def fetch_live_wire_feed(user_tickers_tuple):
         if not is_dup:
             deduped.append(cand)
 
-    return deduped[:65]
+    return deduped[:350]
 
 @st.cache_data(ttl=1800, show_spinner=False)
 def scrape_article_body(url, fallback_summary):
@@ -1096,6 +1113,7 @@ with tab_live:
         q_filter = c_top2.text_input(_["search_lbl"], placeholder=_["search_ph"], label_visibility="collapsed").strip().lower()
         if c_top3.button(_["refresh_btn"], use_container_width=True):
             fetch_live_wire_feed.clear()
+            st.session_state.live_visible_count = 50
             st.rerun()
 
         with st.expander(_["noise_exp"], expanded=False):
@@ -1167,7 +1185,10 @@ with tab_live:
         if not filtered_wire:
             st.info(_["err_news"])
         else:
-            for it in filtered_wire:
+            shown_items = filtered_wire[:st.session_state.live_visible_count]
+            st.caption(_["feed_count"].format(shown=len(shown_items), total=len(filtered_wire)))
+
+            for it in shown_items:
                 cached_c = st.session_state.live_analyzed_cache.get(f"{it['id']}_{current_lang}") or unique_analyzed.get(it["id"])
                 disp_title = cached_c["hlavni_nadpis"] if (cached_c and cached_c.get("lang") == current_lang) else it["title"]
                 pub_show = it["pub_en"] if current_lang == "EN" else it["pub_cz"]
@@ -1201,6 +1222,12 @@ with tab_live:
                     if st.button("✕", key=f"hide_wire_{it['id']}", use_container_width=True):
                         st.session_state.live_hidden_ids.add(it["id"])
                         st.rerun()
+
+            if len(filtered_wire) > st.session_state.live_visible_count:
+                st.markdown('<div style="padding-top:10px;"></div>', unsafe_allow_html=True)
+                if st.button(_["load_more"], use_container_width=True):
+                    st.session_state.live_visible_count += 50
+                    st.rerun()
 
 with tab_gen:
     mode = st.radio(_["mode_lbl"], [_["mode_macro"], _["mode_stock"]], horizontal=True)
