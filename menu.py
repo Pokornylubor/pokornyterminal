@@ -2,26 +2,6 @@ import streamlit as st
 import os
 import json
 
-def check_password():
-    if st.session_state.get("password_correct", False):
-        return True
-
-    st.markdown("### POKORNY TERMINAL — UZAMČENO")
-    
-    def overeni():
-        if st.session_state["zadane_heslo"] == st.secrets["APP_PASSWORD"]:
-            st.session_state["password_correct"] = True
-            del st.session_state["zadane_heslo"]
-        else:
-            st.session_state["password_correct"] = False
-
-    st.text_input("Zadejte administrátorské heslo:", type="password", on_change=overeni, key="zadane_heslo")
-    
-    if "password_correct" in st.session_state and not st.session_state["password_correct"]:
-        st.error("Nesprávné heslo.")
-        
-    return False
-
 def load_global_lang():
     aktualni_slozka = os.path.dirname(os.path.abspath(__file__))
     watchlist_file = os.path.join(aktualni_slozka, "watchlist.json")
@@ -30,24 +10,45 @@ def load_global_lang():
             with open(watchlist_file, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 return data.get("settings", {}).get("lang", "CZ")
-        except:
+        except Exception:
             pass
     return "CZ"
 
-def vykresli_menu():
-    if not check_password():
-        st.stop()
+def check_password():
+    if st.session_state.get("password_correct", False):
+        return True
 
+    is_cz = st.session_state.get("lang", "CZ") == "CZ"
+    st.markdown("### POKORNY TERMINAL — UZAMČENO" if is_cz else "### POKORNY TERMINAL — LOCKED")
+    
+    def overeni():
+        if st.session_state["zadane_heslo"] == st.secrets["APP_PASSWORD"]:
+            st.session_state["password_correct"] = True
+            del st.session_state["zadane_heslo"]
+        else:
+            st.session_state["password_correct"] = False
+
+    lbl = "Zadejte administrátorské heslo:" if is_cz else "Enter administrator password:"
+    st.text_input(lbl, type="password", on_change=overeni, key="zadane_heslo")
+    
+    if "password_correct" in st.session_state and not st.session_state["password_correct"]:
+        st.error("Nesprávné heslo." if is_cz else "Incorrect password.")
+        
+    return False
+
+def vykresli_menu():
+    if "lang" not in st.session_state:
+        st.session_state.lang = load_global_lang()
+
+    # 1. Skrytí výchozí textové navigace Streamlitu vždy (i před přihlášením)
     st.markdown("""
         <style>
             [data-testid="stSidebarNav"] {display: none !important;}
         </style>
     """, unsafe_allow_html=True)
 
+    # 2. Vykreslení správného levého panelu s ikonami
     with st.sidebar:
-        if "lang" not in st.session_state:
-            st.session_state.lang = load_global_lang()
-
         st.markdown("### POKORNY TERMINAL")
         
         if st.session_state.lang == "CZ":
@@ -79,3 +80,7 @@ def vykresli_menu():
             st.page_link("pages/5_COT_Reporty.py", label="COT Reports", icon=":material/bar_chart:")
             st.page_link("pages/7_Baskets.py", label="Baskets", icon=":material/workspaces:")
             st.page_link("pages/9_Aktualizace.py", label="Data Update", icon=":material/sync:")
+
+    # 3. Kontrola hesla až po vykreslení menu
+    if not check_password():
+        st.stop()
