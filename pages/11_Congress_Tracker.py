@@ -85,7 +85,7 @@ t = {
 * **STOCK Act (45denní lhůta):** Američtí senátoři a kongresmani mají zákonnou povinnost nahlásit své akciové obchody nad $1,000 do 45 dnů. Nejde o real-time feed — sleduj vždy sloupec **Prodleva**.
 * **Odhad objemu (Midpoint $):** Hlášení uvádějí pouze dolarové pásmo (např. `$15,001 – $50,000`). Pro výpočet grafů a čistého toku používá terminál střed tohoto pásma.
 * **Bipartisan Buying (Shoda obou stran):** Nejsilnější signál nastává, když stejný titul nebo sektor současně nakupují demokraté i republikáni, případně členové příslušných výborů (obrana, technologie, energetika, zdravotnictví).
-* **Rozsah dat:** Základní přehled stahuje 800 posledních hlášení napříč Sněmovnou i Senátem. Pro starší historii konkrétního titulu použij tlačítko **Stáhnout historii tickeru**.
+* **Rozsah dat:** Základní přehled stahuje 800 posledních hlášení napříč Sněmovnou i Senátem. Řádky bez tickeru jsou obvykle dluhopisy — lze je jedním kliknutím odfiltrovat.
         """,
         "loading": "STAHOVÁNÍ HLÁŠENÍ KONGRESU (STOCK ACT)...",
         "err_api_load": "Nepodařilo se načíst data z Capitol Trades ani ze záložního Bargo API. Zkuste obnovit za chvíli.",
@@ -101,6 +101,7 @@ t = {
         "f_party": "STRANA",
         "f_type": "TYP OBCHODU",
         "f_only_wl": "Pouze moje Portfolio & Watchlist",
+        "f_only_tkr": "Pouze akcie & ETF (s tickerem)",
         "f_deep_btn": "Stáhnout historii tickeru",
         "all": "Vše",
         "buy": "NÁKUP",
@@ -148,7 +149,7 @@ t = {
 * **STOCK Act (45-Day Window):** U.S. Senators and Representatives must disclose stock trades over $1,000 within 45 days. This is not a real-time feed — always check the **Lag** column.
 * **Estimated Volume (Midpoint $):** Disclosures report dollar ranges (e.g. `$15,001 – $50,000`). The terminal uses range midpoints to aggregate net flows and charts.
 * **Bipartisan Buying:** One of the strongest signals occurs when both Democrats and Republicans accumulate the same ticker or sector simultaneously.
-* **Dataset Scope:** The main feed loads the latest 800 disclosures across House and Senate. Use **Fetch ticker history** to query deeper history for a specific symbol.
+* **Dataset Scope:** The main feed loads the latest 800 disclosures across House and Senate. Rows without a ticker are typically bonds — filter them out with one click.
         """,
         "loading": "DOWNLOADING CONGRESSIONAL DISCLOSURES (STOCK ACT)...",
         "err_api_load": "Could not load data from Capitol Trades or Bargo API fallback. Try refreshing shortly.",
@@ -164,6 +165,7 @@ t = {
         "f_party": "PARTY",
         "f_type": "TRADE TYPE",
         "f_only_wl": "My Portfolio & Watchlist only",
+        "f_only_tkr": "Stocks & ETFs only (with ticker)",
         "f_deep_btn": "Fetch ticker history",
         "all": "All",
         "buy": "BUY",
@@ -315,6 +317,35 @@ def call_llm_api(messages, api_klic, provider, model_name, temperature=0.2, time
     raise RuntimeError(last_err)
 
 # --- NORMALIZATION HELPERS ---
+def value_to_stock_act_bracket(val):
+    try:
+        v = float(val)
+    except Exception:
+        return "N/A"
+    if v <= 0:
+        return "N/A"
+    if v <= 1_000:
+        return "$1 – $1,000"
+    if v <= 15_000:
+        return "$1,001 – $15,000"
+    if v <= 50_000:
+        return "$15,001 – $50,000"
+    if v <= 100_000:
+        return "$50,001 – $100,000"
+    if v <= 250_000:
+        return "$100,001 – $250,000"
+    if v <= 500_000:
+        return "$250,001 – $500,000"
+    if v <= 1_000_000:
+        return "$500,001 – $1,000,000"
+    if v <= 5_000_000:
+        return "$1,000,001 – $5,000,000"
+    if v <= 25_000_000:
+        return "$5,000,001 – $25,000,000"
+    if v <= 50_000_000:
+        return "$25,000,001 – $50,000,000"
+    return ">$50,000,000"
+
 def estimate_midpoint_usd(range_str, fallback_val=None):
     if fallback_val is not None:
         try:
@@ -418,7 +449,7 @@ def parse_bargo_records(raw_list):
 
         rows.append({
             "Ticker": tkr,
-            "Asset": str(asset_desc)[:60],
+            "Asset": str(asset_desc)[:65],
             "Politician": str(member).strip(),
             "Party": party,
             "Chamber": chamber,
@@ -439,8 +470,28 @@ def parse_capitol_records(raw_list):
         if not isinstance(item, dict):
             continue
         pol = item.get("politician") or {}
+        issuer = item.get("issuer") or {}
         asset = item.get("asset") or {}
-        tkr = clean_ticker(asset.get("assetTicker") or item.get("ticker"))
+
+        tkr = clean_ticker(
+            issuer.get("issuerTicker")
+            or asset.get("assetTicker")
+            or item.get("ticker")
+        )
+
+        issuer_name = str(
+            issuer.get("issuerName")
+            or asset.get("assetName")
+            or asset.get("instrument")
+            or item.get("assetDescription")
+            or ""
+        ).strip()
+        asset_type = str(asset.get("assetType") or "").replace("-", " ").strip().title()
+        if issuer_name and asset_type and asset_type.lower() not in ("stock", "stocks", "equity"):
+            asset_desc = f"{issuer_name} ({asset_type})"
+        else:
+            asset_desc = issuer_name or asset_type
+
         fname = pol.get("firstName", "")
         lname = pol.get("lastName", "")
         member = f"{fname} {lname}".strip() or pol.get("name") or "Unknown"
@@ -449,27 +500,25 @@ def parse_capitol_records(raw_list):
         state = str(pol.get("_stateId") or pol.get("state") or "").upper()
         tx_type = norm_trade_type(item.get("txType"))
 
-        low_v = item.get("sizeRangeLow")
-        high_v = item.get("sizeRangeHigh")
+        # Capitol Trades: `value` je dolarový střed pásma (sizeRangeLow/High jsou počty akcií!)
         raw_val = item.get("value")
-        if low_v is not None and high_v is not None:
-            amt_range = f"${int(low_v):,} - ${int(high_v):,}"
-            est_usd = (float(low_v) + float(high_v)) / 2.0
-        elif raw_val is not None:
-            amt_range = f"~${int(float(raw_val)):,}"
-            est_usd = float(raw_val)
+        if raw_val is not None:
+            try:
+                est_usd = float(raw_val)
+            except Exception:
+                est_usd = 0.0
+            amt_range = value_to_stock_act_bracket(est_usd)
         else:
-            amt_range = "N/A"
             est_usd = 0.0
+            amt_range = "N/A"
 
         tx_date = str(item.get("txDate") or "")[:10]
         disc_date = str(item.get("pubDate") or "")[:10]
         lag = compute_lag_days(tx_date, disc_date, item.get("reportingGap"))
-        asset_desc = asset.get("assetName") or ""
 
         rows.append({
             "Ticker": tkr,
-            "Asset": str(asset_desc)[:60],
+            "Asset": asset_desc[:65],
             "Politician": member,
             "Party": party,
             "Chamber": chamber,
@@ -501,7 +550,6 @@ def _fetch_capitol_page(page_num):
 def fetch_congress_trades(bargo_key="", ticker_query=None):
     headers = {"User-Agent": random.choice(USER_AGENTS), "Accept": "application/json"}
 
-    # Hloubkový dotaz pro konkrétní ticker -> nejdřív Bargo ticker endpoint (vrací historii přímo pro daný symbol)
     if ticker_query:
         try:
             b_headers = dict(headers)
@@ -523,7 +571,6 @@ def fetch_congress_trades(bargo_key="", ticker_query=None):
         except Exception:
             pass
 
-    # 1. Primární hromadný zdroj: Capitol Trades (8 stránek paralelně = 800 posledních obchodů, ~100+ politiků)
     all_rows = []
     with ThreadPoolExecutor(max_workers=5) as ex:
         futures = [ex.submit(_fetch_capitol_page, p) for p in range(1, 9)]
@@ -533,13 +580,12 @@ def fetch_congress_trades(bargo_key="", ticker_query=None):
     if all_rows:
         df_cap = pd.DataFrame(all_rows)
         df_cap = df_cap.drop_duplicates(
-            subset=["DiscDate", "TxDate", "Politician", "Ticker", "TypeKey", "AmountRange"]
+            subset=["DiscDate", "TxDate", "Politician", "Ticker", "Asset", "TypeKey", "AmountRange"]
         ).sort_values("DiscDate", ascending=False).reset_index(drop=True)
         if ticker_query:
             df_cap = df_cap[df_cap["Ticker"] == ticker_query.upper()]
         return df_cap, "Capitol Trades Feed (800)"
 
-    # 2. Záložní zdroj: Bargo Congress Trades API
     try:
         b_headers = dict(headers)
         limit_val = 250 if bargo_key else 100
@@ -593,30 +639,32 @@ sel_pol = f3.selectbox(_["f_pol"], [_["f_pol_all"]] + all_pols)
 sel_chamber = f4.selectbox(_["f_chamber"], [_["all"], "House", "Senate"])
 sel_party = f5.selectbox(_["f_party"], [_["all"], "Democrat", "Republican"])
 
-f6, f7, f8, f9 = st.columns([1.6, 1.6, 1.4, 1.4])
+f6, f7, f8, f9 = st.columns([1.3, 1.4, 1.4, 1.5])
 sel_type = f6.radio(_["f_type"], [_["all"], _["buy"], _["sell"]], horizontal=True, label_visibility="collapsed")
-only_my_wl = f7.checkbox(_["f_only_wl"], value=False)
+only_with_tkr = f7.checkbox(_["f_only_tkr"], value=False)
+only_my_wl = f8.checkbox(_["f_only_wl"], value=False)
 
 deep_ticker_df = pd.DataFrame()
-with f8:
+with f9:
     if target_ticker:
         if st.button(f"{_['f_deep_btn']}: {target_ticker}", use_container_width=True):
             with st.spinner(_["loading"]):
                 deep_ticker_df, deep_src = fetch_congress_trades(bargo_key=bargo_api_key, ticker_query=target_ticker)
                 if not deep_ticker_df.empty and deep_src:
                     source_name = deep_src
-
-with f9:
-    st.markdown(
-        f"<div style='padding-top:6px; text-align:right; color:#71717A; font-family:JetBrains Mono,monospace; font-size:0.76rem;'>"
-        f"{_['src_lbl']} <b>{source_name}</b></div>",
-        unsafe_allow_html=True
-    )
+    else:
+        st.markdown(
+            f"<div style='padding-top:6px; text-align:right; color:#71717A; font-family:JetBrains Mono,monospace; font-size:0.76rem;'>"
+            f"{_['src_lbl']} <b>{source_name}</b></div>",
+            unsafe_allow_html=True
+        )
 
 df_work = deep_ticker_df.copy() if not deep_ticker_df.empty else df_base.copy()
 
 if target_ticker and deep_ticker_df.empty:
     df_work = df_work[df_work["Ticker"] == target_ticker]
+if only_with_tkr:
+    df_work = df_work[df_work["Ticker"] != ""]
 if only_my_wl:
     df_work = df_work[df_work["Ticker"].isin(my_tickers)]
 if sel_pol != _["f_pol_all"]:
@@ -724,7 +772,7 @@ with tab_over:
     df_tbl["Trade"] = df_tbl["TypeKey"].map(type_disp)
     df_tbl["Lag"] = df_tbl["LagDays"].apply(lambda x: f"+{int(x)}d" if pd.notna(x) else "-")
 
-    show_cols = ["DiscDate", "TxDate", "Lag", "Ticker", "Trade", "AmountRange", "Politician", "Party", "Chamber", "State", "Asset"]
+    show_cols = ["DiscDate", "TxDate", "Lag", "Ticker", "Asset", "Trade", "AmountRange", "Politician", "Party", "Chamber", "State"]
     if df_tbl["PerfPct"].notna().any():
         df_tbl["Perf"] = df_tbl["PerfPct"].apply(lambda x: f"{x:+.1f}%" if pd.notna(x) else "-")
         show_cols.append("Perf")
@@ -733,14 +781,14 @@ with tab_over:
     if current_lang == "CZ":
         col_ren = {
             "DiscDate": "Nahlášeno", "TxDate": "Datum obchodu", "Lag": "Prodleva",
-            "Trade": "Typ", "AmountRange": "Pásmo ($)", "Politician": "Politik",
-            "Party": "Strana", "Chamber": "Komora", "State": "Stát", "Asset": "Aktivum", "Perf": "Výkonnost"
+            "Asset": "Aktivum", "Trade": "Typ", "AmountRange": "Pásmo ($)",
+            "Politician": "Politik", "Party": "Strana", "Chamber": "Komora", "State": "Stát", "Perf": "Výkonnost"
         }
     else:
         col_ren = {
             "DiscDate": "Disclosed", "TxDate": "Trade Date", "Lag": "Lag",
-            "Trade": "Type", "AmountRange": "Amount ($)", "Politician": "Politician",
-            "Party": "Party", "Chamber": "Chamber", "State": "State", "Asset": "Asset", "Perf": "Return"
+            "Asset": "Asset", "Trade": "Type", "AmountRange": "Amount ($)",
+            "Politician": "Politician", "Party": "Party", "Chamber": "Chamber", "State": "State", "Perf": "Return"
         }
     df_disp = df_disp.rename(columns=col_ren)
     trade_col_name = col_ren["Trade"]
@@ -826,7 +874,7 @@ with tab_ai:
     else:
         top_buy_tickers = df_work[(df_work["TypeKey"] == "BUY") & (df_work["Ticker"] != "")].groupby("Ticker")["EstUSD"].sum().sort_values(ascending=False).head(8).to_dict()
         top_sell_tickers = df_work[(df_work["TypeKey"] == "SELL") & (df_work["Ticker"] != "")].groupby("Ticker")["EstUSD"].sum().sort_values(ascending=False).head(8).to_dict()
-        sample_trades = df_work[["DiscDate", "TxDate", "LagDays", "Ticker", "TypeKey", "AmountRange", "Politician", "Party", "Chamber"]].head(35).to_dict("records")
+        sample_trades = df_work[["DiscDate", "TxDate", "LagDays", "Ticker", "Asset", "TypeKey", "AmountRange", "Politician", "Party", "Chamber"]].head(35).to_dict("records")
 
         cong_context = {
             "scope": scope_lbl,
