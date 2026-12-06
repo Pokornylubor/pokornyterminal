@@ -80,8 +80,13 @@ t = {
         "eval_yc_norm": "NORMÁLNÍ (10Y > 3M). Trh oceňuje budoucí růst.",
         "eval_fng": "Market Sentiment (Fear & Greed)",
         "eval_dxy": "Síla USD (DXY)",
-        "eval_dxy_high": "Silný dolar. Protivítr pro nadnárodní zisky a komodity.",
-        "eval_dxy_low": "Slabší dolar. Podporuje ceny komodit a zámořské zisky.",
+        "eval_dxy_ext": "Extrémně silný dolar (>= 105). Výrazný protivítr pro likviditu, akcie a komodity.",
+        "eval_dxy_high": "Silný dolar (102–105). Tlak na nadnárodní zisky a komodity.",
+        "eval_dxy_neut": "Neutrální pásmo (98–102). Vyvážený dolar bez extrémního tlaku na trhy.",
+        "eval_dxy_low": "Slabší dolar (< 98). Podporuje ceny komodit, likviditu a zámořské zisky.",
+        "dxy_tr_up": "Trend: Růstový (nad SMA 50 i 200)",
+        "dxy_tr_dn": "Trend: Klesající (pod SMA 50 i 200)",
+        "dxy_tr_mix": "Trend: Smíšený / Konsolidace",
         "metrics_h1": "Dluhopisový trh & FED",
         "metrics_h2": "Akciové indexy",
         "metrics_h3": "Riziko, Komodity & Likvidita",
@@ -160,7 +165,7 @@ Pravděpodobnosti vypočítané přímo z měsíčních 30-Day Fed Funds futures
 Agregovaný sentiment trhu. <25: Extreme Fear (příležitost k akumulaci). >75: Extreme Greed (zvýšené riziko korekce).
 
 **4. DXY (Dolarový index)**
-Síla USD. Silný dolar (>105) sráží komodity.
+Síla USD. <98 slabý dolar, 98–102 neutrální, 102–105 silný dolar (tlak na komodity), >=105 extrémní síla.
 
 **5. S&P 500 vs. RSP (Equal Weight)**
 Pokud S&P roste a RSP klesá, trh je tažen úzkou skupinou firem.
@@ -179,8 +184,13 @@ Pokud S&P roste a RSP klesá, trh je tažen úzkou skupinou firem.
         "eval_yc_norm": "NORMAL (10Y > 3M). Market pricing in future growth.",
         "eval_fng": "Market Sentiment (Fear & Greed)",
         "eval_dxy": "USD Strength (DXY)",
-        "eval_dxy_high": "Strong dollar. Headwind for multinationals and commodities.",
-        "eval_dxy_low": "Weaker dollar. Supports commodities and overseas earnings.",
+        "eval_dxy_ext": "Extremely strong dollar (>= 105). Heavy headwind for liquidity, equities & commodities.",
+        "eval_dxy_high": "Strong dollar (102–105). Headwind for multinationals and commodities.",
+        "eval_dxy_neut": "Neutral range (98–102). Balanced USD without extreme market pressure.",
+        "eval_dxy_low": "Weaker dollar (< 98). Supports commodities, liquidity, and overseas earnings.",
+        "dxy_tr_up": "Trend: Uptrend (above SMA 50 & 200)",
+        "dxy_tr_dn": "Trend: Downtrend (below SMA 50 & 200)",
+        "dxy_tr_mix": "Trend: Mixed / Consolidation",
         "metrics_h1": "Bond Market & FED",
         "metrics_h2": "Equity Indices",
         "metrics_h3": "Risk, Commodities & Liquidity",
@@ -259,7 +269,7 @@ Implied probabilities calculated from monthly CBOT 30-Day Fed Funds futures (`ZQ
 Aggregated market sentiment. <25: Extreme Fear. >75: Extreme Greed.
 
 **4. DXY (Dollar Index)**
-USD strength. Strong dollar (>105) pressures commodities.
+USD strength. <98 weak, 98–102 neutral, 102–105 strong (pressures commodities), >=105 extreme strength.
 
 **5. S&P 500 vs. RSP (Equal Weight)**
 Divergence signals narrow market breadth.
@@ -796,10 +806,27 @@ if macro_data:
         with ec3:
             st.markdown(f"**{_['eval_dxy']}:**")
             if dxy is not None:
-                if dxy > 105:
-                    st.warning(f"{_['eval_dxy_high']} (DXY: {dxy:.2f})")
+                dxy_trend = ""
+                if "DXY" in macro_history and not macro_history["DXY"].empty:
+                    dxy_last = macro_history["DXY"].iloc[-1]
+                    sma50_v = dxy_last.get("SMA50")
+                    sma200_v = dxy_last.get("SMA200")
+                    if pd.notna(sma50_v) and pd.notna(sma200_v):
+                        if dxy > sma50_v and dxy > sma200_v:
+                            dxy_trend = f" · {_['dxy_tr_up']}"
+                        elif dxy < sma50_v and dxy < sma200_v:
+                            dxy_trend = f" · {_['dxy_tr_dn']}"
+                        else:
+                            dxy_trend = f" · {_['dxy_tr_mix']}"
+
+                if dxy >= 105.0:
+                    st.error(f"{_['eval_dxy_ext']} (DXY: {dxy:.2f}{dxy_trend})")
+                elif dxy >= 102.0:
+                    st.warning(f"{_['eval_dxy_high']} (DXY: {dxy:.2f}{dxy_trend})")
+                elif dxy >= 98.0:
+                    st.info(f"{_['eval_dxy_neut']} (DXY: {dxy:.2f}{dxy_trend})")
                 else:
-                    st.success(f"{_['eval_dxy_low']} (DXY: {dxy:.2f})")
+                    st.success(f"{_['eval_dxy_low']} (DXY: {dxy:.2f}{dxy_trend})")
 
     with tab_analysis:
         asset_options = {name: key for key, (ticker, name) in MACRO_TICKERS.items() if key in macro_data}
@@ -983,7 +1010,6 @@ if macro_data:
         if not api_key or not selected_model:
             st.warning(_["ai_no_key"])
         else:
-            # Sestavení kompletního makro kontextu pro AI
             y10_v = macro_data.get("10Y", {}).get("price")
             y3m_v = macro_data.get("3M", {}).get("price")
             macro_snapshot = {
@@ -1023,13 +1049,13 @@ PŘÍSNÁ PRAVIDLA:
 
 STRUKTURA VÝSTUPU:
 1. **MAKRO REŽIM, VÝNOSOVÁ KŘIVKA & FEDWATCH**
-   - Rozeber spread 10Y-3M, úroveň 10Y/30Y výnosů a co trh naceňuje na nejbližších 3 zasedáních FOMC.
+  - Rozeber spread 10Y-3M, úroveň 10Y/30Y výnosů a co trh naceňuje na nejbližších 3 zasedáních FOMC.
 2. **AKCIOVÉ INDEXY, ŠÍŘKA TRHU & SENTIMENT**
-   - Porovnej výkonnost S&P 500, NASDAQ, RSP (Equal Weight) a Russell 2000 v kontextu VIX a Fear & Greed.
+  - Porovnej výkonnost S&P 500, NASDAQ, RSP (Equal Weight) a Russell 2000 v kontextu VIX a Fear & Greed.
 3. **DOLAR (DXY), KOMODITY & LIKVIDITA**
-   - Zhodnoť vliv DXY na zlato, ropu (WTI/Brent) a Bitcoin.
+  - Zhodnoť vliv DXY na zlato, ropu (WTI/Brent) a Bitcoin.
 4. **AKČNÍ POZICOVÁNÍ PRO INVESTORA**
-   - 3 konkrétní strategické závěry (alokace kapitálu, řízení rizika, na co si dát v příštím týdnu pozor).
+  - 3 konkrétní strategické závěry (alokace kapitálu, řízení rizika, na co si dát v příštím týdnu pozor).
 
 SUROVÁ MAKRO DATA:
 {macro_json_str}"""
