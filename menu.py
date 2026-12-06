@@ -40,14 +40,12 @@ def vykresli_menu():
     if "lang" not in st.session_state:
         st.session_state.lang = load_global_lang()
 
-    # 1. Skrytí výchozí textové navigace Streamlitu vždy (i před přihlášením)
     st.markdown("""
         <style>
             [data-testid="stSidebarNav"] {display: none !important;}
         </style>
     """, unsafe_allow_html=True)
 
-    # 2. Vykreslení správného levého panelu s ikonami
     with st.sidebar:
         st.markdown("### POKORNY TERMINAL")
         
@@ -65,6 +63,7 @@ def vykresli_menu():
             st.page_link("pages/6_Makro.py", label="Makro & Rizika", icon=":material/public:")
             st.page_link("pages/1_Insider_4F.py", label="Insider Tracker (4F)", icon=":material/person_search:")
             st.page_link("pages/2_SEC_13F_Radar.py", label="SEC 13F Radar", icon=":material/account_balance:")
+            st.page_link("pages/11_Congress_Tracker.py", label="Congress Tracker", icon=":material/gavel:")
             st.page_link("pages/4_Opcni_Radar.py", label="Opční Radar", icon=":material/candlestick_chart:")
             st.page_link("pages/5_COT_Reporty.py", label="COT Reporty", icon=":material/bar_chart:")
             st.page_link("pages/7_Baskets.py", label="Koše", icon=":material/workspaces:")
@@ -76,11 +75,11 @@ def vykresli_menu():
             st.page_link("pages/6_Makro.py", label="Macro & Risks", icon=":material/public:")
             st.page_link("pages/1_Insider_4F.py", label="Insider Tracker (4F)", icon=":material/person_search:")
             st.page_link("pages/2_SEC_13F_Radar.py", label="SEC 13F Radar", icon=":material/account_balance:")
+            st.page_link("pages/11_Congress_Tracker.py", label="Congress Tracker", icon=":material/gavel:")
             st.page_link("pages/4_Opcni_Radar.py", label="Options Radar", icon=":material/candlestick_chart:")
             st.page_link("pages/5_COT_Reporty.py", label="COT Reports", icon=":material/bar_chart:")
             st.page_link("pages/7_Baskets.py", label="Baskets", icon=":material/workspaces:")
             st.page_link("pages/9_Aktualizace.py", label="Data Update", icon=":material/sync:")
 
-    # 3. Kontrola hesla až po vykreslení menu
     if not check_password():
         st.stop()
