@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 import plotly.graph_objects as go
 
 # --- INITIAL SETUP ---
-st.set_page_config(page_title="POKORNY TERMINAL | CONGRESS", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="POKORNY TERMINAL | KONGRES", layout="wide", initial_sidebar_state="collapsed")
 
 # --- DIRECTORY MANAGEMENT ---
 aktualni_slozka = os.path.dirname(os.path.abspath(__file__))
@@ -78,13 +78,13 @@ current_lang = st.session_state.get("lang", "CZ")
 # --- DICTIONARY ---
 t = {
     "CZ": {
-        "title": "CONGRESS & POLITICIANS TRACKER (STOCK ACT)",
-        "desc": "SLEDOVÁNÍ HLÁŠENÝCH OBCHODŮ ČLENŮ KONGRESU USA (HOUSE & SENATE), PRODLEVA HLÁŠENÍ, PRŮNIK S PORTFOLIEM A AI ROZBOR.",
+        "title": "OBCHODY KONGRESU & POLITIKŮ (STOCK ACT)",
+        "desc": "SLEDOVÁNÍ HLÁŠENÝCH OBCHODŮ ČLENŮ KONGRESU USA (SNĚMOVNA & SENÁT), PRODLEVA HLÁŠENÍ, PRŮNIK S PORTFOLIEM A AI ROZBOR.",
         "help_title": "NÁPOVĚDA & VYSVĚTLIVKY (JAK ČÍST STOCK ACT)",
         "help_text": """
 * **STOCK Act (45denní lhůta):** Američtí senátoři a kongresmani mají zákonnou povinnost nahlásit své akciové obchody nad $1,000 do 45 dnů (někteří hlásí i opožděně). Sleduj vždy sloupec **Prodleva**.
 * **Odhad objemu (Midpoint $):** Hlášení uvádějí pouze dolarové pásmo (např. `$15,001 – $50,000`). Pro výpočet grafů a čistého toku používá terminál střed tohoto pásma.
-* **Bipartisan Buying (Shoda obou stran):** Nejsilnější signál nastává, když stejný titul nebo sektor současně nakupují demokraté i republikáni, případně členové příslušných výborů.
+* **Shoda obou stran (Bipartisan Buying):** Nejsilnější signál nastává, když stejný titul nebo sektor současně nakupují demokraté i republikáni, případně členové příslušných výborů.
 * **Rozsah dat:** Základní přehled stahuje 800 posledních hlášení napříč Sněmovnou i Senátem. Ve výchozím stavu jsou odfiltrovány dluhopisy bez tickeru.
         """,
         "loading": "STAHOVÁNÍ HLÁŠENÍ KONGRESU (STOCK ACT)...",
@@ -113,15 +113,17 @@ t = {
         "other": "OSTATNÍ",
         "m_buys": "Odhad nákupů ($)",
         "m_sells": "Odhad prodejů ($)",
-        "m_net": "Net Congress Flow ($)",
+        "m_net": "Čistý tok Kongresu ($)",
         "m_cnt": "Obchody / Politici",
         "m_pol_unit": "politiků",
         "m_lag": "Prům. prodleva hlášení",
+        "net_flow_lbl": "ČISTÝ TOK",
+        "default_scope": "KONGRES USA",
         "reg_bull": "ČISTÁ AKUMULACE KONGRESU (Nákupy převažují nad prodeji)",
         "reg_bear": "ČISTÁ DISTRIBUCE KONGRESU (Prodeje převažují nad nákupy)",
         "reg_neut": "VYVÁŽENÁ AKTIVITA",
         "tab_over": "PŘEHLED & TRANSAKCE",
-        "tab_stats": "PORTFOLIO OVERLAP & POLITICI",
+        "tab_stats": "PRŮNIK S PORTFOLIEM & POLITICI",
         "tab_ai": "AI ANALÝZA KONGRESU",
         "chart_top": "TOP TICKERY PODLE ODHADU OBJEMU (NÁKUPY VS. PRODEJE V USD)",
         "chart_party": "TOK KAPITÁLU PODLE STRANY & KOMORY (USD)",
@@ -133,12 +135,13 @@ t = {
         "top_pol_h": "NEJAKTIVNĚJŠÍ POLITICI (PODLE POČTU A ODHADU OBJEMU)",
         "ai_no_key": "Pro AI analýzu nastavte GROQ_API_KEY v Secrets a vyberte model v Nastavení.",
         "ai_gen_btn": "Vygenerovat AI rozbor aktuálně vyfiltrovaných obchodů",
-        "ai_spin": "AI vyhodnocuje sektorovou koncentraci, bipartisan signály, prodlevu hlášení a klíčové politiky...",
+        "ai_spin": "AI vyhodnocuje sektorovou koncentraci, shodu stran, prodlevu hlášení a klíčové politiky...",
         "ai_save": "Uložit do congress_ai_archive.json (GitHub)",
         "ai_saved_ok": "Analýza uložena do archivu a synchronizována na GitHub.",
         "ai_already_saved": "Tato analýza je již uložená.",
         "ai_hide": "Skrýt analýzu",
-        "ai_saved_list": "ULOŽENÉ CONGRESS AI ANALÝZY",
+        "ai_saved_list": "ULOŽENÉ AI ANALÝZY KONGRESU",
+        "ai_memo_tag": "AI ROZBOR KONGRESU",
         "ai_load": "Načíst",
         "ai_del": "Smazat",
         "ai_chat_h": "KONZULTACE S AI NAD OBCHODY KONGRESU",
@@ -185,6 +188,8 @@ t = {
         "m_cnt": "Trades / Politicians",
         "m_pol_unit": "politicians",
         "m_lag": "Avg Reporting Lag",
+        "net_flow_lbl": "NET FLOW",
+        "default_scope": "US CONGRESS",
         "reg_bull": "NET CONGRESSIONAL ACCUMULATION (Buys outweigh sells)",
         "reg_bear": "NET CONGRESSIONAL DISTRIBUTION (Sells outweigh buys)",
         "reg_neut": "BALANCED ACTIVITY",
@@ -207,6 +212,7 @@ t = {
         "ai_already_saved": "This analysis is already saved.",
         "ai_hide": "Hide analysis",
         "ai_saved_list": "SAVED CONGRESS AI ANALYSES",
+        "ai_memo_tag": "AI CONGRESS ANALYSIS",
         "ai_load": "Load",
         "ai_del": "Delete",
         "ai_chat_h": "AI CONSULTATION ON CONGRESSIONAL TRADES",
@@ -413,7 +419,10 @@ def clean_ticker(val):
     if ":" in s:
         s = s.split(":")[0]
     s = re.sub(r"[^A-Z0-9.\-]", "", s)
-    return s if s not in ("NONE", "N/A", "NULL", "--") else ""
+    # Vyřadíme čistě číselné CUSIP/ID kódy dluhopisů (např. 83769232) a neplatné hodnoty
+    if not s or s in ("NONE", "N/A", "NULL", "--") or not re.search(r"[A-Z]", s) or len(s) > 6:
+        return ""
+    return s
 
 def compute_lag_days(tx_dt_str, disc_dt_str, raw_gap=None):
     if raw_gap is not None:
@@ -729,10 +738,10 @@ elif net_flow < 0:
 else:
     b_bg, b_bd, b_txt = "rgba(161,161,170,0.10)", "#71717A", _["reg_neut"]
 
-scope_lbl = target_ticker if target_ticker else (sel_pol if sel_pol != _["f_pol_all"] else "US CONGRESS")
+scope_lbl = target_ticker if target_ticker else (sel_pol if sel_pol != _["f_pol_all"] else _["default_scope"])
 st.markdown(
     f'<div class="cong-regime-bar" style="background:{b_bg}; border:1px solid {b_bd}; color:#F4F4F5;">'
-    f'<span><b>{scope_lbl} NET FLOW:</b> <span style="color:{b_bd}; font-weight:700;">${net_flow:+,.0f}</span></span>'
+    f'<span><b>{scope_lbl} · {_["net_flow_lbl"]}:</b> <span style="color:{b_bd}; font-weight:700;">${net_flow:+,.0f}</span></span>'
     f'<span style="color:#D4D4D8;">{b_txt}</span>'
     f'</div>',
     unsafe_allow_html=True
@@ -849,6 +858,7 @@ with tab_stats:
         st.info(_["wl_overlap_empty"])
     else:
         ov_summary = []
+        net_col_ov = "Čistý tok ($)" if current_lang == "CZ" else "Net Flow ($)"
         for tk in sorted(df_ov["Ticker"].unique()):
             sub_tk = df_ov[df_ov["Ticker"] == tk]
             b_cnt = int((sub_tk["TypeKey"] == "BUY").sum())
@@ -862,12 +872,12 @@ with tab_stats:
                 "Seznam" if current_lang == "CZ" else "List": src_tag,
                 "Nákupy" if current_lang == "CZ" else "Buys": b_cnt,
                 "Prodeje" if current_lang == "CZ" else "Sells": s_cnt,
-                "Net Flow ($)": b_vol - s_vol,
+                net_col_ov: b_vol - s_vol,
                 "Politici" if current_lang == "CZ" else "Politicians": pols
             })
-        df_ov_tbl = pd.DataFrame(ov_summary).sort_values("Net Flow ($)", ascending=False)
+        df_ov_tbl = pd.DataFrame(ov_summary).sort_values(net_col_ov, ascending=False)
         st.dataframe(
-            df_ov_tbl.style.format({"Net Flow ($)": "${:+,.0f}"}),
+            df_ov_tbl.style.format({net_col_ov: "${:+,.0f}"}),
             use_container_width=True,
             hide_index=True
         )
@@ -875,6 +885,7 @@ with tab_stats:
     st.markdown("---")
     st.markdown(f'<div class="cong-sec-label">{_["top_pol_h"]} · {uniq_pols}</div>', unsafe_allow_html=True)
     pol_rows = []
+    net_col_pol = "Čistý tok ($)" if current_lang == "CZ" else "Net Flow ($)"
     for pol_name, grp in df_work.groupby("Politician"):
         b_c = int((grp["TypeKey"] == "BUY").sum())
         s_c = int((grp["TypeKey"] == "SELL").sum())
@@ -888,14 +899,14 @@ with tab_stats:
             "Obchody" if current_lang == "CZ" else "Trades": len(grp),
             "Nákupy / Prodeje" if current_lang == "CZ" else "Buys / Sells": f"{b_c} / {s_c}",
             "Odhad objemu ($)" if current_lang == "CZ" else "Est. Volume ($)": vol_tot,
-            "Net Flow ($)": net_v,
+            net_col_pol: net_v,
             "Prům. prodleva (d)" if current_lang == "CZ" else "Avg Lag (d)": round(float(avg_l), 1) if pd.notna(avg_l) else None
         })
     if pol_rows:
         vol_col = "Odhad objemu ($)" if current_lang == "CZ" else "Est. Volume ($)"
         df_pol_tbl = pd.DataFrame(pol_rows).sort_values(vol_col, ascending=False)
         st.dataframe(
-            df_pol_tbl.style.format({vol_col: "${:,.0f}", "Net Flow ($)": "${:+,.0f}"}),
+            df_pol_tbl.style.format({vol_col: "${:,.0f}", net_col_pol: "${:+,.0f}"}),
             use_container_width=True,
             hide_index=True,
             height=520
@@ -939,7 +950,7 @@ PŘÍSNÁ PRAVIDLA:
 - Upozorni na prodlevu mezi obchodem a nahlášením (STOCK Act lag), pokud je vysoká.
 
 STRUKTURA VÝSTUPU:
-1. **CELKOVÝ TOK KAPITÁLU & BIPARTISAN SIGNÁLY**
+1. **CELKOVÝ TOK KAPITÁLU & SHODA STRAN**
    - Zhodnoť čistý tok (${net_flow:+,.0f}), poměr nákupů vs. prodejů a zda se na klíčových tickerech shodují demokraté i republikáni.
 2. **SEKTOROVÁ KONCENTRACE & NEJVÝZNAMNĚJŠÍ OBCHODY**
    - Vypíchni nejčastěji nakupované a prodávané tituly, nejaktivnější politiky a případný průnik s mým portfoliem.
@@ -958,7 +969,7 @@ SUROVÁ DATA STOCK ACT:
                         "id": rep_id,
                         "datum": datum_str,
                         "scope": scope_lbl,
-                        "hlavni_nadpis": f"Congress AI Rozbor: {scope_lbl} ({datum_str})",
+                        "hlavni_nadpis": f"AI Rozbor Kongresu: {scope_lbl} ({datum_str})",
                         "obsah": memo_txt,
                         "chat": []
                     }
@@ -971,7 +982,7 @@ SUROVÁ DATA STOCK ACT:
             mo = st.session_state.cong_ai_memo
             with st.container(border=True):
                 st.markdown(
-                    f'<div class="cong-memo-meta">{mo["datum"]}  ·  AI CONGRESS ROZBOR  ·  {mo["scope"]}</div>',
+                    f'<div class="cong-memo-meta">{mo["datum"]}  ·  {_["ai_memo_tag"]}  ·  {mo["scope"]}</div>',
                     unsafe_allow_html=True
                 )
                 st.markdown(mo["obsah"])
