@@ -82,10 +82,10 @@ t = {
         "desc": "SLEDOVÁNÍ HLÁŠENÝCH OBCHODŮ ČLENŮ KONGRESU USA (HOUSE & SENATE), PRODLEVA HLÁŠENÍ, PRŮNIK S PORTFOLIEM A AI ROZBOR.",
         "help_title": "NÁPOVĚDA & VYSVĚTLIVKY (JAK ČÍST STOCK ACT)",
         "help_text": """
-* **STOCK Act (45denní lhůta):** Američtí senátoři a kongresmani mají zákonnou povinnost nahlásit své akciové obchody nad $1,000 do 45 dnů. Nejde o real-time feed — sleduj vždy sloupec **Prodleva**.
+* **STOCK Act (45denní lhůta):** Američtí senátoři a kongresmani mají zákonnou povinnost nahlásit své akciové obchody nad $1,000 do 45 dnů (někteří hlásí i opožděně). Sleduj vždy sloupec **Prodleva**.
 * **Odhad objemu (Midpoint $):** Hlášení uvádějí pouze dolarové pásmo (např. `$15,001 – $50,000`). Pro výpočet grafů a čistého toku používá terminál střed tohoto pásma.
-* **Bipartisan Buying (Shoda obou stran):** Nejsilnější signál nastává, když stejný titul nebo sektor současně nakupují demokraté i republikáni, případně členové příslušných výborů (obrana, technologie, energetika, zdravotnictví).
-* **Rozsah dat:** Základní přehled stahuje 800 posledních hlášení napříč Sněmovnou i Senátem. Řádky bez tickeru jsou obvykle dluhopisy — lze je jedním kliknutím odfiltrovat.
+* **Bipartisan Buying (Shoda obou stran):** Nejsilnější signál nastává, když stejný titul nebo sektor současně nakupují demokraté i republikáni, případně členové příslušných výborů.
+* **Rozsah dat:** Základní přehled stahuje 800 posledních hlášení napříč Sněmovnou i Senátem. Ve výchozím stavu jsou odfiltrovány dluhopisy bez tickeru.
         """,
         "loading": "STAHOVÁNÍ HLÁŠENÍ KONGRESU (STOCK ACT)...",
         "err_api_load": "Nepodařilo se načíst data z Capitol Trades ani ze záložního Bargo API. Zkuste obnovit za chvíli.",
@@ -100,7 +100,11 @@ t = {
         "f_chamber": "KOMORA",
         "f_party": "STRANA",
         "f_type": "TYP OBCHODU",
-        "f_only_wl": "Pouze moje Portfolio & Watchlist",
+        "f_sort": "ŘAZENÍ",
+        "sort_disc": "Podle nahlášení",
+        "sort_tx": "Podle data obchodu",
+        "sort_vol": "Podle objemu ($)",
+        "f_only_wl": "Pouze Portfolio & Watchlist",
         "f_only_tkr": "Pouze akcie & ETF (s tickerem)",
         "f_deep_btn": "Stáhnout historii tickeru",
         "all": "Vše",
@@ -146,10 +150,10 @@ t = {
         "desc": "TRACKING U.S. HOUSE & SENATE STOCK ACT DISCLOSURES, REPORTING LAG, PORTFOLIO OVERLAP & AI BRIEF.",
         "help_title": "GUIDE & GLOSSARY (HOW TO READ STOCK ACT)",
         "help_text": """
-* **STOCK Act (45-Day Window):** U.S. Senators and Representatives must disclose stock trades over $1,000 within 45 days. This is not a real-time feed — always check the **Lag** column.
+* **STOCK Act (45-Day Window):** U.S. Senators and Representatives must disclose stock trades over $1,000 within 45 days (late filings happen often). Always check the **Lag** column.
 * **Estimated Volume (Midpoint $):** Disclosures report dollar ranges (e.g. `$15,001 – $50,000`). The terminal uses range midpoints to aggregate net flows and charts.
 * **Bipartisan Buying:** One of the strongest signals occurs when both Democrats and Republicans accumulate the same ticker or sector simultaneously.
-* **Dataset Scope:** The main feed loads the latest 800 disclosures across House and Senate. Rows without a ticker are typically bonds — filter them out with one click.
+* **Dataset Scope:** The main feed loads the latest 800 disclosures across House and Senate. Non-ticker bonds are filtered out by default.
         """,
         "loading": "DOWNLOADING CONGRESSIONAL DISCLOSURES (STOCK ACT)...",
         "err_api_load": "Could not load data from Capitol Trades or Bargo API fallback. Try refreshing shortly.",
@@ -164,7 +168,11 @@ t = {
         "f_chamber": "CHAMBER",
         "f_party": "PARTY",
         "f_type": "TRADE TYPE",
-        "f_only_wl": "My Portfolio & Watchlist only",
+        "f_sort": "SORT BY",
+        "sort_disc": "Disclosed Date",
+        "sort_tx": "Trade Date",
+        "sort_vol": "Est. Volume ($)",
+        "f_only_wl": "Portfolio & Watchlist only",
         "f_only_tkr": "Stocks & ETFs only (with ticker)",
         "f_deep_btn": "Fetch ticker history",
         "all": "All",
@@ -440,7 +448,7 @@ def parse_bargo_records(raw_list):
         tx_date = str(item.get("transaction_date") or item.get("tx_date") or "")[:10]
         disc_date = str(item.get("disclosure_date") or item.get("filed_date") or item.get("pub_date") or "")[:10]
         lag = compute_lag_days(tx_date, disc_date, item.get("reporting_lag_days") or item.get("filing_delay_days"))
-        asset_desc = item.get("asset_description") or item.get("asset") or item.get("company") or ""
+        asset_desc = item.get("asset_description") or item.get("asset") or item.get("company") or tkr or "—"
         perf = item.get("return_pct") or item.get("performance_pct") or item.get("excess_return_pct")
         try:
             perf_val = float(perf) if perf is not None else None
@@ -449,7 +457,7 @@ def parse_bargo_records(raw_list):
 
         rows.append({
             "Ticker": tkr,
-            "Asset": str(asset_desc)[:65],
+            "Asset": str(asset_desc)[:55],
             "Politician": str(member).strip(),
             "Party": party,
             "Chamber": chamber,
@@ -481,8 +489,11 @@ def parse_capitol_records(raw_list):
 
         issuer_name = str(
             issuer.get("issuerName")
+            or issuer.get("name")
             or asset.get("assetName")
+            or asset.get("name")
             or asset.get("instrument")
+            or item.get("issuerName")
             or item.get("assetDescription")
             or ""
         ).strip()
@@ -490,7 +501,7 @@ def parse_capitol_records(raw_list):
         if issuer_name and asset_type and asset_type.lower() not in ("stock", "stocks", "equity"):
             asset_desc = f"{issuer_name} ({asset_type})"
         else:
-            asset_desc = issuer_name or asset_type
+            asset_desc = issuer_name or asset_type or tkr or "—"
 
         fname = pol.get("firstName", "")
         lname = pol.get("lastName", "")
@@ -500,7 +511,6 @@ def parse_capitol_records(raw_list):
         state = str(pol.get("_stateId") or pol.get("state") or "").upper()
         tx_type = norm_trade_type(item.get("txType"))
 
-        # Capitol Trades: `value` je dolarový střed pásma (sizeRangeLow/High jsou počty akcií!)
         raw_val = item.get("value")
         if raw_val is not None:
             try:
@@ -518,7 +528,7 @@ def parse_capitol_records(raw_list):
 
         rows.append({
             "Ticker": tkr,
-            "Asset": asset_desc[:65],
+            "Asset": asset_desc[:55],
             "Politician": member,
             "Party": party,
             "Chamber": chamber,
@@ -629,7 +639,7 @@ if df_base.empty:
     st.stop()
 
 # --- FILTERS BAR ---
-f1, f2, f3, f4, f5 = st.columns([1.4, 1.4, 1.5, 1.0, 1.0])
+f1, f2, f3, f4, f5, f6 = st.columns([1.2, 1.2, 1.4, 0.9, 0.9, 1.1])
 custom_tick = f1.text_input(_["f_tick_cust"], placeholder=_["f_tick_ph"]).upper().strip()
 db_tick = f2.selectbox(_["f_tick_db"], my_tickers, index=None, placeholder=_["f_db_ph"])
 target_ticker = custom_tick if custom_tick else db_tick
@@ -638,14 +648,15 @@ all_pols = sorted([p for p in df_base["Politician"].dropna().unique() if p and p
 sel_pol = f3.selectbox(_["f_pol"], [_["f_pol_all"]] + all_pols)
 sel_chamber = f4.selectbox(_["f_chamber"], [_["all"], "House", "Senate"])
 sel_party = f5.selectbox(_["f_party"], [_["all"], "Democrat", "Republican"])
+sel_sort = f6.selectbox(_["f_sort"], [_["sort_disc"], _["sort_tx"], _["sort_vol"]])
 
-f6, f7, f8, f9 = st.columns([1.3, 1.4, 1.4, 1.5])
-sel_type = f6.radio(_["f_type"], [_["all"], _["buy"], _["sell"]], horizontal=True, label_visibility="collapsed")
-only_with_tkr = f7.checkbox(_["f_only_tkr"], value=False)
-only_my_wl = f8.checkbox(_["f_only_wl"], value=False)
+f7, f8, f9, f10 = st.columns([1.3, 1.4, 1.4, 1.5])
+sel_type = f7.radio(_["f_type"], [_["all"], _["buy"], _["sell"]], horizontal=True, label_visibility="collapsed")
+only_with_tkr = f8.checkbox(_["f_only_tkr"], value=True)
+only_my_wl = f9.checkbox(_["f_only_wl"], value=False)
 
 deep_ticker_df = pd.DataFrame()
-with f9:
+with f10:
     if target_ticker:
         if st.button(f"{_['f_deep_btn']}: {target_ticker}", use_container_width=True):
             with st.spinner(_["loading"]):
@@ -683,6 +694,14 @@ if df_work.empty:
     if target_ticker:
         st.caption(_["no_matches_tip"].format(btn=_["f_deep_btn"], tkr=target_ticker))
     st.stop()
+
+# Řazení podle volby uživatele
+if sel_sort == _["sort_tx"]:
+    df_work = df_work.sort_values(["TxDate", "DiscDate"], ascending=False).reset_index(drop=True)
+elif sel_sort == _["sort_vol"]:
+    df_work = df_work.sort_values(["EstUSD", "DiscDate"], ascending=False).reset_index(drop=True)
+else:
+    df_work = df_work.sort_values(["DiscDate", "TxDate"], ascending=False).reset_index(drop=True)
 
 # --- KPI METRICS & REGIME BAR ---
 buys_df = df_work[df_work["TypeKey"] == "BUY"]
@@ -780,7 +799,7 @@ with tab_over:
     df_disp = df_tbl[show_cols].copy()
     if current_lang == "CZ":
         col_ren = {
-            "DiscDate": "Nahlášeno", "TxDate": "Datum obchodu", "Lag": "Prodleva",
+            "DiscDate": "Nahlášeno", "TxDate": "Obchod", "Lag": "Prodleva",
             "Asset": "Aktivum", "Trade": "Typ", "AmountRange": "Pásmo ($)",
             "Politician": "Politik", "Party": "Strana", "Chamber": "Komora", "State": "Stát", "Perf": "Výkonnost"
         }
@@ -800,11 +819,26 @@ with tab_over:
             return "color: #EF4444; font-weight: 700;"
         return "color: #A1A1AA;"
 
+    col_cfg = {
+        col_ren["DiscDate"]: st.column_config.TextColumn(width="small"),
+        col_ren["TxDate"]: st.column_config.TextColumn(width="small"),
+        col_ren["Lag"]: st.column_config.TextColumn(width="small"),
+        "Ticker": st.column_config.TextColumn(width="small"),
+        col_ren["Asset"]: st.column_config.TextColumn(width="medium"),
+        col_ren["Trade"]: st.column_config.TextColumn(width="small"),
+        col_ren["AmountRange"]: st.column_config.TextColumn(width="medium"),
+        col_ren["Politician"]: st.column_config.TextColumn(width="medium"),
+        col_ren["Party"]: st.column_config.TextColumn(width="small"),
+        col_ren["Chamber"]: st.column_config.TextColumn(width="small"),
+        col_ren["State"]: st.column_config.TextColumn(width="small"),
+    }
+
     st.dataframe(
         df_disp.style.map(style_trade_col, subset=[trade_col_name]),
         use_container_width=True,
         hide_index=True,
-        height=520
+        height=520,
+        column_config=col_cfg
     )
 
 # --- TAB 2: PORTFOLIO OVERLAP & TOP POLITICIANS ---
