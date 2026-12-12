@@ -117,12 +117,22 @@ st.markdown("""
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.68rem;
     font-weight: 600;
-    padding: 2px 6px;
+    padding: 2px 7px;
     border-radius: 4px;
     background-color: #181B20;
     border: 1px solid #272A30;
     color: #A1A1AA;
     flex-shrink: 0;
+}
+.cal-badge-bmo {
+    color: #38BDF8;
+    border-color: rgba(56,189,248,0.35);
+    background-color: rgba(56,189,248,0.10);
+}
+.cal-badge-amc {
+    color: #C084FC;
+    border-color: rgba(192,132,252,0.35);
+    background-color: rgba(192,132,252,0.10);
 }
 .cal-badge-wl {
     color: #FBBF24;
@@ -203,12 +213,15 @@ t = {
         "prev_w_lbl": "Minulý týden",
         "next_w_lbl": "Příští týden",
         "today_btn": "Dnes",
-        "scope_pop": "Populární & Trh",
+        "scope_all": "Všechny firmy",
         "scope_port": "Moje Portfolio",
         "scope_wl": "Můj Watchlist",
+        "sess_all": "Všechny časy",
+        "sess_bmo": "Before Market",
+        "sess_amc": "After Market",
         "search_ph": "Filtrovat ticker nebo název...",
         "loading": "NAČÍTÁNÍ KALENDÁŘE...",
-        "empty_earn": "V tomto týdnu nejsou naplánovány žádné výsledky firem (pro zvolený filtr).",
+        "empty_earn": "V tomto týdnu nejsou v kalendářových datech žádné výsledky firem (pro zvolený filtr).",
         "empty_macro": "V tomto týdnu nejsou v kalendáři žádné makro události.",
         "empty_ipo": "V tomto týdnu nejsou hlášena žádná IPO.",
         "empty_splits": "V tomto týdnu nejsou hlášeny žádné akciové splity.",
@@ -216,8 +229,8 @@ t = {
         "eps_est_lbl": "EPS odh.",
         "rev_lbl": "Tržby",
         "rev_est_lbl": "Tržby odh.",
-        "bmo": "Před trhem",
-        "amc": "Po zavření",
+        "bmo": "Before Market",
+        "amc": "After Market",
         "act_lbl": "Skut.",
         "est_lbl": "Odh.",
         "prev_lbl": "Předch.",
@@ -242,9 +255,12 @@ t = {
         "prev_w_lbl": "Last week",
         "next_w_lbl": "Next week",
         "today_btn": "Today",
-        "scope_pop": "Popular & Market",
+        "scope_all": "All Companies",
         "scope_port": "My Portfolio",
         "scope_wl": "My Watchlist",
+        "sess_all": "All Sessions",
+        "sess_bmo": "Before Market",
+        "sess_amc": "After Market",
         "search_ph": "Filter ticker or company...",
         "loading": "LOADING CALENDAR...",
         "empty_earn": "No earnings releases scheduled for this week and selected filter.",
@@ -255,8 +271,8 @@ t = {
         "eps_est_lbl": "EPS est.",
         "rev_lbl": "Rev",
         "rev_est_lbl": "Rev est.",
-        "bmo": "BMO",
-        "amc": "AMC",
+        "bmo": "Before Market",
+        "amc": "After Market",
         "act_lbl": "Act.",
         "est_lbl": "Est.",
         "prev_lbl": "Prev.",
@@ -362,12 +378,41 @@ def _find_col(df, candidates):
                 return orig_c
     return None
 
+def _detect_session_from_dt(raw_dt, raw_timing=""):
+    t_raw = str(raw_timing or "").lower().strip()
+    if any(k in t_raw for k in ("bmo", "pre-market", "pre market", "before", "time-pre")):
+        return "BMO"
+    if any(k in t_raw for k in ("amc", "after-hours", "after hours", "after", "time-after")):
+        return "AMC"
+    try:
+        if isinstance(raw_dt, (int, float)) and not isinstance(raw_dt, bool):
+            ts = float(raw_dt)
+            if ts > 1e11:
+                ts /= 1000.0
+            dt_ny = datetime.fromtimestamp(ts, tz=ZoneInfo("America/New_York"))
+        else:
+            dt_p = pd.to_datetime(raw_dt, errors="coerce")
+            if pd.isna(dt_p):
+                return ""
+            if getattr(dt_p, "tzinfo", None) is not None:
+                dt_ny = dt_p.tz_convert("America/New_York")
+            else:
+                dt_ny = dt_p
+        # V US čase: před 9:30 = Before Market, po 16:00 = After Market
+        mins = dt_ny.hour * 60 + dt_ny.minute
+        if 0 < mins < 9 * 60 + 30:
+            return "BMO"
+        if mins >= 16 * 60:
+            return "AMC"
+    except Exception:
+        pass
+    return ""
+
 def _extract_iso_date(val, mon_str, sun_str):
     if val is None or pd.isna(val):
         return None
     try:
         if isinstance(val, (int, float)) and not isinstance(val, bool):
-            # Yahoo někdy vrací timestamp v sekundách nebo milisekundách
             ts = float(val)
             if ts > 1e11:
                 ts /= 1000.0
@@ -395,13 +440,14 @@ def nasdaq_headers():
         "Accept-Language": "en-US,en;q=0.9"
     }
 
-# --- STRICT STRUCTURED CALENDAR FETCHERS (NO NEWS SCRAPING) ---
-def _fetch_yf_earnings_cal(mon_str, sun_str):
+# --- STRUCTURED CALENDAR FETCHERS ---
+def _fetch_yf_earnings_cal_all(mon_str, sun_str):
     out = []
     try:
         if hasattr(yf, "Calendars"):
             cal = yf.Calendars(start=mon_str, end=sun_str)
-            df = cal.get_earnings_calendar(limit=100, filter_most_active=True)
+            # Načteme všechny firmy bez omezení jen na nejaktivnější
+            df = cal.get_earnings_calendar(limit=500, filter_most_active=False)
             if df is not None and not df.empty:
                 c_sym = _find_col(df, ["symbol", "ticker"])
                 c_name = _find_col(df, ["companyshortname", "shortname", "longname", "company"])
@@ -412,7 +458,7 @@ def _fetch_yf_earnings_cal(mon_str, sun_str):
                 c_rev_est = _find_col(df, ["revenueestimate", "revenueforecast"])
                 c_rev_act = _find_col(df, ["revenueactual"])
                 c_mcap = _find_col(df, ["marketcap"])
-                c_timing = _find_col(df, ["timing", "earningsdatetime"])
+                c_timing = _find_col(df, ["timing", "earningsdatetime", "startdatetimetype"])
 
                 for idx_r, row in df.iterrows():
                     raw_dt = row[c_dt] if c_dt else idx_r
@@ -423,8 +469,8 @@ def _fetch_yf_earnings_cal(mon_str, sun_str):
                     if not tkr or not re.fullmatch(r"[A-Z0-9.\-]{1,8}", tkr):
                         continue
                     name = str(row[c_name]).strip() if (c_name and pd.notna(row[c_name])) else tkr
-                    t_raw = str(row[c_timing]).lower() if (c_timing and pd.notna(row[c_timing])) else ""
-                    sess = "BMO" if ("bmo" in t_raw or "pre" in t_raw or "before" in t_raw) else ("AMC" if ("amc" in t_raw or "after" in t_raw) else "")
+                    t_raw = str(row[c_timing]) if (c_timing and pd.notna(row[c_timing])) else ""
+                    sess = _detect_session_from_dt(raw_dt, t_raw)
 
                     out.append({
                         "date": d_iso,
@@ -508,8 +554,7 @@ def _fetch_yf_ticker_earnings_window(tkr, mon_str, sun_str):
             for dt_idx, row in ed.iterrows():
                 d_str = dt_idx.strftime("%Y-%m-%d")
                 if mon_str <= d_str <= sun_str:
-                    hr = dt_idx.hour
-                    sess = "BMO" if 0 < hr < 12 else ("AMC" if hr >= 16 else "")
+                    sess = _detect_session_from_dt(dt_idx, "")
                     found.append({
                         "date": d_str,
                         "ticker": tkr,
@@ -533,11 +578,11 @@ def fetch_weekly_earnings(mon_str, sun_str, user_tickers_tuple):
 
     by_key = {}
 
-    # 1. Primární strukturovaný kalendář z yfinance (yf.Calendars)
-    for item in _fetch_yf_earnings_cal(mon_str, sun_str):
+    # 1. Všechny firmy z yf.Calendars (bez filtru jen na nejaktivnější)
+    for item in _fetch_yf_earnings_cal_all(mon_str, sun_str):
         by_key[item["ticker"]] = item
 
-    # 2. Doplnění z Nasdaq kalendáře po dnech
+    # 2. Doplnění všech firem z Nasdaq kalendáře pro každý den týdne
     with ThreadPoolExecutor(max_workers=7) as ex:
         futs = [ex.submit(_fetch_nasdaq_earnings_day, d) for d in days]
         for fut in as_completed(futs):
@@ -545,8 +590,15 @@ def fetch_weekly_earnings(mon_str, sun_str, user_tickers_tuple):
                 tk = item["ticker"]
                 if tk not in by_key:
                     by_key[tk] = item
+                else:
+                    if not by_key[tk]["session"] and item["session"]:
+                        by_key[tk]["session"] = item["session"]
+                    if by_key[tk]["eps_est"] is None and item["eps_est"] is not None:
+                        by_key[tk]["eps_est"] = item["eps_est"]
+                    if by_key[tk]["eps_act"] is None and item["eps_act"] is not None:
+                        by_key[tk]["eps_act"] = item["eps_act"]
 
-    # 3. Přesná kontrola všech tickerů uživatele (Portfolio + Watchlist)
+    # 3. Kontrola tickerů uživatele (Portfolio + Watchlist)
     if user_tickers_tuple:
         with ThreadPoolExecutor(max_workers=8) as ex:
             futs_u = [ex.submit(_fetch_yf_ticker_earnings_window, tk, mon_str, sun_str) for tk in user_tickers_tuple]
@@ -560,6 +612,8 @@ def fetch_weekly_earnings(mon_str, sun_str, user_tickers_tuple):
                             by_key[tk]["eps_est"] = res["eps_est"]
                         if by_key[tk]["surprise_pct"] is None and res["surprise_pct"] is not None:
                             by_key[tk]["surprise_pct"] = res["surprise_pct"]
+                        if not by_key[tk]["session"] and res["session"]:
+                            by_key[tk]["session"] = res["session"]
                     else:
                         by_key[tk] = res
 
@@ -573,11 +627,10 @@ def fetch_weekly_macro(mon_str, sun_str):
     days = [(mon_dt + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7)]
     all_ev = []
 
-    # 1. yf.Calendars ekonomické události
     try:
         if hasattr(yf, "Calendars"):
             cal = yf.Calendars(start=mon_str, end=sun_str)
-            df_e = cal.get_economic_events_calendar(limit=100)
+            df_e = cal.get_economic_events_calendar(limit=200)
             if df_e is not None and not df_e.empty:
                 c_dt = _find_col(df_e, ["startdatetime", "date", "eventdate"])
                 c_ev = _find_col(df_e, ["eventname", "event", "title", "name"])
@@ -616,7 +669,6 @@ def fetch_weekly_macro(mon_str, sun_str):
     except Exception:
         pass
 
-    # 2. Nasdaq Economic Calendar po dnech
     if not all_ev:
         for d_s in days:
             try:
@@ -643,7 +695,6 @@ def fetch_weekly_macro(mon_str, sun_str):
             except Exception:
                 pass
 
-    # 3. Oficiální zasedání FOMC (jen pokud spadají do zvoleného týdne)
     fomc_known = {
         "2026-10-28": "FOMC Interest Rate Decision & Press Conference",
         "2026-12-09": "FOMC Interest Rate Decision & Dot Plot Projections",
@@ -670,7 +721,7 @@ def fetch_weekly_ipos(mon_str, sun_str):
     try:
         if hasattr(yf, "Calendars"):
             cal = yf.Calendars(start=mon_str, end=sun_str)
-            df_i = cal.get_ipo_info_calendar(limit=100)
+            df_i = cal.get_ipo_info_calendar(limit=200)
             if df_i is not None and not df_i.empty:
                 c_dt = _find_col(df_i, ["startdatetime", "date", "pricedate", "expectedpricedate"])
                 c_sym = _find_col(df_i, ["symbol", "ticker"])
@@ -729,7 +780,7 @@ def fetch_weekly_splits(mon_str, sun_str):
     try:
         if hasattr(yf, "Calendars"):
             cal = yf.Calendars(start=mon_str, end=sun_str)
-            df_s = cal.get_splits_calendar(limit=100)
+            df_s = cal.get_splits_calendar(limit=200)
             if df_s is not None and not df_s.empty:
                 c_dt = _find_col(df_s, ["startdatetime", "executiondate", "date", "payabledate"])
                 c_sym = _find_col(df_s, ["symbol", "ticker"])
@@ -840,16 +891,21 @@ st.markdown("---")
 # --- MAIN TABS ---
 tab_earn, tab_macro, tab_ipo, tab_splits = st.tabs([_["tab_earn"], _["tab_macro"], _["tab_ipo"], _["tab_splits"]])
 
-# --- TAB 1: EARNINGS ---
+# --- TAB 1: ALL EARNINGS (BEFORE / AFTER MARKET) ---
 with tab_earn:
-    f_col1, f_col2 = st.columns([2.4, 1.4])
+    f_col1, f_col2, f_col3 = st.columns([1.8, 1.4, 1.4])
     scope_choice = f_col1.radio(
         "SCOPE",
-        [_["scope_pop"], _["scope_port"], _["scope_wl"]],
+        [_["scope_all"], _["scope_port"], _["scope_wl"]],
         horizontal=True,
         label_visibility="collapsed"
     )
-    q_earn = f_col2.text_input("SEARCH", placeholder=_["search_ph"], label_visibility="collapsed").strip().lower()
+    sess_choice = f_col2.selectbox(
+        "SESSION",
+        [_["sess_all"], _["sess_bmo"], _["sess_amc"]],
+        label_visibility="collapsed"
+    )
+    q_earn = f_col3.text_input("SEARCH", placeholder=_["search_ph"], label_visibility="collapsed").strip().lower()
 
     with st.spinner(_["loading"]):
         earn_items = fetch_weekly_earnings(mon_str, sun_str, tuple(all_user_tickers))
@@ -860,6 +916,10 @@ with tab_earn:
         if scope_choice == _["scope_port"] and tk not in portfolio_tickers:
             continue
         if scope_choice == _["scope_wl"] and tk not in watchlist_tickers:
+            continue
+        if sess_choice == _["sess_bmo"] and it.get("session") != "BMO":
+            continue
+        if sess_choice == _["sess_amc"] and it.get("session") != "AMC":
             continue
         if q_earn and q_earn not in tk.lower() and q_earn not in it["name"].lower():
             continue
@@ -874,7 +934,7 @@ with tab_earn:
 
         for d_key in sorted(by_day.keys()):
             d_obj = datetime.strptime(d_key, "%Y-%m-%d").date()
-            st.markdown(f'<div class="cal-day-hdr">{format_day_header(d_obj, current_lang)}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="cal-day-hdr">{format_day_header(d_obj, current_lang)} · {len(by_day[d_key])}</div>', unsafe_allow_html=True)
 
             rows_html = ['<div class="cal-group-box">']
             for it in by_day[d_key]:
@@ -887,14 +947,14 @@ with tab_earn:
                 )
 
                 badges = []
+                if it.get("session") == "BMO":
+                    badges.append(f'<span class="cal-badge cal-badge-bmo">{_["bmo"]}</span>')
+                elif it.get("session") == "AMC":
+                    badges.append(f'<span class="cal-badge cal-badge-amc">{_["amc"]}</span>')
                 if tk in portfolio_tickers:
                     badges.append('<span class="cal-badge cal-badge-wl">PORTFOLIO</span>')
                 elif tk in watchlist_tickers:
                     badges.append('<span class="cal-badge cal-badge-wl">WATCHLIST</span>')
-                if it.get("session") == "BMO":
-                    badges.append(f'<span class="cal-badge">{_["bmo"]}</span>')
-                elif it.get("session") == "AMC":
-                    badges.append(f'<span class="cal-badge">{_["amc"]}</span>')
                 badges_str = "".join(badges)
 
                 right_parts = []
@@ -1052,7 +1112,7 @@ with tab_splits:
             rows_html.append('</div>')
             st.markdown("".join(rows_html), unsafe_allow_html=True)
 
-# --- AI WEEKLY BRIEFING (ONLY VERIFIED CALENDAR EVENTS) ---
+# --- AI WEEKLY BRIEFING ---
 st.markdown("---")
 if st.button(_["ai_btn"], use_container_width=True):
     if not api_key or not selected_model:
@@ -1062,7 +1122,7 @@ if st.button(_["ai_btn"], use_container_width=True):
             earn_w = fetch_weekly_earnings(mon_str, sun_str, tuple(all_user_tickers))
             mac_w = fetch_weekly_macro(mon_str, sun_str)
             wl_earn = [e for e in earn_w if e["ticker"] in all_user_tickers]
-            top_earn = earn_w[:20]
+            top_earn = earn_w[:25]
             high_mac = [m for m in mac_w if m["impact"] in ("HIGH", "MEDIUM")][:20]
 
             ctx = json.dumps({
@@ -1076,7 +1136,7 @@ if st.button(_["ai_btn"], use_container_width=True):
             prompt = f"""Jsi portfolio manažer. Zhodnoť POUZE ověřené kalendářové události z přiloženého JSONu pro týden {week_range_sub} ({lang_rule}).
 PŘÍSNÉ PRAVIDLO: Nikdy si nevymýšlej žádné události ani data, která nejsou v JSONu. Pokud je nějaký seznam prázdný, napiš to přímo.
 1. **PORTFOLIO & WATCHLIST** – naplánované výsledky v tomto týdnu.
-2. **VÝSLEDKY & MAKRO KATALYZÁTORY** – přehled ověřených událostí podle dnů.
+2. **VÝSLEDKY & MAKRO KATALYZÁTORY** – přehled ověřených událostí podle dnů (včetně Before Market / After Market).
 3. **RIZIKO & VOLATILITA** – na které dny se soustředit.
 
 DATA:
