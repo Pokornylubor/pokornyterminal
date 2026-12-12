@@ -573,14 +573,12 @@ WIRE_FEEDS = [
     ("Reuters / Bloomberg Wire", "https://news.google.com/rss/search?q=(site:reuters.com+OR+site:bloomberg.com)+(stocks+OR+Fed+OR+tariffs+OR+oil+OR+gold)+when:2d&hl=en-US&gl=US&ceid=US:en", "MARKET")
 ]
 
-# Rubriky v URL, které jsou lifestylové / osobní finance / bulvár a nemají s trhy nic společného
 BLOCKED_URL_SECTIONS = (
     "/make-it/", "/personal-finance/", "/select/", "/lifestyle/", "/sports/",
     "/entertainment/", "/travel/", "/real-estate-advice/", "/retirement/",
     "/family/", "/health-wellness/", "/horoscopes/"
 )
 
-# Zakázané osobní / bulvární / klikací vzory (Blacklist)
 DEFAULT_NOISE_PATTERNS = (
     "why ", "3 stocks to", "2 stocks to", "5 stocks to", "motley fool", "investorplace",
     "prediction:", "401(k)", "roth ira", "social security check", "i'm in my", "i am in my",
@@ -593,29 +591,22 @@ DEFAULT_NOISE_PATTERNS = (
     "taylor swift", "nfl", "nba", "world cup", "olympics", "recipe", "weight loss"
 )
 
-# Povinný tržní / ekonomický / firemní signál (Whitelist — bez něj se článek z obecného feedu zahodí)
 MARKET_SIGNAL_REGEX = re.compile(
     r"\b("
-    # Akcie, indexy, trhy, fondy
     r"stock|stocks|shares|equity|equities|market|markets|wall street|s&p|nasdaq|dow|russell|"
     r"nyse|ipo|etf|index|indices|rally|selloff|sell-off|correction|bull|bear|volatility|vix|"
     r"investor|investors|hedge fund|institutional|short seller|short interest|valuation|multiple|"
-    # Firmy, výsledky, korporátní dění
     r"earnings|revenue|profit|loss|eps|guidance|forecast|outlook|quarter|q1|q2|q3|q4|fiscal|"
     r"margin|margins|cash flow|fcf|capex|dividend|buyback|repurchase|merger|acquisition|m&a|"
     r"takeover|antitrust|sec|lawsuit|fda|approval|trial|contract|backlog|layoff|layoffs|ceo|cfo|"
     r"upgrade|downgrade|price target|analyst|wall st|sec filing|13f|insider|"
-    # Makroekonomika a centrální banky
     r"fed|federal reserve|powell|fomc|central bank|ecb|boj|boe|pboc|interest rate|rate cut|rate hike|"
     r"inflation|cpi|ppi|pce|gdp|recession|unemployment|payrolls|nonfarm|jobless|jobs report|"
     r"treasury|treasuries|bond|bonds|yield|yields|10-year|2-year|credit|debt|deficit|stimulus|"
-    # Obchodní války, cla, geopolitika s dopadem na trhy
     r"tariff|tariffs|trade war|sanction|sanctions|export control|embargo|opec|geopolit|"
     r"china|taiwan|iran|russia|ukraine|israel|middle east|white house|congress|senate|pentagon|"
-    # Komodity, měny, krypto
     r"oil|crude|wti|brent|gold|silver|copper|lithium|uranium|natural gas|lng|commodity|commodities|"
     r"dollar|dxy|euro|yen|yuan|currency|forex|fx|bitcoin|crypto|ethereum|"
-    # Klíčové sektory a megacapy
     r"ai|artificial intelligence|semiconductor|semiconductors|chip|chips|gpu|data center|cloud|"
     r"nvidia|apple|microsoft|alphabet|google|amazon|meta|tesla|broadcom|amd|intel|tsmc|asml|"
     r"palantir|oracle|salesforce|netflix|berkshire|jpmorgan|goldman|morgan stanley|boeing|"
@@ -649,7 +640,6 @@ def clean_html_text(raw_html):
     return re.sub(r"\s+", " ", soup.get_text(" ", strip=True)).strip()
 
 def is_market_relevant_article(title, summary, link, matched_ticker=None):
-    # Pokud jde přímo o ticker z portfolia/watchlistu nebo vyhledávání tickeru, pustíme ho (pokud není v blokované rubrice)
     link_low = (link or "").lower()
     if any(sec in link_low for sec in BLOCKED_URL_SECTIONS):
         return False
@@ -661,7 +651,6 @@ def is_market_relevant_article(title, summary, link, matched_ticker=None):
     if matched_ticker:
         return True
 
-    # U obecných feedů musí titulek nebo perex obsahovat prokazatelný tržní/ekonomický/firemní signál
     if MARKET_SIGNAL_REGEX.search(title):
         return True
     if summary and MARKET_SIGNAL_REGEX.search(summary[:280]):
@@ -695,7 +684,6 @@ def parse_single_rss(source_name, url, default_key, matched_ticker=None, max_ite
             desc_raw = (item.find("description").text or "") if item.find("description") is not None else ""
             summary = clean_html_text(desc_raw)
 
-            # Přísný filtr tržní relevance hned při stahování
             if not is_market_relevant_article(title, summary, link, matched_ticker):
                 continue
 
@@ -1022,40 +1010,101 @@ def render_news_card(card_obj):
         st.markdown(f"**{card_obj.get('title', '')}**")
         st.write(card_obj.get("full_text") or card_obj.get("summary") or "")
 
-# --- MARKET BRIEF GENERATOR ---
-@st.cache_data(ttl=900, show_spinner=False)
-def fetch_brief_news(query_str, is_ticker=True):
-    news_list = []
-    base_q = f"{query_str} stock news" if is_ticker else query_str
-    for window in (["when:3d", "when:7d"] if not is_ticker else ["when:7d", "when:14d"]):
-        try:
-            q_encoded = requests.utils.quote(f"{base_q} {window}")
-            url = f"[https://news.google.com/rss/search?q=](https://news.google.com/rss/search?q=){q_encoded}&hl=en-US&gl=US&ceid=US:en"
-            response = requests.get(url, headers=get_headers(), timeout=8)
-            if response.status_code == 200:
-                root = ET.fromstring(response.content)
-                temp = []
-                for item in root.findall('.//item')[:15]:
-                    title = item.find('title').text if item.find('title') is not None else _["no_title"]
-                    link = item.find('link').text if item.find('link') is not None else "#"
-                    pub_raw = item.find('pubDate').text if item.find('pubDate') is not None else ""
-                    try:
-                        dt_parsed = pd.to_datetime(pub_raw, utc=True)
-                        pub_str = dt_parsed.tz_convert("Europe/Prague").strftime("%d. %m. %Y %H:%M")
-                        ts = dt_parsed.timestamp()
-                    except Exception:
-                        pub_str = pub_raw[:22] if len(pub_raw) > 22 else (pub_raw or _["no_time"])
-                        ts = 0.0
-                    temp.append({"title": title, "link": link, "publisher": "Google News", "pub_time_str": pub_str, "_ts": ts})
-                temp.sort(key=lambda x: x["_ts"], reverse=True)
-                for row in temp[:10]:
-                    row.pop("_ts", None)
-                    news_list.append(row)
-                if news_list:
-                    return news_list
-        except Exception:
-            pass
-    return news_list
+# --- MARKET BRIEF GENERATOR (MULTI-SOURCE FALLBACK) ---
+@st.cache_data(ttl=600, show_spinner=False)
+def fetch_brief_news(query_str, is_ticker=True, user_tickers_tuple=()):
+    collected = []
+
+    if is_ticker:
+        sym = query_str.strip().upper()
+        comp_name = resolve_ticker_company_name(sym)
+        # 1. Přímé RSS z Yahoo Finance + Google News pro daný ticker
+        tkr_items = fetch_ticker_specific_news(sym, comp_name)
+        for it in tkr_items:
+            collected.append({
+                "title": it["title"],
+                "link": it["link"],
+                "publisher": it["source"],
+                "pub_time_str": it["pub_cz"] if current_lang == "CZ" else it["pub_en"],
+                "_ts": it.get("_ts", 0.0)
+            })
+        # 2. Doplnění z živého wire feedu, pokud tam ticker figuruje
+        wire_all = fetch_live_wire_feed(user_tickers_tuple)
+        rx_tkr = re.compile(r"\b" + re.escape(sym) + r"\b", re.IGNORECASE)
+        for it in wire_all:
+            if (it.get("ticker") or "").upper() == sym or rx_tkr.search(f"{it['title']} {it['summary']}"):
+                collected.append({
+                    "title": it["title"],
+                    "link": it["link"],
+                    "publisher": it["source"],
+                    "pub_time_str": it["pub_cz"] if current_lang == "CZ" else it["pub_en"],
+                    "_ts": it.get("_ts", 0.0)
+                })
+    else:
+        # 1. Filtrování přímo ze stažených institucionálních zdrojů (CNBC, WSJ, MarketWatch, Seeking Alpha, Investing.com)
+        wire_all = fetch_live_wire_feed(user_tickers_tuple)
+        q_low = query_str.lower()
+
+        if "s&p 500" in q_low or "nasdaq" in q_low or "wall street" in q_low:
+            kw_tuple = ("s&p", "nasdaq", "dow", "stock", "stocks", "market", "wall street", "rally", "selloff", "index", "russell", "etf")
+        elif "federal reserve" in q_low or "cpi" in q_low or "inflation" in q_low:
+            kw_tuple = ("fed", "federal reserve", "powell", "fomc", "inflation", "cpi", "ppi", "pce", "treasury", "yield", "rate", "rates", "bond")
+        elif "semiconductor" in q_low or "nvidia" in q_low or "chip" in q_low:
+            kw_tuple = ("ai", "artificial intelligence", "semiconductor", "chip", "chips", "nvidia", "data center", "broadcom", "amd", "tsmc", "asml", "gpu")
+        elif "gold" in q_low or "crude oil" in q_low or "commodit" in q_low:
+            kw_tuple = ("gold", "oil", "crude", "wti", "brent", "silver", "copper", "opec", "natural gas", "commodity", "commodities")
+        elif "eurusd" in q_low or "central bank" in q_low:
+            kw_tuple = ("dollar", "dxy", "euro", "yen", "ecb", "boj", "central bank", "currency", "forex", "gdp", "economy", "tariff")
+        else:
+            kw_tuple = tuple(w.strip() for w in re.split(r"[\s,]+", q_low) if len(w.strip()) >= 2)
+
+        for it in wire_all:
+            hay = f"{it['title']} {it['summary']}".lower()
+            if any(kw in hay for kw in kw_tuple):
+                collected.append({
+                    "title": it["title"],
+                    "link": it["link"],
+                    "publisher": it["source"],
+                    "pub_time_str": it["pub_cz"] if current_lang == "CZ" else it["pub_en"],
+                    "_ts": it.get("_ts", 0.0)
+                })
+
+        # Pokud byl vlastní dotaz velmi specifický a v hlavních feedech bylo méně než 5 článků, doplníme z Google News
+        if len(collected) < 5:
+            try:
+                q_encoded = requests.utils.quote(f"{query_str} when:7d")
+                url = f"[https://news.google.com/rss/search?q=](https://news.google.com/rss/search?q=){q_encoded}&hl=en-US&gl=US&ceid=US:en"
+                resp = requests.get(url, headers=get_headers(), timeout=7)
+                if resp.status_code == 200:
+                    root = ET.fromstring(resp.content)
+                    for item in root.findall(".//item")[:12]:
+                        title = item.find("title").text if item.find("title") is not None else _["no_title"]
+                        link = item.find("link").text if item.find("link") is not None else "#"
+                        pub_raw = item.find("pubDate").text if item.find("pubDate") is not None else ""
+                        try:
+                            dt_parsed = pd.to_datetime(pub_raw, utc=True)
+                            pub_str = dt_parsed.tz_convert("Europe/Prague").strftime("%d. %m. %Y %H:%M")
+                            ts = dt_parsed.timestamp()
+                        except Exception:
+                            pub_str = pub_raw[:22] if len(pub_raw) > 22 else (pub_raw or _["no_time"])
+                            ts = 0.0
+                        collected.append({"title": title, "link": link, "publisher": "Google News", "pub_time_str": pub_str, "_ts": ts})
+            except Exception:
+                pass
+
+    # Deduplikace a seřazení od nejnovějších
+    collected.sort(key=lambda x: x.get("_ts", 0.0), reverse=True)
+    final_list = []
+    for row in collected:
+        t_low = row["title"].lower()
+        if any(SequenceMatcher(None, t_low[:70], ex["title"].lower()[:70]).ratio() > 0.72 for ex in final_list):
+            continue
+        row.pop("_ts", None)
+        final_list.append(row)
+        if len(final_list) >= 14:
+            break
+
+    return final_list
 
 def generuj_ai_report(tema, typ, zpravy_text, api_klic, provider, model_name, lang):
     lang_rules = (
@@ -1228,6 +1277,7 @@ with tab_live:
         if c_top3.button(_["refresh_btn"], use_container_width=True):
             fetch_live_wire_feed.clear()
             fetch_ticker_specific_news.clear()
+            fetch_brief_news.clear()
             st.session_state.live_visible_count = 50
             st.rerun()
 
@@ -1399,11 +1449,11 @@ with tab_gen:
     if target_label:
         if st.button(_["btn_ai"], use_container_width=True, type="primary"):
             with st.spinner(_["spin_search"]):
-                news_data = fetch_brief_news(search_query, is_ticker=(not is_macro))
+                news_data = fetch_brief_news(search_query, is_ticker=(not is_macro), user_tickers_tuple=tuple(tickers))
             if not news_data:
                 st.warning(_["err_news"])
             else:
-                agregovany_text = "\n".join([f"- {n['pub_time_str']}: {n['title']}" for n in news_data])
+                agregovany_text = "\n".join([f"- {n['pub_time_str']} ({n['publisher']}): {n['title']}" for n in news_data])
                 typ_str = "MARKET BRIEF" if is_macro else "AKCIE"
                 with st.spinner(_["spin_ai"]):
                     analyza = generuj_ai_report(target_label, typ_str, agregovany_text, api_key, model_provider, selected_model, current_lang)
