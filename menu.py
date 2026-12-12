@@ -59,6 +59,7 @@ def vykresli_menu():
         if st.session_state.lang == "CZ":
             st.page_link("Dashboard.py", label="Hlavní Dashboard", icon=":material/dashboard:")
             st.page_link("pages/3_Terminal.py", label="Terminal", icon=":material/monitoring:")
+            st.page_link("pages/12_Kalendar.py", label="Tržní Kalendář", icon=":material/calendar_month:")
             st.page_link("pages/8_AI_Radar.py", label="AI Zprávy & Sentiment", icon=":material/article:")
             st.page_link("pages/6_Makro.py", label="Makro & Rizika", icon=":material/public:")
             st.page_link("pages/1_Insider_4F.py", label="Insider Tracker (4F)", icon=":material/person_search:")
@@ -71,6 +72,7 @@ def vykresli_menu():
         else:
             st.page_link("Dashboard.py", label="Main Dashboard", icon=":material/dashboard:")
             st.page_link("pages/3_Terminal.py", label="Terminal", icon=":material/monitoring:")
+            st.page_link("pages/12_Kalendar.py", label="Market Calendar", icon=":material/calendar_month:")
             st.page_link("pages/8_AI_Radar.py", label="AI News & Sentiment", icon=":material/article:")
             st.page_link("pages/6_Makro.py", label="Macro & Risks", icon=":material/public:")
             st.page_link("pages/1_Insider_4F.py", label="Insider Tracker (4F)", icon=":material/person_search:")

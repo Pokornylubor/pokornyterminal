@@ -1,0 +1,940 @@
+import streamlit as st
+import pandas as pd
+import yfinance as yf
+import requests
+import json
+import os
+import sys
+import re
+import random
+import urllib.request
+import urllib.error
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timedelta, date
+from zoneinfo import ZoneInfo
+
+# --- INITIAL SETUP ---
+st.set_page_config(page_title="POKORNY TERMINAL | KALENDÁŘ", layout="wide", initial_sidebar_state="collapsed")
+
+aktualni_slozka = os.path.dirname(os.path.abspath(__file__))
+hlavni_slozka = os.path.dirname(aktualni_slozka) if os.path.basename(aktualni_slozka) == "pages" else aktualni_slozka
+sys.path.append(hlavni_slozka)
+WATCHLIST_FILE = os.path.join(hlavni_slozka, "watchlist.json")
+
+import menu
+menu.vykresli_menu()
+
+USER_AGENTS = [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:127.0) Gecko/20100101 Firefox/127.0"
+]
+
+# --- BRYCHT-INSPIRED INSTITUTIONAL DARK CSS ---
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+.stApp { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+
+.cal-day-hdr {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #71717A;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 20px 0 8px 0;
+}
+.cal-group-box {
+    background-color: #0D0F12;
+    border: 1px solid #1F2227;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 14px;
+}
+.cal-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 16px;
+    border-bottom: 1px solid #181B20;
+    gap: 12px;
+}
+.cal-row:last-child {
+    border-bottom: none;
+}
+.cal-row:hover {
+    background-color: #13161B;
+}
+.cal-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+}
+.cal-logo {
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    object-fit: contain;
+    background-color: #181B20;
+    border: 1px solid #272A30;
+    flex-shrink: 0;
+}
+.cal-logo-fallback {
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    background-color: #181B20;
+    border: 1px solid #272A30;
+    color: #A1A1AA;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.cal-ticker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #60A5FA;
+    min-width: 68px;
+    flex-shrink: 0;
+}
+.cal-name {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: #D4D4D8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.cal-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background-color: #181B20;
+    border: 1px solid #272A30;
+    color: #A1A1AA;
+    flex-shrink: 0;
+}
+.cal-badge-wl {
+    color: #FBBF24;
+    border-color: rgba(251,191,36,0.35);
+    background-color: rgba(251,191,36,0.10);
+}
+.cal-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    flex-shrink: 0;
+}
+.cal-metric-lbl {
+    color: #71717A;
+    font-size: 0.76rem;
+}
+.cal-metric-val {
+    color: #F4F4F5;
+    font-weight: 600;
+}
+.cal-surp-pos {
+    color: #22C55E;
+    font-weight: 700;
+}
+.cal-surp-neg {
+    color: #EF4444;
+    font-weight: 700;
+}
+.cal-week-title {
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #F4F4F5;
+    padding-top: 6px;
+}
+.cal-week-sub {
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    color: #71717A;
+}
+.cal-imp-high {
+    color: #EF4444;
+    background: rgba(239,68,68,0.14);
+    border: 1px solid rgba(239,68,68,0.35);
+}
+.cal-imp-med {
+    color: #F59E0B;
+    background: rgba(245,158,11,0.14);
+    border: 1px solid rgba(245,158,11,0.35);
+}
+.cal-imp-low {
+    color: #A1A1AA;
+    background: #181B20;
+    border: 1px solid #272A30;
+}
+</style>
+""", unsafe_allow_html=True)
+
+current_lang = st.session_state.get("lang", "CZ")
+
+# --- DICTIONARY ---
+t = {
+    "CZ": {
+        "title": "TRŽNÍ KALENDÁŘ",
+        "desc": "TÝDENNÍ HARMONOGRAM VÝSLEDKŮ (EARNINGS), MAKROEKONOMICKÝCH DAT, IPO A AKCIOVÝCH SPLITŮ.",
+        "tab_earn": "Výsledky (Earnings)",
+        "tab_macro": "Makro",
+        "tab_ipo": "IPO",
+        "tab_splits": "Splity",
+        "prev_w": "← Předchozí",
+        "next_w": "Další →",
+        "this_w": "Tento týden",
+        "prev_w_lbl": "Minulý týden",
+        "next_w_lbl": "Příští týden",
+        "today_btn": "Dnes",
+        "scope_pop": "Populární & Trh",
+        "scope_port": "Moje Portfolio",
+        "scope_wl": "Můj Watchlist",
+        "search_ph": "Filtrovat ticker nebo název...",
+        "loading": "NAČÍTÁNÍ TÝDENNÍHO KALENDÁŘE...",
+        "empty_earn": "Pro tento týden a zvolený filtr nebyly nalezeny žádné výsledky firem.",
+        "empty_macro": "Pro tento týden nejsou v kalendáři žádné klíčové makro události.",
+        "empty_ipo": "Pro tento týden nejsou plánována žádná nová IPO.",
+        "empty_splits": "Pro tento týden nejsou hlášeny žádné akciové splity.",
+        "eps_lbl": "EPS",
+        "eps_est_lbl": "EPS odh.",
+        "rev_lbl": "Tržby",
+        "rev_est_lbl": "Tržby odh.",
+        "bmo": "Před trhem",
+        "amc": "Po zavření",
+        "act_lbl": "Skut.",
+        "est_lbl": "Odh.",
+        "prev_lbl": "Předch.",
+        "imp_high": "VYSOKÝ",
+        "imp_med": "STŘEDNÍ",
+        "imp_low": "NÍZKÝ",
+        "ai_btn": "AI souhrn událostí tohoto týdne",
+        "ai_spin": "AI vyhodnocuje nejdůležitější výsledky a makro katalyzátory týdne...",
+        "ai_no_key": "Pro AI souhrn nastavte GROQ_API_KEY v Secrets a vyberte model v Nastavení."
+    },
+    "EN": {
+        "title": "MARKET CALENDAR",
+        "desc": "WEEKLY SCHEDULE OF EARNINGS RELEASES, MACROECONOMIC EVENTS, IPOS & STOCK SPLITS.",
+        "tab_earn": "Earnings",
+        "tab_macro": "Macro",
+        "tab_ipo": "IPOs",
+        "tab_splits": "Splits",
+        "prev_w": "← Prev",
+        "next_w": "Next →",
+        "this_w": "This week",
+        "prev_w_lbl": "Last week",
+        "next_w_lbl": "Next week",
+        "today_btn": "Today",
+        "scope_pop": "Popular & Market",
+        "scope_port": "My Portfolio",
+        "scope_wl": "My Watchlist",
+        "search_ph": "Filter ticker or company...",
+        "loading": "LOADING WEEKLY CALENDAR...",
+        "empty_earn": "No earnings releases found for this week and selected filter.",
+        "empty_macro": "No macroeconomic releases scheduled for this week.",
+        "empty_ipo": "No IPOs scheduled for this week.",
+        "empty_splits": "No stock splits scheduled for this week.",
+        "eps_lbl": "EPS",
+        "eps_est_lbl": "EPS est.",
+        "rev_lbl": "Rev",
+        "rev_est_lbl": "Rev est.",
+        "bmo": "BMO",
+        "amc": "AMC",
+        "act_lbl": "Act.",
+        "est_lbl": "Est.",
+        "prev_lbl": "Prev.",
+        "imp_high": "HIGH",
+        "imp_med": "MEDIUM",
+        "imp_low": "LOW",
+        "ai_btn": "AI Weekly Catalysts Summary",
+        "ai_spin": "AI is analyzing key earnings and macro catalysts for this week...",
+        "ai_no_key": "Configure GROQ_API_KEY in Secrets and select a model in Settings."
+    }
+}
+_ = t.get(current_lang, t["CZ"])
+
+st.title(_["title"])
+st.caption(_["desc"])
+
+# --- DATA & SETTINGS HELPERS ---
+def load_watchlist_data():
+    if os.path.exists(WATCHLIST_FILE):
+        try:
+            with open(WATCHLIST_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {"portfolio": [], "watchlist": [], "settings": {}}
+
+app_data = load_watchlist_data()
+portfolio_tickers = [str(x).upper().strip() for x in app_data.get("portfolio", []) if x]
+watchlist_tickers = [str(x).upper().strip() for x in app_data.get("watchlist", []) if x]
+all_user_tickers = list(dict.fromkeys(portfolio_tickers + watchlist_tickers))
+saved_settings = app_data.get("settings", {})
+
+api_key = str(st.secrets.get("GROQ_API_KEY", "")).strip()
+model_provider = st.session_state.get("ai_provider", saved_settings.get("ai_provider", "Groq"))
+selected_model = st.session_state.get("ai_model", saved_settings.get("ai_model", ""))
+
+if "cal_week_offset" not in st.session_state:
+    st.session_state.cal_week_offset = 0
+
+# --- DATE & FORMATTING HELPERS ---
+CZ_WEEKDAYS = ["PONDĚLÍ", "ÚTERÝ", "STŘEDA", "ČTVRTEK", "PÁTEK", "SOBOTA", "NEDĚLE"]
+EN_WEEKDAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"]
+CZ_MONTHS = ["", "LED", "ÚNO", "BŘE", "DUB", "KVĚ", "ČVN", "ČVC", "SRP", "ZÁŘ", "ŘÍJ", "LIS", "PRO"]
+EN_MONTHS = ["", "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+
+def format_day_header(d_obj, lang="CZ"):
+    wd = d_obj.weekday()
+    if lang == "CZ":
+        return f"{CZ_WEEKDAYS[wd]}, {d_obj.day}. {CZ_MONTHS[d_obj.month]}"
+    return f"{EN_WEEKDAYS[wd]}, {EN_MONTHS[d_obj.month]} {d_obj.day}"
+
+def format_compact_money(val):
+    if val is None or pd.isna(val):
+        return None
+    try:
+        if isinstance(val, str):
+            clean_s = val.replace("$", "").replace(",", "").strip()
+            if not clean_s or clean_s in ("N/A", "--", "-"):
+                return None
+            if clean_s[-1].upper() in ("B", "M", "K", "T"):
+                return f"${clean_s.upper()}"
+            num = float(clean_s)
+        else:
+            num = float(val)
+        if num == 0:
+            return None
+        abs_n = abs(num)
+        sign = "-" if num < 0 else ""
+        if abs_n >= 1e12:
+            return f"{sign}${abs_n/1e12:.2f}T"
+        if abs_n >= 1e9:
+            return f"{sign}${abs_n/1e9:.2f}B"
+        if abs_n >= 1e6:
+            return f"{sign}${abs_n/1e6:.1f}M"
+        if abs_n >= 1e3:
+            return f"{sign}${abs_n/1e3:.1f}K"
+        return f"{sign}${abs_n:,.0f}"
+    except Exception:
+        return None
+
+def parse_float_safe(val):
+    if val is None or pd.isna(val):
+        return None
+    try:
+        s = str(val).replace("$", "").replace(",", "").replace("%", "").strip()
+        if not s or s in ("N/A", "--", "-"):
+            return None
+        if s.startswith("(") and s.endswith(")"):
+            s = "-" + s[1:-1]
+        return float(s)
+    except Exception:
+        return None
+
+def nasdaq_headers():
+    return {
+        "User-Agent": random.choice(USER_AGENTS),
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://www.nasdaq.com",
+        "Referer": "https://www.nasdaq.com/"
+    }
+
+# --- NASDAQ & YFINANCE DATA FETCHERS ---
+def _fetch_nasdaq_earnings_day(d_str):
+    url = f"https://api.nasdaq.com/api/calendar/earnings?date={d_str}"
+    out = []
+    try:
+        r = requests.get(url, headers=nasdaq_headers(), timeout=8)
+        if r.status_code == 200:
+            rows = (r.json().get("data") or {}).get("rows") or []
+            for row in rows:
+                tkr = str(row.get("symbol") or "").strip().upper()
+                if not tkr or not re.fullmatch(r"[A-Z0-9.\-]{1,8}", tkr):
+                    continue
+                name = str(row.get("name") or tkr).strip()
+                time_raw = str(row.get("time") or "").lower()
+                if "pre" in time_raw or "before" in time_raw:
+                    sess = "BMO"
+                elif "after" in time_raw:
+                    sess = "AMC"
+                else:
+                    sess = ""
+
+                eps_act = parse_float_safe(row.get("eps"))
+                eps_est = parse_float_safe(row.get("epsForecast"))
+                surp = parse_float_safe(row.get("surprise"))
+                if surp is None and eps_act is not None and eps_est is not None and abs(eps_est) > 1e-6:
+                    surp = ((eps_act - eps_est) / abs(eps_est)) * 100.0
+
+                mcap = parse_float_safe(row.get("marketCap")) or 0.0
+                out.append({
+                    "date": d_str,
+                    "ticker": tkr,
+                    "name": name,
+                    "session": sess,
+                    "eps_act": eps_act,
+                    "eps_est": eps_est,
+                    "surprise_pct": surp,
+                    "rev_act": None,
+                    "rev_est": None,
+                    "market_cap": mcap
+                })
+    except Exception:
+        pass
+    return out
+
+def _fetch_yf_single_ticker_earnings(tkr, mon_str, sun_str):
+    try:
+        tk = yf.Ticker(tkr)
+        ed = tk.get_earnings_dates(limit=8)
+        if ed is None or ed.empty:
+            return None
+        idx = ed.index
+        if idx.tz is not None:
+            idx = idx.tz_convert("America/New_York").tz_localize(None)
+        ed.index = idx
+
+        for dt_idx, row in ed.iterrows():
+            d_str = dt_idx.strftime("%Y-%m-%d")
+            if mon_str <= d_str <= sun_str:
+                eps_est = parse_float_safe(row.get("EPS Estimate"))
+                eps_act = parse_float_safe(row.get("Reported EPS"))
+                surp = parse_float_safe(row.get("Surprise(%)"))
+                hr = dt_idx.hour
+                sess = "BMO" if 0 < hr < 12 else ("AMC" if hr >= 16 else "")
+                info_name = tkr
+                mcap = 0.0
+                try:
+                    fi = tk.fast_info
+                    mcap = float(getattr(fi, "market_cap", 0.0) or 0.0)
+                    inf = tk.info
+                    info_name = (inf.get("shortName") or inf.get("longName") or tkr).strip()
+                except Exception:
+                    pass
+                return {
+                    "date": d_str,
+                    "ticker": tkr,
+                    "name": info_name,
+                    "session": sess,
+                    "eps_act": eps_act,
+                    "eps_est": eps_est,
+                    "surprise_pct": surp,
+                    "rev_act": None,
+                    "rev_est": None,
+                    "market_cap": mcap
+                }
+    except Exception:
+        pass
+    return None
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def fetch_weekly_earnings(mon_str, sun_str, user_tickers_tuple):
+    mon_dt = datetime.strptime(mon_str, "%Y-%m-%d").date()
+    days = [(mon_dt + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7)]
+
+    by_key = {}
+    with ThreadPoolExecutor(max_workers=7) as ex:
+        futs = [ex.submit(_fetch_nasdaq_earnings_day, d) for d in days]
+        for fut in as_completed(futs):
+            for item in fut.result():
+                by_key[item["ticker"]] = item
+
+    # Doplnění dat pro Portfolio & Watchlist přes yfinance (pokud chybí nebo pro přesnější odhady)
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        futs_u = [ex.submit(_fetch_yf_single_ticker_earnings, tk, mon_str, sun_str) for tk in user_tickers_tuple]
+        for fut in as_completed(futs_u):
+            res = fut.result()
+            if res:
+                tk = res["ticker"]
+                if tk in by_key:
+                    if by_key[tk]["eps_act"] is None and res["eps_act"] is not None:
+                        by_key[tk]["eps_act"] = res["eps_act"]
+                    if by_key[tk]["eps_est"] is None and res["eps_est"] is not None:
+                        by_key[tk]["eps_est"] = res["eps_est"]
+                    if by_key[tk]["surprise_pct"] is None and res["surprise_pct"] is not None:
+                        by_key[tk]["surprise_pct"] = res["surprise_pct"]
+                else:
+                    by_key[tk] = res
+
+    items = list(by_key.values())
+    # Seřazení podle dne a tržní kapitalizace (největší firmy nahoře jako "Popular")
+    items.sort(key=lambda x: (x["date"], -(x.get("market_cap") or 0.0), x["ticker"]))
+    return items
+
+def _fetch_nasdaq_macro_day(d_str):
+    url = f"https://api.nasdaq.com/api/calendar/economicevents?date={d_str}"
+    out = []
+    try:
+        r = requests.get(url, headers=nasdaq_headers(), timeout=8)
+        if r.status_code == 200:
+            rows = (r.json().get("data") or {}).get("rows") or []
+            for row in rows:
+                country = str(row.get("country") or "").strip()
+                event_name = str(row.get("eventName") or "").strip()
+                if not event_name:
+                    continue
+                time_str = str(row.get("gmt") or row.get("time") or "").strip()
+                actual = str(row.get("actual") or "").strip()
+                consensus = str(row.get("consensus") or "").strip()
+                previous = str(row.get("previous") or "").strip()
+
+                ev_low = event_name.lower()
+                if any(k in ev_low for k in ("fomc", "fed ", "interest rate", "cpi", "inflation", "pce", "nonfarm", "payroll", "gdp", "unemployment", "retail sales", "ppi", "ism ", "pmi")):
+                    imp = "HIGH"
+                elif any(k in ev_low for k in ("housing", "building", "durable", "consumer confidence", "michigan", "jobless", "trade balance", "industrial", "treasury")):
+                    imp = "MEDIUM"
+                else:
+                    imp = "LOW"
+
+                out.append({
+                    "date": d_str,
+                    "time": time_str,
+                    "country": country,
+                    "event": event_name,
+                    "impact": imp,
+                    "actual": actual if actual not in ("", " ") else "—",
+                    "consensus": consensus if consensus not in ("", " ") else "—",
+                    "previous": previous if previous not in ("", " ") else "—"
+                })
+    except Exception:
+        pass
+    return out
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def fetch_weekly_macro(mon_str, sun_str):
+    mon_dt = datetime.strptime(mon_str, "%Y-%m-%d").date()
+    days = [(mon_dt + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7)]
+
+    all_ev = []
+    with ThreadPoolExecutor(max_workers=7) as ex:
+        futs = [ex.submit(_fetch_nasdaq_macro_day, d) for d in days]
+        for fut in as_completed(futs):
+            all_ev.extend(fut.result())
+
+    # Klíčová FOMC zasedání jako pojistka
+    fomc_known = {
+        "2026-10-28": "FOMC Interest Rate Decision & Press Conference",
+        "2026-12-09": "FOMC Interest Rate Decision & Dot Plot Projections",
+        "2027-01-27": "FOMC Interest Rate Decision & Press Conference",
+        "2027-03-17": "FOMC Interest Rate Decision & Dot Plot Projections",
+        "2027-04-28": "FOMC Interest Rate Decision",
+        "2027-06-09": "FOMC Interest Rate Decision & Dot Plot Projections"
+    }
+    for f_dt, f_title in fomc_known.items():
+        if mon_str <= f_dt <= sun_str:
+            if not any(e["date"] == f_dt and "fomc" in e["event"].lower() for e in all_ev):
+                all_ev.append({
+                    "date": f_dt,
+                    "time": "14:00 EST",
+                    "country": "United States",
+                    "event": f_title,
+                    "impact": "HIGH",
+                    "actual": "—",
+                    "consensus": "—",
+                    "previous": "—"
+                })
+
+    imp_rank = {"HIGH": 0, "MEDIUM": 1, "LOW": 2}
+    all_ev.sort(key=lambda x: (x["date"], imp_rank.get(x["impact"], 3), x["time"]))
+    return all_ev
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def fetch_weekly_ipos(mon_str, sun_str):
+    ym = mon_str[:7]
+    ym_end = sun_str[:7]
+    months = list(dict.fromkeys([ym, ym_end]))
+    out = []
+    for m_str in months:
+        try:
+            url = f"https://api.nasdaq.com/api/ipo/calendar?date={m_str}"
+            r = requests.get(url, headers=nasdaq_headers(), timeout=8)
+            if r.status_code == 200:
+                data = r.json().get("data") or {}
+                for sec_key in ("upcoming", "priced", "withdrawn"):
+                    sec = data.get(sec_key)
+                    rows = (sec.get("upcomingTable", {}).get("rows") if sec_key == "upcoming" else sec.get("rows")) if isinstance(sec, dict) else []
+                    for row in (rows or []):
+                        raw_d = str(row.get("expectedPriceDate") or row.get("pricedDate") or row.get("filedDate") or "").strip()
+                        try:
+                            dt_p = pd.to_datetime(raw_d, errors="coerce")
+                            if pd.isna(dt_p):
+                                continue
+                            d_iso = dt_p.strftime("%Y-%m-%d")
+                        except Exception:
+                            continue
+                        if mon_str <= d_iso <= sun_str:
+                            out.append({
+                                "date": d_iso,
+                                "ticker": str(row.get("proposedTickerSymbol") or "TBD").strip().upper(),
+                                "name": str(row.get("companyName") or "").strip(),
+                                "exchange": str(row.get("proposedExchange") or "").strip(),
+                                "price_range": str(row.get("proposedSharePrice") or "N/A").strip(),
+                                "shares": str(row.get("sharesOffered") or "N/A").strip(),
+                                "deal_size": str(row.get("dollarValueOfSharesOffered") or "N/A").strip(),
+                                "status": sec_key.upper()
+                            })
+        except Exception:
+            pass
+    out.sort(key=lambda x: (x["date"], x["ticker"]))
+    return out
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def fetch_weekly_splits(mon_str, sun_str):
+    out = []
+    try:
+        url = "https://api.nasdaq.com/api/calendar/splits"
+        r = requests.get(url, headers=nasdaq_headers(), timeout=8)
+        if r.status_code == 200:
+            rows = (r.json().get("data") or {}).get("rows") or []
+            for row in rows:
+                raw_d = str(row.get("executionDate") or row.get("payableDate") or "").strip()
+                try:
+                    dt_p = pd.to_datetime(raw_d, errors="coerce")
+                    if pd.isna(dt_p):
+                        continue
+                    d_iso = dt_p.strftime("%Y-%m-%d")
+                except Exception:
+                    continue
+                if mon_str <= d_iso <= sun_str:
+                    out.append({
+                        "date": d_iso,
+                        "ticker": str(row.get("symbol") or "").strip().upper(),
+                        "name": str(row.get("name") or "").strip(),
+                        "ratio": str(row.get("ratio") or "").strip(),
+                        "announced": str(row.get("announcedDate") or "").strip()
+                    })
+    except Exception:
+        pass
+    out.sort(key=lambda x: (x["date"], x["ticker"]))
+    return out
+
+# --- LLM HELPER FOR WEEKLY SUMMARY ---
+def call_llm_simple(prompt_txt):
+    if not api_key or not selected_model:
+        return None
+    url = "https://api.groq.com/openai/v1/chat/completions" if model_provider == "Groq" else "https://api.openai.com/v1/chat/completions"
+    payload = json.dumps({
+        "model": selected_model,
+        "messages": [{"role": "user", "content": prompt_txt}],
+        "temperature": 0.2,
+        "max_tokens": 900
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        url, data=payload,
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json", "User-Agent": random.choice(USER_AGENTS)},
+        method="POST"
+    )
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        return json.loads(resp.read().decode("utf-8"))["choices"][0]["message"]["content"]
+
+# --- WEEK NAVIGATION BAR (BRYCHT STYLE) ---
+today_prg = datetime.now(ZoneInfo("Europe/Prague")).date()
+curr_monday = today_prg - timedelta(days=today_prg.weekday())
+sel_monday = curr_monday + timedelta(weeks=st.session_state.cal_week_offset)
+sel_sunday = sel_monday + timedelta(days=6)
+mon_str = sel_monday.strftime("%Y-%m-%d")
+sun_str = sel_sunday.strftime("%Y-%m-%d")
+
+if st.session_state.cal_week_offset == 0:
+    week_heading = _["this_w"]
+elif st.session_state.cal_week_offset == -1:
+    week_heading = _["prev_w_lbl"]
+elif st.session_state.cal_week_offset == 1:
+    week_heading = _["next_w_lbl"]
+else:
+    week_heading = f"{sel_monday.day}. {sel_monday.month}. – {sel_sunday.day}. {sel_sunday.month}. {sel_sunday.year}"
+
+week_range_sub = f"{sel_monday.strftime('%d.%m.%Y')} – {sel_sunday.strftime('%d.%m.%Y')}"
+
+nav1, nav2, nav3, nav4 = st.columns([1.2, 2.4, 1.2, 0.8])
+with nav1:
+    if st.button(_["prev_w"], use_container_width=True):
+        st.session_state.cal_week_offset -= 1
+        st.rerun()
+with nav2:
+    st.markdown(f'<div class="cal-week-title">{week_heading}</div><div class="cal-week-sub">{week_range_sub}</div>', unsafe_allow_html=True)
+with nav3:
+    if st.button(_["next_w"], use_container_width=True):
+        st.session_state.cal_week_offset += 1
+        st.rerun()
+with nav4:
+    if st.session_state.cal_week_offset != 0:
+        if st.button(_["today_btn"], use_container_width=True):
+            st.session_state.cal_week_offset = 0
+            st.rerun()
+
+st.markdown("---")
+
+# --- MAIN TABS ---
+tab_earn, tab_macro, tab_ipo, tab_splits = st.tabs([_["tab_earn"], _["tab_macro"], _["tab_ipo"], _["tab_splits"]])
+
+# --- TAB 1: EARNINGS (BRYCHT APP LAYOUT) ---
+with tab_earn:
+    f_col1, f_col2 = st.columns([2.4, 1.4])
+    scope_choice = f_col1.radio(
+        "SCOPE",
+        [_["scope_pop"], _["scope_port"], _["scope_wl"]],
+        horizontal=True,
+        label_visibility="collapsed"
+    )
+    q_earn = f_col2.text_input("SEARCH", placeholder=_["search_ph"], label_visibility="collapsed").strip().lower()
+
+    with st.spinner(_["loading"]):
+        earn_items = fetch_weekly_earnings(mon_str, sun_str, tuple(all_user_tickers))
+
+    filtered_earn = []
+    for it in earn_items:
+        tk = it["ticker"]
+        if scope_choice == _["scope_port"] and tk not in portfolio_tickers:
+            continue
+        if scope_choice == _["scope_wl"] and tk not in watchlist_tickers:
+            continue
+        if q_earn:
+            if q_earn not in tk.lower() and q_earn not in it["name"].lower():
+                continue
+        filtered_earn.append(it)
+
+    if not filtered_earn:
+        st.info(_["empty_earn"])
+    else:
+        # Seskupení po dnech (Pondělí -> Neděle)
+        by_day = {}
+        for it in filtered_earn:
+            by_day.setdefault(it["date"], []).append(it)
+
+        for d_key in sorted(by_day.keys()):
+            d_obj = datetime.strptime(d_key, "%Y-%m-%d").date()
+            st.markdown(f'<div class="cal-day-hdr">{format_day_header(d_obj, current_lang)}</div>', unsafe_allow_html=True)
+
+            rows_html = ['<div class="cal-group-box">']
+            for it in by_day[d_key]:
+                tk = it["ticker"]
+                logo_url = f"https://assets.parqet.com/logos/symbol/{tk}?format=png"
+                initials = tk[:3]
+                img_html = (
+                    f'<img class="cal-logo" src="{logo_url}" '
+                    f'onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';" />'
+                    f'<div class="cal-logo-fallback" style="display:none;">{initials}</div>'
+                )
+
+                badges = []
+                if tk in portfolio_tickers:
+                    badges.append('<span class="cal-badge cal-badge-wl">PORTFOLIO</span>')
+                elif tk in watchlist_tickers:
+                    badges.append('<span class="cal-badge cal-badge-wl">WATCHLIST</span>')
+                if it.get("session") == "BMO":
+                    badges.append(f'<span class="cal-badge">{_["bmo"]}</span>')
+                elif it.get("session") == "AMC":
+                    badges.append(f'<span class="cal-badge">{_["amc"]}</span>')
+                badges_str = "".join(badges)
+
+                # EPS & Surprise formátování přesně jako na předloze
+                right_parts = []
+                if it["eps_act"] is not None:
+                    surp_str = ""
+                    if it["surprise_pct"] is not None:
+                        s_cls = "cal-surp-pos" if it["surprise_pct"] >= 0 else "cal-surp-neg"
+                        surp_str = f' <span class="{s_cls}">{it["surprise_pct"]:+.1f}%</span>'
+                    right_parts.append(f'<span><span class="cal-metric-lbl">{_["eps_lbl"]}</span> <span class="cal-metric-val">{it["eps_act"]:.2f}</span>{surp_str}</span>')
+                elif it["eps_est"] is not None:
+                    right_parts.append(f'<span><span class="cal-metric-lbl">{_["eps_est_lbl"]}</span> <span class="cal-metric-val">{it["eps_est"]:.2f}</span></span>')
+
+                rev_act_s = format_compact_money(it.get("rev_act"))
+                rev_est_s = format_compact_money(it.get("rev_est"))
+                if rev_act_s:
+                    right_parts.append(f'<span><span class="cal-metric-lbl">{_["rev_lbl"]}</span> <span class="cal-metric-val">{rev_act_s}</span></span>')
+                elif rev_est_s:
+                    right_parts.append(f'<span><span class="cal-metric-lbl">{_["rev_est_lbl"]}</span> <span class="cal-metric-val">{rev_est_s}</span></span>')
+
+                right_html = "".join(right_parts) if right_parts else '<span class="cal-metric-lbl">—</span>'
+
+                rows_html.append(
+                    f'<div class="cal-row">'
+                    f'<div class="cal-left">{img_html}<span class="cal-ticker">{tk}</span><span class="cal-name">{it["name"]}</span>{badges_str}</div>'
+                    f'<div class="cal-right">{right_html}</div>'
+                    f'</div>'
+                )
+            rows_html.append('</div>')
+            st.markdown("".join(rows_html), unsafe_allow_html=True)
+
+# --- TAB 2: MACRO CALENDAR ---
+with tab_macro:
+    mc1, mc2 = st.columns([2.2, 1.6])
+    only_us_high = mc1.checkbox("Pouze klíčové US & vysoký/střední dopad" if current_lang == "CZ" else "Key US & High/Medium impact only", value=True)
+    q_mac = mc2.text_input("SEARCH_MAC", placeholder=_["search_ph"], label_visibility="collapsed").strip().lower()
+
+    with st.spinner(_["loading"]):
+        macro_events = fetch_weekly_macro(mon_str, sun_str)
+
+    filtered_mac = []
+    for ev in macro_events:
+        if only_us_high:
+            if ev["impact"] == "LOW":
+                continue
+            if ev["country"] and "united states" not in ev["country"].lower() and "us" != ev["country"].lower():
+                continue
+        if q_mac and q_mac not in ev["event"].lower() and q_mac not in ev["country"].lower():
+            continue
+        filtered_mac.append(ev)
+
+    if not filtered_mac:
+        st.info(_["empty_macro"])
+    else:
+        by_day_m = {}
+        for ev in filtered_mac:
+            by_day_m.setdefault(ev["date"], []).append(ev)
+
+        for d_key in sorted(by_day_m.keys()):
+            d_obj = datetime.strptime(d_key, "%Y-%m-%d").date()
+            st.markdown(f'<div class="cal-day-hdr">{format_day_header(d_obj, current_lang)}</div>', unsafe_allow_html=True)
+
+            rows_html = ['<div class="cal-group-box">']
+            for ev in by_day_m[d_key]:
+                if ev["impact"] == "HIGH":
+                    imp_cls, imp_lbl = "cal-imp-high", _["imp_high"]
+                elif ev["impact"] == "MEDIUM":
+                    imp_cls, imp_lbl = "cal-imp-med", _["imp_med"]
+                else:
+                    imp_cls, imp_lbl = "cal-imp-low", _["imp_low"]
+
+                time_tag = f'<span class="cal-ticker" style="color:#A1A1AA; min-width:74px;">{ev["time"] or "—"}</span>'
+                imp_badge = f'<span class="cal-badge {imp_cls}">{imp_lbl}</span>'
+                ctry_badge = f'<span class="cal-badge">{ev["country"][:14]}</span>' if ev["country"] else ""
+
+                right_m = (
+                    f'<span><span class="cal-metric-lbl">{_["act_lbl"]}</span> <span class="cal-metric-val">{ev["actual"]}</span></span>'
+                    f'<span><span class="cal-metric-lbl">{_["est_lbl"]}</span> <span class="cal-metric-val">{ev["consensus"]}</span></span>'
+                    f'<span><span class="cal-metric-lbl">{_["prev_lbl"]}</span> <span class="cal-metric-val" style="color:#A1A1AA;">{ev["previous"]}</span></span>'
+                )
+
+                rows_html.append(
+                    f'<div class="cal-row">'
+                    f'<div class="cal-left">{time_tag}{imp_badge}<span class="cal-name" style="color:#F4F4F5;">{ev["event"]}</span>{ctry_badge}</div>'
+                    f'<div class="cal-right">{right_m}</div>'
+                    f'</div>'
+                )
+            rows_html.append('</div>')
+            st.markdown("".join(rows_html), unsafe_allow_html=True)
+
+# --- TAB 3: IPOS ---
+with tab_ipo:
+    with st.spinner(_["loading"]):
+        ipo_list = fetch_weekly_ipos(mon_str, sun_str)
+
+    if not ipo_list:
+        st.info(_["empty_ipo"])
+    else:
+        by_day_i = {}
+        for ip in ipo_list:
+            by_day_i.setdefault(ip["date"], []).append(ip)
+
+        for d_key in sorted(by_day_i.keys()):
+            d_obj = datetime.strptime(d_key, "%Y-%m-%d").date()
+            st.markdown(f'<div class="cal-day-hdr">{format_day_header(d_obj, current_lang)}</div>', unsafe_allow_html=True)
+
+            rows_html = ['<div class="cal-group-box">']
+            for ip in by_day_i[d_key]:
+                tk = ip["ticker"]
+                ex_badge = f'<span class="cal-badge">{ip["exchange"]}</span>' if ip["exchange"] else ""
+                st_badge = f'<span class="cal-badge">{ip["status"]}</span>'
+                right_i = (
+                    f'<span><span class="cal-metric-lbl">Cena</span> <span class="cal-metric-val">{ip["price_range"]}</span></span>'
+                    f'<span><span class="cal-metric-lbl">Objem</span> <span class="cal-metric-val">{ip["deal_size"]}</span></span>'
+                )
+                rows_html.append(
+                    f'<div class="cal-row">'
+                    f'<div class="cal-left"><div class="cal-logo-fallback">IPO</div><span class="cal-ticker">{tk}</span><span class="cal-name">{ip["name"]}</span>{ex_badge}{st_badge}</div>'
+                    f'<div class="cal-right">{right_i}</div>'
+                    f'</div>'
+                )
+            rows_html.append('</div>')
+            st.markdown("".join(rows_html), unsafe_allow_html=True)
+
+# --- TAB 4: STOCK SPLITS ---
+with tab_splits:
+    with st.spinner(_["loading"]):
+        split_list = fetch_weekly_splits(mon_str, sun_str)
+
+    if not split_list:
+        st.info(_["empty_splits"])
+    else:
+        by_day_s = {}
+        for sp in split_list:
+            by_day_s.setdefault(sp["date"], []).append(sp)
+
+        for d_key in sorted(by_day_s.keys()):
+            d_obj = datetime.strptime(d_key, "%Y-%m-%d").date()
+            st.markdown(f'<div class="cal-day-hdr">{format_day_header(d_obj, current_lang)}</div>', unsafe_allow_html=True)
+
+            rows_html = ['<div class="cal-group-box">']
+            for sp in by_day_s[d_key]:
+                tk = sp["ticker"]
+                logo_url = f"https://assets.parqet.com/logos/symbol/{tk}?format=png"
+                img_html = (
+                    f'<img class="cal-logo" src="{logo_url}" '
+                    f'onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';" />'
+                    f'<div class="cal-logo-fallback" style="display:none;">{tk[:3]}</div>'
+                )
+                right_s = f'<span><span class="cal-metric-lbl">Poměr</span> <span class="cal-metric-val" style="color:#60A5FA;">{sp["ratio"]}</span></span>'
+                rows_html.append(
+                    f'<div class="cal-row">'
+                    f'<div class="cal-left">{img_html}<span class="cal-ticker">{tk}</span><span class="cal-name">{sp["name"]}</span></div>'
+                    f'<div class="cal-right">{right_s}</div>'
+                    f'</div>'
+                )
+            rows_html.append('</div>')
+            st.markdown("".join(rows_html), unsafe_allow_html=True)
+
+# --- AI WEEKLY BRIEFING ---
+st.markdown("---")
+if st.button(_["ai_btn"], use_container_width=True):
+    if not api_key or not selected_model:
+        st.warning(_["ai_no_key"])
+    else:
+        with st.spinner(_["ai_spin"]):
+            earn_w = fetch_weekly_earnings(mon_str, sun_str, tuple(all_user_tickers))
+            mac_w = fetch_weekly_macro(mon_str, sun_str)
+            wl_earn = [e for e in earn_w if e["ticker"] in all_user_tickers]
+            top_earn = earn_w[:15]
+            high_mac = [m for m in mac_w if m["impact"] in ("HIGH", "MEDIUM")][:15]
+
+            ctx = json.dumps({
+                "week": week_range_sub,
+                "my_portfolio_watchlist_earnings": wl_earn,
+                "major_market_earnings": top_earn,
+                "key_macro_events": high_mac
+            }, ensure_ascii=False)
+
+            lang_rule = "Piš stručnou, věcnou češtinou bez omáček." if current_lang == "CZ" else "Write concise, institutional English."
+            prompt = f"""Jsi portfolio manažer. Zhodnoť tržní kalendář pro týden {week_range_sub} ({lang_rule}).
+1. **MOJE PORTFOLIO & WATCHLIST (Výsledky v tomto týdnu)** – na jaké reporty se připravit.
+2. **HLAVNÍ TRŽNÍ KATALYZÁTORY (Big Tech & Makro)** – co může nejvíc pohnout indexem S&P 500.
+3. **ŘÍZENÍ RIZIKA** – na které dny a hodiny v týdnu si dát pozor kvůli zvýšené volatilitě.
+
+DATA:
+{ctx}"""
+            try:
+                res_txt = call_llm_simple(prompt)
+                if res_txt:
+                    with st.container(border=True):
+                        st.markdown(res_txt)
+            except Exception as e:
+                st.error(f"AI Error: {e}")
