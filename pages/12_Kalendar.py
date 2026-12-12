@@ -8,6 +8,7 @@ import sys
 import re
 import random
 import urllib.request
+import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -398,7 +399,6 @@ def _detect_session_from_dt(raw_dt, raw_timing=""):
                 dt_ny = dt_p.tz_convert("America/New_York")
             else:
                 dt_ny = dt_p
-        # V US čase: před 9:30 = Before Market, po 16:00 = After Market
         mins = dt_ny.hour * 60 + dt_ny.minute
         if 0 < mins < 9 * 60 + 30:
             return "BMO"
@@ -446,7 +446,6 @@ def _fetch_yf_earnings_cal_all(mon_str, sun_str):
     try:
         if hasattr(yf, "Calendars"):
             cal = yf.Calendars(start=mon_str, end=sun_str)
-            # Načteme všechny firmy bez omezení jen na nejaktivnější
             df = cal.get_earnings_calendar(limit=500, filter_most_active=False)
             if df is not None and not df.empty:
                 c_sym = _find_col(df, ["symbol", "ticker"])
@@ -578,11 +577,9 @@ def fetch_weekly_earnings(mon_str, sun_str, user_tickers_tuple):
 
     by_key = {}
 
-    # 1. Všechny firmy z yf.Calendars (bez filtru jen na nejaktivnější)
     for item in _fetch_yf_earnings_cal_all(mon_str, sun_str):
         by_key[item["ticker"]] = item
 
-    # 2. Doplnění všech firem z Nasdaq kalendáře pro každý den týdne
     with ThreadPoolExecutor(max_workers=7) as ex:
         futs = [ex.submit(_fetch_nasdaq_earnings_day, d) for d in days]
         for fut in as_completed(futs):
@@ -598,7 +595,6 @@ def fetch_weekly_earnings(mon_str, sun_str, user_tickers_tuple):
                     if by_key[tk]["eps_act"] is None and item["eps_act"] is not None:
                         by_key[tk]["eps_act"] = item["eps_act"]
 
-    # 3. Kontrola tickerů uživatele (Portfolio + Watchlist)
     if user_tickers_tuple:
         with ThreadPoolExecutor(max_workers=8) as ex:
             futs_u = [ex.submit(_fetch_yf_ticker_earnings_window, tk, mon_str, sun_str) for tk in user_tickers_tuple]
@@ -664,7 +660,8 @@ def fetch_weekly_macro(mon_str, sun_str):
                         "impact": imp,
                         "actual": str(row[c_ac]).strip() if (c_ac and pd.notna(row[c_ac]) and str(row[c_ac]).strip()) else "—",
                         "consensus": str(row[c_co]).strip() if (c_co and pd.notna(row[c_co]) and str(row[c_co]).strip()) else "—",
-                        "previous": str(row[c_pr]).strip() if (c_pr and pd.notna(row[c_pr]) and str(row[c_pr]).strip()) else "—"
+                        "previous": str(row[c_pr]).strip() if (c_pr and pd.notna(row[c_pr]) and str(row[c_pr]).strip()) else "—",
+                        "is_feed": False
                     })
     except Exception:
         pass
@@ -690,7 +687,8 @@ def fetch_weekly_macro(mon_str, sun_str):
                             "impact": imp,
                             "actual": str(row.get("actual") or "").strip() or "—",
                             "consensus": str(row.get("consensus") or "").strip() or "—",
-                            "previous": str(row.get("previous") or "").strip() or "—"
+                            "previous": str(row.get("previous") or "").strip() or "—",
+                            "is_feed": False
                         })
             except Exception:
                 pass
@@ -708,8 +706,51 @@ def fetch_weekly_macro(mon_str, sun_str):
             if not any(e["date"] == f_dt and "fomc" in e["event"].lower() for e in all_ev):
                 all_ev.append({
                     "date": f_dt, "time": "14:00 EST", "country": "United States",
-                    "event": f_title, "impact": "HIGH", "actual": "—", "consensus": "—", "previous": "—"
+                    "event": f_title, "impact": "HIGH", "actual": "—", "consensus": "—", "previous": "—",
+                    "is_feed": False
                 })
+
+    if not all_ev:
+        macro_feeds = [
+            ("CNBC Economy", "https://www.cnbc.com/id/20910258/device/rss/rss.html"),
+            ("Investing.com Economy", "https://www.investing.com/rss/news_14.rss")
+        ]
+        seen_titles = set()
+        for src_lbl, f_url in macro_feeds:
+            try:
+                r = requests.get(f_url, headers={"User-Agent": random.choice(USER_AGENTS), "Accept": "application/rss+xml, */*"}, timeout=7)
+                if r.status_code == 200:
+                    root = ET.fromstring(r.content)
+                    for item in root.findall(".//item")[:20]:
+                        title = (item.find("title").text or "").strip() if item.find("title") is not None else ""
+                        if not title or title.lower() in seen_titles:
+                            continue
+                        pub_raw = (item.find("pubDate").text or "").strip() if item.find("pubDate") is not None else ""
+                        try:
+                            dt_p = pd.to_datetime(pub_raw, utc=True).tz_convert("Europe/Prague")
+                            d_iso = dt_p.strftime("%Y-%m-%d")
+                            t_hm = dt_p.strftime("%H:%M")
+                        except Exception:
+                            d_iso = None
+                            t_hm = ""
+                        if not d_iso or not (mon_str <= d_iso <= sun_str):
+                            continue
+                        seen_titles.add(title.lower())
+                        t_low = title.lower()
+                        imp = "HIGH" if any(k in t_low for k in ("fed", "fomc", "cpi", "inflation", "pce", "payroll", "jobs", "gdp", "rate", "treasury", "tariff")) else "MEDIUM"
+                        all_ev.append({
+                            "date": d_iso,
+                            "time": t_hm,
+                            "country": src_lbl,
+                            "event": title,
+                            "impact": imp,
+                            "actual": "—",
+                            "consensus": "—",
+                            "previous": "—",
+                            "is_feed": True
+                        })
+            except Exception:
+                pass
 
     imp_rank = {"HIGH": 0, "MEDIUM": 1, "LOW": 2}
     all_ev.sort(key=lambda x: (x["date"], imp_rank.get(x["impact"], 3), x["time"]))
@@ -999,7 +1040,7 @@ with tab_macro:
         if only_us_high:
             if ev["impact"] == "LOW":
                 continue
-            if ev["country"] and "united states" not in ev["country"].lower() and "us" != ev["country"].lower():
+            if not ev.get("is_feed") and ev["country"] and "united states" not in ev["country"].lower() and "us" != ev["country"].lower():
                 continue
         if q_mac and q_mac not in ev["event"].lower() and q_mac not in ev["country"].lower():
             continue
@@ -1027,7 +1068,7 @@ with tab_macro:
 
                 time_tag = f'<span class="cal-ticker" style="color:#A1A1AA; min-width:74px;">{ev["time"] or "—"}</span>'
                 imp_badge = f'<span class="cal-badge {imp_cls}">{imp_lbl}</span>'
-                ctry_badge = f'<span class="cal-badge">{ev["country"][:14]}</span>' if ev["country"] else ""
+                ctry_badge = f'<span class="cal-badge">{ev["country"][:18]}</span>' if ev["country"] else ""
 
                 right_m = (
                     f'<span><span class="cal-metric-lbl">{_["act_lbl"]}</span> <span class="cal-metric-val">{ev["actual"]}</span></span>'
