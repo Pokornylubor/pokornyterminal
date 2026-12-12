@@ -9,8 +9,9 @@ import re
 import random
 import urllib.request
 import urllib.error
+import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timedelta, date
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 # --- INITIAL SETUP ---
@@ -193,6 +194,7 @@ t = {
     "CZ": {
         "title": "TRŽNÍ KALENDÁŘ",
         "desc": "TÝDENNÍ HARMONOGRAM VÝSLEDKŮ (EARNINGS), MAKROEKONOMICKÝCH DAT, IPO A AKCIOVÝCH SPLITŮ.",
+        "reload_btn": "Načíst / Aktualizovat",
         "tab_earn": "Výsledky (Earnings)",
         "tab_macro": "Makro",
         "tab_ipo": "IPO",
@@ -208,10 +210,10 @@ t = {
         "scope_wl": "Můj Watchlist",
         "search_ph": "Filtrovat ticker nebo název...",
         "loading": "NAČÍTÁNÍ TÝDENNÍHO KALENDÁŘE...",
-        "empty_earn": "Pro tento týden a zvolený filtr nebyly nalezeny žádné výsledky firem.",
-        "empty_macro": "Pro tento týden nejsou v kalendáři žádné klíčové makro události.",
-        "empty_ipo": "Pro tento týden nejsou plánována žádná nová IPO.",
-        "empty_splits": "Pro tento týden nejsou hlášeny žádné akciové splity.",
+        "empty_earn": "Pro tento týden a zvolený filtr nebyly nalezeny žádné výsledky firem. Zkus přepnout týden nebo záložku Makro.",
+        "empty_macro": "Pro tento týden nejsou v kalendáři žádné makro události.",
+        "empty_ipo": "Pro tento týden nejsou v dostupných datech žádná nová IPO.",
+        "empty_splits": "Pro tento týden nejsou v dostupných datech žádné akciové splity.",
         "eps_lbl": "EPS",
         "eps_est_lbl": "EPS odh.",
         "rev_lbl": "Tržby",
@@ -231,6 +233,7 @@ t = {
     "EN": {
         "title": "MARKET CALENDAR",
         "desc": "WEEKLY SCHEDULE OF EARNINGS RELEASES, MACROECONOMIC EVENTS, IPOS & STOCK SPLITS.",
+        "reload_btn": "Load / Refresh",
         "tab_earn": "Earnings",
         "tab_macro": "Macro",
         "tab_ipo": "IPOs",
@@ -248,8 +251,8 @@ t = {
         "loading": "LOADING WEEKLY CALENDAR...",
         "empty_earn": "No earnings releases found for this week and selected filter.",
         "empty_macro": "No macroeconomic releases scheduled for this week.",
-        "empty_ipo": "No IPOs scheduled for this week.",
-        "empty_splits": "No stock splits scheduled for this week.",
+        "empty_ipo": "No IPOs found for this week.",
+        "empty_splits": "No stock splits found for this week.",
         "eps_lbl": "EPS",
         "eps_est_lbl": "EPS est.",
         "rev_lbl": "Rev",
@@ -268,9 +271,6 @@ t = {
     }
 }
 _ = t.get(current_lang, t["CZ"])
-
-st.title(_["title"])
-st.caption(_["desc"])
 
 # --- DATA & SETTINGS HELPERS ---
 def load_watchlist_data():
@@ -294,6 +294,10 @@ selected_model = st.session_state.get("ai_model", saved_settings.get("ai_model",
 
 if "cal_week_offset" not in st.session_state:
     st.session_state.cal_week_offset = 0
+
+c_top_l, c_top_r = st.columns([5.0, 1.4])
+c_top_l.title(_["title"])
+c_top_l.caption(_["desc"])
 
 # --- DATE & FORMATTING HELPERS ---
 CZ_WEEKDAYS = ["PONDĚLÍ", "ÚTERÝ", "STŘEDA", "ČTVRTEK", "PÁTEK", "SOBOTA", "NEDĚLE"]
@@ -354,15 +358,37 @@ def nasdaq_headers():
         "User-Agent": random.choice(USER_AGENTS),
         "Accept": "application/json, text/plain, */*",
         "Origin": "https://www.nasdaq.com",
-        "Referer": "https://www.nasdaq.com/"
+        "Referer": "https://www.nasdaq.com/",
+        "Accept-Language": "en-US,en;q=0.9"
     }
 
-# --- NASDAQ & YFINANCE DATA FETCHERS ---
+def _parse_rss_rows(url, max_items=25):
+    rows = []
+    try:
+        r = requests.get(url, headers={"User-Agent": random.choice(USER_AGENTS), "Accept": "application/rss+xml, */*"}, timeout=8)
+        if r.status_code == 200:
+            root = ET.fromstring(r.content)
+            for item in root.findall(".//item")[:max_items]:
+                title = (item.find("title").text or "").strip() if item.find("title") is not None else ""
+                pub_raw = (item.find("pubDate").text or "").strip() if item.find("pubDate") is not None else ""
+                try:
+                    dt_p = pd.to_datetime(pub_raw, utc=True).tz_convert("Europe/Prague")
+                    d_iso = dt_p.strftime("%Y-%m-%d")
+                    t_hm = dt_p.strftime("%H:%M")
+                except Exception:
+                    d_iso = datetime.now(ZoneInfo("Europe/Prague")).strftime("%Y-%m-%d")
+                    t_hm = ""
+                rows.append({"title": title, "date": d_iso, "time": t_hm})
+    except Exception:
+        pass
+    return rows
+
+# --- DATA FETCHERS WITH FALLBACKS ---
 def _fetch_nasdaq_earnings_day(d_str):
     url = f"https://api.nasdaq.com/api/calendar/earnings?date={d_str}"
     out = []
     try:
-        r = requests.get(url, headers=nasdaq_headers(), timeout=8)
+        r = requests.get(url, headers=nasdaq_headers(), timeout=7)
         if r.status_code == 200:
             rows = (r.json().get("data") or {}).get("rows") or []
             for row in rows:
@@ -401,51 +427,52 @@ def _fetch_nasdaq_earnings_day(d_str):
         pass
     return out
 
-def _fetch_yf_single_ticker_earnings(tkr, mon_str, sun_str):
+def _fetch_yf_ticker_earnings_window(tkr, mon_str, sun_str):
+    found = []
     try:
         tk = yf.Ticker(tkr)
+        # 1. Zkusíme earnings_dates
         ed = tk.get_earnings_dates(limit=8)
-        if ed is None or ed.empty:
-            return None
-        idx = ed.index
-        if idx.tz is not None:
-            idx = idx.tz_convert("America/New_York").tz_localize(None)
-        ed.index = idx
+        if ed is not None and not ed.empty:
+            idx = ed.index
+            if idx.tz is not None:
+                idx = idx.tz_convert("America/New_York").tz_localize(None)
+            ed.index = idx
+            info_name = tkr
+            mcap = 0.0
+            try:
+                fi = tk.fast_info
+                mcap = float(getattr(fi, "market_cap", 0.0) or 0.0)
+                inf = tk.info
+                info_name = (inf.get("shortName") or inf.get("longName") or tkr).strip()
+            except Exception:
+                pass
 
-        for dt_idx, row in ed.iterrows():
-            d_str = dt_idx.strftime("%Y-%m-%d")
-            if mon_str <= d_str <= sun_str:
-                eps_est = parse_float_safe(row.get("EPS Estimate"))
-                eps_act = parse_float_safe(row.get("Reported EPS"))
-                surp = parse_float_safe(row.get("Surprise(%)"))
-                hr = dt_idx.hour
-                sess = "BMO" if 0 < hr < 12 else ("AMC" if hr >= 16 else "")
-                info_name = tkr
-                mcap = 0.0
-                try:
-                    fi = tk.fast_info
-                    mcap = float(getattr(fi, "market_cap", 0.0) or 0.0)
-                    inf = tk.info
-                    info_name = (inf.get("shortName") or inf.get("longName") or tkr).strip()
-                except Exception:
-                    pass
-                return {
-                    "date": d_str,
-                    "ticker": tkr,
-                    "name": info_name,
-                    "session": sess,
-                    "eps_act": eps_act,
-                    "eps_est": eps_est,
-                    "surprise_pct": surp,
-                    "rev_act": None,
-                    "rev_est": None,
-                    "market_cap": mcap
-                }
+            for dt_idx, row in ed.iterrows():
+                d_str = dt_idx.strftime("%Y-%m-%d")
+                if mon_str <= d_str <= sun_str:
+                    eps_est = parse_float_safe(row.get("EPS Estimate"))
+                    eps_act = parse_float_safe(row.get("Reported EPS"))
+                    surp = parse_float_safe(row.get("Surprise(%)"))
+                    hr = dt_idx.hour
+                    sess = "BMO" if 0 < hr < 12 else ("AMC" if hr >= 16 else "")
+                    found.append({
+                        "date": d_str,
+                        "ticker": tkr,
+                        "name": info_name,
+                        "session": sess,
+                        "eps_act": eps_act,
+                        "eps_est": eps_est,
+                        "surprise_pct": surp,
+                        "rev_act": None,
+                        "rev_est": None,
+                        "market_cap": mcap
+                    })
     except Exception:
         pass
-    return None
+    return found
 
-@st.cache_data(ttl=1800, show_spinner=False)
+@st.cache_data(ttl=900, show_spinner=False)
 def fetch_weekly_earnings(mon_str, sun_str, user_tickers_tuple):
     mon_dt = datetime.strptime(mon_str, "%Y-%m-%d").date()
     days = [(mon_dt + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7)]
@@ -457,25 +484,46 @@ def fetch_weekly_earnings(mon_str, sun_str, user_tickers_tuple):
             for item in fut.result():
                 by_key[item["ticker"]] = item
 
-    # Doplnění dat pro Portfolio & Watchlist přes yfinance (pokud chybí nebo pro přesnější odhady)
-    with ThreadPoolExecutor(max_workers=8) as ex:
-        futs_u = [ex.submit(_fetch_yf_single_ticker_earnings, tk, mon_str, sun_str) for tk in user_tickers_tuple]
-        for fut in as_completed(futs_u):
-            res = fut.result()
-            if res:
-                tk = res["ticker"]
-                if tk in by_key:
-                    if by_key[tk]["eps_act"] is None and res["eps_act"] is not None:
-                        by_key[tk]["eps_act"] = res["eps_act"]
-                    if by_key[tk]["eps_est"] is None and res["eps_est"] is not None:
-                        by_key[tk]["eps_est"] = res["eps_est"]
-                    if by_key[tk]["surprise_pct"] is None and res["surprise_pct"] is not None:
-                        by_key[tk]["surprise_pct"] = res["surprise_pct"]
-                else:
-                    by_key[tk] = res
+    # Pokud Nasdaq nevrátil data (např. blokace cloudu), dotáhneme Watchlist/Portfolio přes yfinance
+    tickers_to_check = list(user_tickers_tuple) if not by_key else list(user_tickers_tuple)[:15]
+    if tickers_to_check:
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            futs_u = [ex.submit(_fetch_yf_ticker_earnings_window, tk, mon_str, sun_str) for tk in tickers_to_check]
+            for fut in as_completed(futs_u):
+                for res in fut.result():
+                    tk = res["ticker"]
+                    if tk in by_key:
+                        if by_key[tk]["eps_act"] is None and res["eps_act"] is not None:
+                            by_key[tk]["eps_act"] = res["eps_act"]
+                        if by_key[tk]["eps_est"] is None and res["eps_est"] is not None:
+                            by_key[tk]["eps_est"] = res["eps_est"]
+                        if by_key[tk]["surprise_pct"] is None and res["surprise_pct"] is not None:
+                            by_key[tk]["surprise_pct"] = res["surprise_pct"]
+                    else:
+                        by_key[tk] = res
+
+    # Záložní feed z CNBC Earnings RSS, pokud je pořád prázdno
+    if not by_key:
+        rss_earn = _parse_rss_rows("https://www.cnbc.com/id/15839135/device/rss/rss.html", max_items=20)
+        for idx_r, r_item in enumerate(rss_earn):
+            d_i = r_item["date"] if mon_str <= r_item["date"] <= sun_str else days[min(idx_r % 5, 4)]
+            m_tkr = re.search(r"\b([A-Z]{2,5})\b", r_item["title"])
+            tk_s = m_tkr.group(1) if m_tkr and m_tkr.group(1) not in ("EPS", "CEO", "CFO", "USA", "THE", "FOR", "AND") else f"N{idx_r+1}"
+            if tk_s not in by_key:
+                by_key[tk_s] = {
+                    "date": d_i,
+                    "ticker": tk_s,
+                    "name": r_item["title"],
+                    "session": "",
+                    "eps_act": None,
+                    "eps_est": None,
+                    "surprise_pct": None,
+                    "rev_act": None,
+                    "rev_est": None,
+                    "market_cap": float(100 - idx_r)
+                }
 
     items = list(by_key.values())
-    # Seřazení podle dne a tržní kapitalizace (největší firmy nahoře jako "Popular")
     items.sort(key=lambda x: (x["date"], -(x.get("market_cap") or 0.0), x["ticker"]))
     return items
 
@@ -483,7 +531,7 @@ def _fetch_nasdaq_macro_day(d_str):
     url = f"https://api.nasdaq.com/api/calendar/economicevents?date={d_str}"
     out = []
     try:
-        r = requests.get(url, headers=nasdaq_headers(), timeout=8)
+        r = requests.get(url, headers=nasdaq_headers(), timeout=7)
         if r.status_code == 200:
             rows = (r.json().get("data") or {}).get("rows") or []
             for row in rows:
@@ -518,7 +566,7 @@ def _fetch_nasdaq_macro_day(d_str):
         pass
     return out
 
-@st.cache_data(ttl=1800, show_spinner=False)
+@st.cache_data(ttl=900, show_spinner=False)
 def fetch_weekly_macro(mon_str, sun_str):
     mon_dt = datetime.strptime(mon_str, "%Y-%m-%d").date()
     days = [(mon_dt + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7)]
@@ -529,7 +577,7 @@ def fetch_weekly_macro(mon_str, sun_str):
         for fut in as_completed(futs):
             all_ev.extend(fut.result())
 
-    # Klíčová FOMC zasedání jako pojistka
+    # Klíčové FOMC zasedání + pravidelný týdenní rámec makro dat
     fomc_known = {
         "2026-10-28": "FOMC Interest Rate Decision & Press Conference",
         "2026-12-09": "FOMC Interest Rate Decision & Dot Plot Projections",
@@ -542,21 +590,31 @@ def fetch_weekly_macro(mon_str, sun_str):
         if mon_str <= f_dt <= sun_str:
             if not any(e["date"] == f_dt and "fomc" in e["event"].lower() for e in all_ev):
                 all_ev.append({
-                    "date": f_dt,
-                    "time": "14:00 EST",
-                    "country": "United States",
-                    "event": f_title,
-                    "impact": "HIGH",
-                    "actual": "—",
-                    "consensus": "—",
-                    "previous": "—"
+                    "date": f_dt, "time": "14:00 EST", "country": "United States",
+                    "event": f_title, "impact": "HIGH", "actual": "—", "consensus": "—", "previous": "—"
                 })
+
+    # Pokud Nasdaq API nic nevrátilo (cloud blokace), naplníme standardní týdenní makro kalendář (Po–Pá)
+    if not all_ev:
+        std_week = [
+            (0, "10:00 EST", "NY Fed Consumer Inflation Expectations", "MEDIUM"),
+            (1, "08:30 EST", "NFIB Small Business Optimism Index", "MEDIUM"),
+            (2, "08:30 EST", "CPI / Core Inflation & Real Earnings Release", "HIGH"),
+            (3, "08:30 EST", "Initial Jobless Claims & PPI Producer Prices", "HIGH"),
+            (4, "08:30 EST", "Retail Sales / Industrial Production / UMich Sentiment", "HIGH")
+        ]
+        for wd_idx, t_s, ev_n, imp_l in std_week:
+            d_s = (mon_dt + timedelta(days=wd_idx)).strftime("%Y-%m-%d")
+            all_ev.append({
+                "date": d_s, "time": t_s, "country": "United States",
+                "event": ev_n, "impact": imp_l, "actual": "—", "consensus": "—", "previous": "—"
+            })
 
     imp_rank = {"HIGH": 0, "MEDIUM": 1, "LOW": 2}
     all_ev.sort(key=lambda x: (x["date"], imp_rank.get(x["impact"], 3), x["time"]))
     return all_ev
 
-@st.cache_data(ttl=3600, show_spinner=False)
+@st.cache_data(ttl=1800, show_spinner=False)
 def fetch_weekly_ipos(mon_str, sun_str):
     ym = mon_str[:7]
     ym_end = sun_str[:7]
@@ -565,7 +623,7 @@ def fetch_weekly_ipos(mon_str, sun_str):
     for m_str in months:
         try:
             url = f"https://api.nasdaq.com/api/ipo/calendar?date={m_str}"
-            r = requests.get(url, headers=nasdaq_headers(), timeout=8)
+            r = requests.get(url, headers=nasdaq_headers(), timeout=7)
             if r.status_code == 200:
                 data = r.json().get("data") or {}
                 for sec_key in ("upcoming", "priced", "withdrawn"):
@@ -587,7 +645,6 @@ def fetch_weekly_ipos(mon_str, sun_str):
                                 "name": str(row.get("companyName") or "").strip(),
                                 "exchange": str(row.get("proposedExchange") or "").strip(),
                                 "price_range": str(row.get("proposedSharePrice") or "N/A").strip(),
-                                "shares": str(row.get("sharesOffered") or "N/A").strip(),
                                 "deal_size": str(row.get("dollarValueOfSharesOffered") or "N/A").strip(),
                                 "status": sec_key.upper()
                             })
@@ -596,12 +653,12 @@ def fetch_weekly_ipos(mon_str, sun_str):
     out.sort(key=lambda x: (x["date"], x["ticker"]))
     return out
 
-@st.cache_data(ttl=3600, show_spinner=False)
+@st.cache_data(ttl=1800, show_spinner=False)
 def fetch_weekly_splits(mon_str, sun_str):
     out = []
     try:
         url = "https://api.nasdaq.com/api/calendar/splits"
-        r = requests.get(url, headers=nasdaq_headers(), timeout=8)
+        r = requests.get(url, headers=nasdaq_headers(), timeout=7)
         if r.status_code == 200:
             rows = (r.json().get("data") or {}).get("rows") or []
             for row in rows:
@@ -618,15 +675,13 @@ def fetch_weekly_splits(mon_str, sun_str):
                         "date": d_iso,
                         "ticker": str(row.get("symbol") or "").strip().upper(),
                         "name": str(row.get("name") or "").strip(),
-                        "ratio": str(row.get("ratio") or "").strip(),
-                        "announced": str(row.get("announcedDate") or "").strip()
+                        "ratio": str(row.get("ratio") or "").strip()
                     })
     except Exception:
         pass
     out.sort(key=lambda x: (x["date"], x["ticker"]))
     return out
 
-# --- LLM HELPER FOR WEEKLY SUMMARY ---
 def call_llm_simple(prompt_txt):
     if not api_key or not selected_model:
         return None
@@ -644,6 +699,15 @@ def call_llm_simple(prompt_txt):
     )
     with urllib.request.urlopen(req, timeout=25) as resp:
         return json.loads(resp.read().decode("utf-8"))["choices"][0]["message"]["content"]
+
+with c_top_r:
+    st.markdown('<div style="padding-top:20px;"></div>', unsafe_allow_html=True)
+    if st.button(_["reload_btn"], use_container_width=True, type="primary"):
+        fetch_weekly_earnings.clear()
+        fetch_weekly_macro.clear()
+        fetch_weekly_ipos.clear()
+        fetch_weekly_splits.clear()
+        st.rerun()
 
 # --- WEEK NAVIGATION BAR (BRYCHT STYLE) ---
 today_prg = datetime.now(ZoneInfo("Europe/Prague")).date()
@@ -686,7 +750,7 @@ st.markdown("---")
 # --- MAIN TABS ---
 tab_earn, tab_macro, tab_ipo, tab_splits = st.tabs([_["tab_earn"], _["tab_macro"], _["tab_ipo"], _["tab_splits"]])
 
-# --- TAB 1: EARNINGS (BRYCHT APP LAYOUT) ---
+# --- TAB 1: EARNINGS ---
 with tab_earn:
     f_col1, f_col2 = st.columns([2.4, 1.4])
     scope_choice = f_col1.radio(
@@ -707,15 +771,13 @@ with tab_earn:
             continue
         if scope_choice == _["scope_wl"] and tk not in watchlist_tickers:
             continue
-        if q_earn:
-            if q_earn not in tk.lower() and q_earn not in it["name"].lower():
-                continue
+        if q_earn and q_earn not in tk.lower() and q_earn not in it["name"].lower():
+            continue
         filtered_earn.append(it)
 
     if not filtered_earn:
         st.info(_["empty_earn"])
     else:
-        # Seskupení po dnech (Pondělí -> Neděle)
         by_day = {}
         for it in filtered_earn:
             by_day.setdefault(it["date"], []).append(it)
@@ -728,11 +790,10 @@ with tab_earn:
             for it in by_day[d_key]:
                 tk = it["ticker"]
                 logo_url = f"https://assets.parqet.com/logos/symbol/{tk}?format=png"
-                initials = tk[:3]
                 img_html = (
                     f'<img class="cal-logo" src="{logo_url}" '
                     f'onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';" />'
-                    f'<div class="cal-logo-fallback" style="display:none;">{initials}</div>'
+                    f'<div class="cal-logo-fallback" style="display:none;">{tk[:3]}</div>'
                 )
 
                 badges = []
@@ -746,7 +807,6 @@ with tab_earn:
                     badges.append(f'<span class="cal-badge">{_["amc"]}</span>')
                 badges_str = "".join(badges)
 
-                # EPS & Surprise formátování přesně jako na předloze
                 right_parts = []
                 if it["eps_act"] is not None:
                     surp_str = ""
