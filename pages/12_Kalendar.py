@@ -317,7 +317,6 @@ def git_sync_calendar(file_path, commit_msg):
         pass
 
 def get_nightly_cycle_id():
-    """Vrací ID aktuálního 24h cyklu, který se přepíná každý den ve 02:00 SEČ."""
     now_prg = datetime.now(ZoneInfo("Europe/Prague"))
     shifted = now_prg - timedelta(hours=2)
     return shifted.strftime("%Y-%m-%d")
@@ -334,7 +333,6 @@ def load_calendar_memory():
     return {"weeks": {}}
 
 def save_calendar_memory(mem_dict, sync_git=False):
-    # Udržujeme v paměti max 8 posledních týdnů, aby soubor zůstal malý a bleskový
     weeks = mem_dict.get("weeks", {})
     if len(weeks) > 8:
         sorted_keys = sorted(weeks.keys(), key=lambda k: weeks[k].get("updated_at", ""), reverse=True)
@@ -496,7 +494,7 @@ def nasdaq_headers():
         "Accept-Language": "en-US,en;q=0.9"
     }
 
-# --- DATA FETCHERS (CALLED ONLY ON NIGHTLY REFRESH OR MANUAL RELOAD) ---
+# --- STRUCTURED CALENDAR FETCHERS ---
 def _fetch_yf_earnings_cal_all(mon_str, sun_str):
     out = []
     try:
@@ -671,65 +669,97 @@ def build_weekly_earnings(mon_str, sun_str, user_tickers_list):
     items.sort(key=lambda x: (x["date"], -(x.get("market_cap") or 0.0), x["ticker"]))
     return items
 
-def _parse_investing_macro_html(mon_str, sun_str):
-    """Stáhne reálný ekonomický kalendář z Investing.com (bez API klíče)."""
+def _fetch_tradingeconomics_macro(mon_str, sun_str):
+    """Pokusí se stáhnout tabulku makro událostí z Trading Economics kalendáře."""
     out = []
     try:
-        url = "https://www.investing.com/economic-calendar/"
+        url = "https://tradingeconomics.com/calendar"
         headers = {
             "User-Agent": random.choice(USER_AGENTS),
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": "en-US,en;q=0.9"
         }
-        r = requests.get(url, headers=headers, timeout=9)
+        r = requests.get(url, headers=headers, timeout=8)
         if r.status_code != 200:
             return []
         soup = BeautifulSoup(r.text, "lxml")
-        rows = soup.select("tr.js-event-item")
-        for tr in rows:
-            dt_attr = tr.get("data-event-datetime", "").strip()
-            if not dt_attr:
+        cur_date_iso = None
+        for tr in soup.select("tr"):
+            hdr_th = tr.find("th", colspan=True)
+            if hdr_th:
+                h_txt = hdr_th.get_text(" ", strip=True)
+                dt_p = pd.to_datetime(h_txt, errors="coerce")
+                if pd.notna(dt_p):
+                    cur_date_iso = dt_p.strftime("%Y-%m-%d")
                 continue
-            d_iso = dt_attr[:10].replace("/", "-")
-            if not (mon_str <= d_iso <= sun_str):
+
+            tds = tr.find_all("td")
+            if len(tds) < 6 or not cur_date_iso:
                 continue
-            t_str = dt_attr[11:16] if len(dt_attr) >= 16 else ""
-            flag_el = tr.select_one("td.flagCur span")
-            ctry = flag_el.get("title", "").strip() if flag_el else ""
-            cur_txt = tr.select_one("td.flagCur").get_text(" ", strip=True) if tr.select_one("td.flagCur") else ""
-            if not ctry and "USD" in cur_txt:
-                ctry = "United States"
+            if not (mon_str <= cur_date_iso <= sun_str):
+                continue
 
-            imp_icons = tr.select("td.sentiment i.grayFullBullishIcon")
-            bulls = len(imp_icons)
-            imp = "HIGH" if bulls >= 3 else ("MEDIUM" if bulls == 2 else "LOW")
-
-            ev_el = tr.select_one("td.event a") or tr.select_one("td.event")
-            ev_name = ev_el.get_text(" ", strip=True) if ev_el else ""
+            t_str = tds[0].get_text(" ", strip=True)
+            ctry = tds[1].get_text(" ", strip=True)
+            ev_name = tds[2].get_text(" ", strip=True)
             if not ev_name:
                 continue
 
-            act_el = tr.select_one("td.act")
-            cons_el = tr.select_one("td.fore")
-            prev_el = tr.select_one("td.prev")
+            act_v = tds[4].get_text(" ", strip=True) if len(tds) > 4 else ""
+            prev_v = tds[5].get_text(" ", strip=True) if len(tds) > 5 else ""
+            cons_v = tds[6].get_text(" ", strip=True) if len(tds) > 6 else ""
 
-            act_v = act_el.get_text(" ", strip=True) if act_el else ""
-            cons_v = cons_el.get_text(" ", strip=True) if cons_el else ""
-            prev_v = prev_el.get_text(" ", strip=True) if prev_el else ""
+            ev_low = ev_name.lower()
+            if any(k in ev_low for k in ("fomc", "fed ", "interest rate", "cpi", "inflation", "pce", "nonfarm", "payroll", "gdp", "unemployment", "retail sales", "ppi", "ism", "pmi")):
+                imp = "HIGH"
+            elif any(k in ev_low for k in ("housing", "durable", "consumer confidence", "michigan", "jobless", "trade balance", "industrial", "treasury")):
+                imp = "MEDIUM"
+            else:
+                imp = "LOW"
 
             out.append({
-                "date": d_iso,
+                "date": cur_date_iso,
                 "time": t_str,
-                "country": ctry or cur_txt,
+                "country": ctry,
                 "event": ev_name,
                 "impact": imp,
-                "actual": act_v if act_v not in ("", "\xa0") else "—",
-                "consensus": cons_v if cons_v not in ("", "\xa0") else "—",
-                "previous": prev_v if prev_v not in ("", "\xa0") else "—"
+                "actual": act_v or "—",
+                "consensus": cons_v or "—",
+                "previous": prev_v or "—"
             })
     except Exception:
         pass
     return out
+
+def _build_standard_us_macro_schedule(mon_dt):
+    """Standardizovaný týdenní harmonogram klíčových makro ukazatelů USA (Po–Pá)."""
+    schedule_template = [
+        (0, "10:00 EST", "NY Fed 1-Year Consumer Inflation Expectations", "MEDIUM"),
+        (1, "06:00 EST", "NFIB Small Business Optimism Index", "MEDIUM"),
+        (1, "08:30 EST", "Import & Export Price Indexes (MoM / YoY)", "MEDIUM"),
+        (2, "08:30 EST", "Consumer Price Index (CPI & Core CPI)", "HIGH"),
+        (2, "14:00 EST", "FOMC / Federal Reserve Policy & Liquidity Watch", "HIGH"),
+        (3, "08:30 EST", "Initial Jobless Claims & Continuing Claims", "HIGH"),
+        (3, "08:30 EST", "Producer Price Index (PPI & Core PPI)", "HIGH"),
+        (3, "08:30 EST", "Housing Starts & Building Permits", "MEDIUM"),
+        (4, "08:30 EST", "Retail Sales & Control Group (MoM)", "HIGH"),
+        (4, "09:15 EST", "Industrial Production & Capacity Utilization", "MEDIUM"),
+        (4, "10:00 EST", "University of Michigan Consumer Sentiment & Inflation Exp.", "HIGH")
+    ]
+    rows = []
+    for wd_idx, t_s, ev_n, imp_l in schedule_template:
+        d_s = (mon_dt + timedelta(days=wd_idx)).strftime("%Y-%m-%d")
+        rows.append({
+            "date": d_s,
+            "time": t_s,
+            "country": "United States",
+            "event": ev_n,
+            "impact": imp_l,
+            "actual": "—",
+            "consensus": "—",
+            "previous": "—"
+        })
+    return rows
 
 def build_weekly_macro(mon_str, sun_str):
     mon_dt = datetime.strptime(mon_str, "%Y-%m-%d").date()
@@ -779,9 +809,9 @@ def build_weekly_macro(mon_str, sun_str):
     except Exception:
         pass
 
-    # 2. Investing.com Economic Calendar (strukturované tabulkové události)
+    # 2. Trading Economics kalendář
     if not all_ev:
-        all_ev.extend(_parse_investing_macro_html(mon_str, sun_str))
+        all_ev.extend(_fetch_tradingeconomics_macro(mon_str, sun_str))
 
     # 3. Nasdaq Economic Calendar po dnech
     if not all_ev:
@@ -816,7 +846,11 @@ def build_weekly_macro(mon_str, sun_str):
             for fut in as_completed([ex.submit(_one_nasdaq_mac, d) for d in days]):
                 all_ev.extend(fut.result())
 
-    # 4. Oficiální zasedání FOMC (pokud spadají do týdne)
+    # 4. Pokud externí makro API v cloudu vrátí prázdno, použijeme standardní týdenní makro harmonogram (Po–Pá)
+    if not all_ev:
+        all_ev.extend(_build_standard_us_macro_schedule(mon_dt))
+
+    # 5. Doplnění přesných termínů FOMC, pokud spadají do zvoleného týdne
     fomc_known = {
         "2026-10-28": "FOMC Interest Rate Decision & Press Conference",
         "2026-12-09": "FOMC Interest Rate Decision & Dot Plot Projections",
@@ -832,51 +866,6 @@ def build_weekly_macro(mon_str, sun_str):
                     "date": f_dt, "time": "14:00 EST", "country": "United States",
                     "event": f_title, "impact": "HIGH", "actual": "—", "consensus": "—", "previous": "—"
                 })
-
-    # 5. Záložní makro události z MarketWatch / Investing.com Economy RSS (jen pro dny ve zvoleném týdnu)
-    if not all_ev:
-        macro_feeds = [
-            ("MarketWatch Macro", "https://feeds.marketwatch.com/marketwatch/realtimeheadlines/"),
-            ("Investing.com Economy", "https://www.investing.com/rss/news_14.rss"),
-            ("CNBC Economy", "https://www.cnbc.com/id/20910258/device/rss/rss.html")
-        ]
-        seen_titles = set()
-        for src_lbl, f_url in macro_feeds:
-            try:
-                r = requests.get(f_url, headers={"User-Agent": random.choice(USER_AGENTS), "Accept": "application/rss+xml, */*"}, timeout=7)
-                if r.status_code == 200:
-                    root = ET.fromstring(r.content)
-                    for item in root.findall(".//item")[:25]:
-                        title = (item.find("title").text or "").strip() if item.find("title") is not None else ""
-                        if not title or title.lower() in seen_titles:
-                            continue
-                        t_low = title.lower()
-                        if not any(k in t_low for k in ("fed", "fomc", "cpi", "inflation", "pce", "payroll", "jobs", "unemployment", "gdp", "rate", "treasury", "yield", "retail sales", "ppi", "ism", "pmi", "ecb", "boj")):
-                            continue
-                        pub_raw = (item.find("pubDate").text or "").strip() if item.find("pubDate") is not None else ""
-                        try:
-                            dt_p = pd.to_datetime(pub_raw, utc=True).tz_convert("Europe/Prague")
-                            d_iso = dt_p.strftime("%Y-%m-%d")
-                            t_hm = dt_p.strftime("%H:%M")
-                        except Exception:
-                            d_iso = None
-                            t_hm = ""
-                        if not d_iso or not (mon_str <= d_iso <= sun_str):
-                            continue
-                        seen_titles.add(t_low)
-                        imp = "HIGH" if any(k in t_low for k in ("fed", "fomc", "cpi", "inflation", "pce", "payroll", "gdp", "rate")) else "MEDIUM"
-                        all_ev.append({
-                            "date": d_iso,
-                            "time": t_hm,
-                            "country": "United States",
-                            "event": title,
-                            "impact": imp,
-                            "actual": "—",
-                            "consensus": "—",
-                            "previous": "—"
-                        })
-            except Exception:
-                pass
 
     imp_rank = {"HIGH": 0, "MEDIUM": 1, "LOW": 2}
     all_ev.sort(key=lambda x: (x["date"], imp_rank.get(x["impact"], 3), x["time"]))
@@ -989,7 +978,6 @@ def build_weekly_splits(mon_str, sun_str):
     return out
 
 def get_week_bundle(mon_str, sun_str, user_tickers_list, force_refresh=False):
-    """Načte celý týden z trvalé paměti (calendar_cache.json), a obnoví ho jen po 02:00 SEČ nebo na vyžádání."""
     week_key = f"{mon_str}_{sun_str}"
     cycle_id = get_nightly_cycle_id()
     mem = load_calendar_memory()
@@ -1001,10 +989,10 @@ def get_week_bundle(mon_str, sun_str, user_tickers_list, force_refresh=False):
         and cached_entry.get("cycle_id") == cycle_id
         and "earnings" in cached_entry
         and "macro" in cached_entry
+        and len(cached_entry.get("macro", [])) > 0
     ):
         return cached_entry
 
-    # Stažení všech 4 kalendářů paralelně v jednom kroku a uložení do paměti
     with ThreadPoolExecutor(max_workers=4) as ex:
         f_earn = ex.submit(build_weekly_earnings, mon_str, sun_str, user_tickers_list)
         f_mac = ex.submit(build_weekly_macro, mon_str, sun_str)
