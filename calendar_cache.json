@@ -1251,7 +1251,7 @@
     },
     "2026-12-14_2026-12-20": {
       "cycle_id": "2026-12-13",
-      "updated_at": "13.12.2026 21:48",
+      "updated_at": "13.12.2026 21:55",
       "earnings": [
         {
           "date": "2026-12-14",
@@ -2454,7 +2454,388 @@
           "market_cap": 92388347.14929694
         }
       ],
-      "macro": [],
+      "macro": [
+        {
+          "date": "2026-12-14",
+          "time": "00:15",
+          "country": "Tunisia",
+          "event": "Inflation Rate MoM",
+          "impact": "MEDIUM",
+          "actual": "",
+          "consensus": "",
+          "previous": "0.3%"
+        },
+        {
+          "date": "2026-12-14",
+          "time": "00:15",
+          "country": "Tunisia",
+          "event": "Inflation Rate YoY",
+          "impact": "MEDIUM",
+          "actual": "",
+          "consensus": "",
+          "previous": "5.7%"
+        },
+        {
+          "date": "2026-12-14",
+          "time": "00:50",
+          "country": "Japan",
+          "event": "Foreign Exchange Reserves",
+          "impact": "MEDIUM",
+          "actual": "",
+          "consensus": "",
+          "previous": "1179.1"
+        },
+        {
+          "date": "2026-12-14",
+          "time": "01:00",
+          "country": "Spain",
+          "event": "Constitution Day",
+          "impact": "LOW",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-14",
+          "time": "01:00",
+          "country": "Thailand",
+          "event": "The King's Birthday",
+          "impact": "LOW",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-14",
+          "time": "01:30",
+          "country": "Australia",
+          "event": "ANZ Job Advertisements MoM",
+          "impact": "MEDIUM",
+          "actual": "",
+          "consensus": "",
+          "previous": "-1.4%"
+        },
+        {
+          "date": "2026-12-14",
+          "time": "03:30",
+          "country": "South Korea",
+          "event": "3-Year KTB Auction",
+          "impact": "LOW",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-14",
+          "time": "04:00",
+          "country": "Indonesia",
+          "event": "Foreign Exchange Reserves",
+          "impact": "MEDIUM",
+          "actual": "",
+          "consensus": "",
+          "previous": "146.8"
+        },
+        {
+          "date": "2026-12-14",
+          "time": "05:15",
+          "country": "United Arab Emirates",
+          "event": "S&P Global Composite PMI",
+          "impact": "MEDIUM",
+          "actual": "",
+          "consensus": "",
+          "previous": "54.8"
+        },
+        {
+          "date": "2026-12-14",
+          "time": "06:00",
+          "country": "Japan",
+          "event": "CB Leading Index",
+          "impact": "LOW",
+          "actual": "",
+          "consensus": "",
+          "previous": "117.2"
+        },
+        {
+          "date": "2026-12-14",
+          "time": "06:00",
+          "country": "Singapore",
+          "event": "Retail Sales MoM",
+          "impact": "MEDIUM",
+          "actual": "",
+          "consensus": "",
+          "previous": "1.3%"
+        },
+        {
+          "date": "2026-12-14",
+          "time": "06:00",
+          "country": "Singapore",
+          "event": "Retail Sales YoY",
+          "impact": "MEDIUM",
+          "actual": "",
+          "consensus": "",
+          "previous": "1.5%"
+        },
+        {
+          "date": "2026-12-14",
+          "time": "06:30",
+          "country": "Netherlands",
+          "event": "Household Consumption YoY",
+          "impact": "LOW",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-14",
+          "time": "08:00",
+          "country": "Germany",
+          "event": "Industrial Production MoM",
+          "impact": "MEDIUM",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-14",
+          "time": "10:00",
+          "country": "United States",
+          "event": "NY Fed Consumer Inflation Expectations",
+          "impact": "MEDIUM",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-15",
+          "time": "00:50",
+          "country": "Japan",
+          "event": "Current Account & Bank Lending YoY",
+          "impact": "MEDIUM",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-15",
+          "time": "02:30",
+          "country": "Australia",
+          "event": "NAB Business Confidence",
+          "impact": "MEDIUM",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-15",
+          "time": "06:00",
+          "country": "United States",
+          "event": "NFIB Small Business Optimism Index",
+          "impact": "MEDIUM",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-15",
+          "time": "08:00",
+          "country": "United Kingdom",
+          "event": "Claimant Count Change & Unemployment Rate",
+          "impact": "HIGH",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-15",
+          "time": "11:00",
+          "country": "Germany",
+          "event": "ZEW Economic Sentiment Index",
+          "impact": "HIGH",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-15",
+          "time": "14:00",
+          "country": "United States",
+          "event": "US 10-Year Treasury Yield Benchmark",
+          "impact": "MEDIUM",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-16",
+          "time": "01:30",
+          "country": "Australia",
+          "event": "Westpac Consumer Confidence",
+          "impact": "LOW",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-16",
+          "time": "08:00",
+          "country": "United Kingdom",
+          "event": "GDP MoM & Industrial Production",
+          "impact": "HIGH",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-16",
+          "time": "08:30",
+          "country": "United States",
+          "event": "Consumer Price Index (CPI) MoM / YoY",
+          "impact": "HIGH",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-16",
+          "time": "08:30",
+          "country": "United States",
+          "event": "Core CPI MoM / YoY",
+          "impact": "HIGH",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-16",
+          "time": "11:00",
+          "country": "Eurozone",
+          "event": "Industrial Production MoM",
+          "impact": "MEDIUM",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-16",
+          "time": "14:00",
+          "country": "United States",
+          "event": "FOMC Interest Rate Decision & Press Conference",
+          "impact": "HIGH",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-17",
+          "time": "03:30",
+          "country": "South Korea",
+          "event": "3-Year KTB Auction",
+          "impact": "LOW",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-17",
+          "time": "08:30",
+          "country": "United States",
+          "event": "Housing Starts & Building Permits",
+          "impact": "MEDIUM",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-17",
+          "time": "08:30",
+          "country": "United States",
+          "event": "Initial Jobless Claims",
+          "impact": "HIGH",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-17",
+          "time": "08:30",
+          "country": "United States",
+          "event": "Producer Price Index (PPI) MoM / YoY",
+          "impact": "HIGH",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-17",
+          "time": "13:00",
+          "country": "United Kingdom",
+          "event": "Bank of England Interest Rate Decision",
+          "impact": "HIGH",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-17",
+          "time": "13:15",
+          "country": "Eurozone",
+          "event": "ECB Interest Rate Decision & Press Conference",
+          "impact": "HIGH",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-18",
+          "time": "01:30",
+          "country": "Japan",
+          "event": "Manufacturing & Services PMI",
+          "impact": "MEDIUM",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-18",
+          "time": "08:30",
+          "country": "United States",
+          "event": "Retail Sales MoM",
+          "impact": "HIGH",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-18",
+          "time": "08:30",
+          "country": "United States",
+          "event": "Unemployment Rate",
+          "impact": "HIGH",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-18",
+          "time": "09:15",
+          "country": "United States",
+          "event": "Industrial Production & Capacity Utilization",
+          "impact": "MEDIUM",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        },
+        {
+          "date": "2026-12-18",
+          "time": "10:00",
+          "country": "United States",
+          "event": "Michigan Consumer Sentiment & Inflation Expectations",
+          "impact": "HIGH",
+          "actual": "",
+          "consensus": "",
+          "previous": ""
+        }
+      ],
       "ipos": [
         {
           "date": "2026-12-14",
@@ -2617,7 +2998,128 @@
           "deal_size": "—"
         }
       ],
-      "splits": []
+      "splits": [
+        {
+          "date": "2026-12-14",
+          "ticker": "CENN",
+          "name": "Cenntro Inc.",
+          "ratio": "1:25"
+        },
+        {
+          "date": "2026-12-14",
+          "ticker": "DGNX",
+          "name": "Diginex Limited",
+          "ratio": "1:10"
+        },
+        {
+          "date": "2026-12-14",
+          "ticker": "GMHS",
+          "name": "Gamehaus Holdings Inc.",
+          "ratio": "1:10"
+        },
+        {
+          "date": "2026-12-14",
+          "ticker": "OPTT",
+          "name": "Ocean Power Technologies, Inc.",
+          "ratio": "5 : 33"
+        },
+        {
+          "date": "2026-12-14",
+          "ticker": "PCSA",
+          "name": "Processa Pharmaceuticals, Inc.",
+          "ratio": "1:9"
+        },
+        {
+          "date": "2026-12-14",
+          "ticker": "RYET",
+          "name": "Ruanyun Edai Technology Inc.",
+          "ratio": "1:30"
+        },
+        {
+          "date": "2026-12-14",
+          "ticker": "ZCMD",
+          "name": "ZHONGCHAO INC.",
+          "ratio": "1:83"
+        },
+        {
+          "date": "2026-12-15",
+          "ticker": "ARCX",
+          "name": "Tradr 2X Long ACHR Daily ETF",
+          "ratio": "1 : 4"
+        },
+        {
+          "date": "2026-12-15",
+          "ticker": "COHX",
+          "name": "Investment Managers Series Trust II Tradr 2X Long COHR Daily E",
+          "ratio": "1 : 4"
+        },
+        {
+          "date": "2026-12-15",
+          "ticker": "IGC",
+          "name": "IGC Pharma, Inc.",
+          "ratio": "1 : 10"
+        },
+        {
+          "date": "2026-12-15",
+          "ticker": "LWLX",
+          "name": "Tradr 2X Long CIEN Daily ETF Tradr 2X Long LWLG Daily ETF",
+          "ratio": "1 : 4"
+        },
+        {
+          "date": "2026-12-15",
+          "ticker": "NEBX",
+          "name": "Tradr 2X Long NBIS Daily ETF",
+          "ratio": "1 : 4"
+        },
+        {
+          "date": "2026-12-15",
+          "ticker": "NVTX",
+          "name": "Tradr 2X Long NVTS Daily ETF",
+          "ratio": "1 : 4"
+        },
+        {
+          "date": "2026-12-15",
+          "ticker": "ONDU",
+          "name": "Investment Managers Series Trust II Tradr 2X Long ONDS Daily E",
+          "ratio": "1 : 4"
+        },
+        {
+          "date": "2026-12-15",
+          "ticker": "PATX",
+          "name": "Investment Managers Series Trust II Tradr 2X Long PATH Daily E",
+          "ratio": "1 : 4"
+        },
+        {
+          "date": "2026-12-15",
+          "ticker": "QBTX",
+          "name": "Tradr 2X Long QBTS Daily ETF",
+          "ratio": "1 : 4"
+        },
+        {
+          "date": "2026-12-15",
+          "ticker": "RMBX",
+          "name": "Tradr 2X Long CIEN Daily ETF Tradr 2X Long RMBS Daily ETF",
+          "ratio": "1 : 4"
+        },
+        {
+          "date": "2026-12-15",
+          "ticker": "UPSX",
+          "name": "Tradr 2X Long UPST Daily ETF",
+          "ratio": "1 : 4"
+        },
+        {
+          "date": "2026-12-15",
+          "ticker": "WDCX",
+          "name": "Investment Managers Series Trust II Tradr 2X Long WDC Daily ET",
+          "ratio": "1 : 4"
+        },
+        {
+          "date": "2026-12-15",
+          "ticker": "WULX",
+          "name": "Investment Managers Series Trust II Tradr 2X Long WULF Daily E",
+          "ratio": "1 : 4"
+        }
+      ]
     },
     "2026-12-21_2026-12-27": {
       "cycle_id": "2026-12-13",
