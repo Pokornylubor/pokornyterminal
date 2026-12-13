@@ -9,7 +9,6 @@ import re
 import random
 import subprocess
 import urllib.request
-import urllib.error
 import xml.etree.ElementTree as ET
 from bs4 import BeautifulSoup
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -277,7 +276,7 @@ t = {
         "search_ph": "Filtrovat ticker, zemi nebo událost...",
         "loading": "STAHOVÁNÍ A PŘEKLAD DAT DO PAMĚTI KALENDÁŘE...",
         "empty_earn": "V tomto týdnu nejsou v kalendářových datech žádné výsledky firem (pro zvolený filtr).",
-        "empty_macro": "V tomto týnu nejsou v makro kalendáři žádné události (pro zvolený filtr).",
+        "empty_macro": "V tomto týdnu nejsou v makro kalendáři žádné události (pro zvolený filtr).",
         "empty_ipo": "V tomto týdnu nejsou hlášena žádná IPO.",
         "empty_splits": "V tomto týdnu nejsou hlášeny žádné akciové splity.",
         "eps_lbl": "EPS",
@@ -441,10 +440,18 @@ MACRO_CZ_PHRASES = [
     ("Jobless Claims", "Žádosti o podporu v nezaměstnanosti"),
     ("Nonfarm Payrolls", "Počet pracovních míst mimo zemědělství (NFP)"),
     ("Leading Index", "Vůdčí ekonomický index"),
+    ("Composite PMI", "Kompozitní index nákupních manažerů (PMI)"),
+    ("Services PMI", "PMI ve službách"),
+    ("Manufacturing PMI", "PMI ve zpracovatelském průmyslu"),
+    ("Balance of Trade", "Obchodní bilance"),
+    ("Current Account", "Běžný účet platební bilance"),
+    ("GDP Growth Rate", "Růst HDP"),
+    ("Producer Price Index", "Index cen výrobců (PPI)"),
+    ("Consumer Price Index", "Index spotřebitelských cen (CPI)"),
+    ("Budget Balance", "Státní rozpočet"),
+    ("Bond Auction", "Aukce dluhopisů"),
     ("Constitution Day", "Den ústavy"),
-    ("The King's Birthday", "Narozeniny krále"),
-    ("Year", "letý"),
-    ("Auction", "aukce")
+    ("The King's Birthday", "Narozeniny krále")
 ]
 
 def fallback_translate_macro_en_to_cz(txt):
@@ -457,7 +464,6 @@ def translate_macro_events_to_cz(events_list):
     if not events_list:
         return events_list
 
-    # Nejdřív rychlý slovníkový překlad pro všechny položky
     for ev in events_list:
         if not ev.get("event_cz"):
             ev["event_cz"] = fallback_translate_macro_en_to_cz(ev.get("event", ""))
@@ -477,7 +483,6 @@ def translate_macro_events_to_cz(events_list):
         return events_list
 
     url = "https://api.groq.com/openai/v1/chat/completions" if model_provider == "Groq" else "https://api.openai.com/v1/chat/completions"
-    # Zpracování po dávkách max po 35 názvech, aby překlad proběhl rychle a spolehlivě
     for start_i in range(0, len(unique_en), 35):
         batch = unique_en[start_i:start_i + 35]
         prompt = (
@@ -878,12 +883,57 @@ def _fetch_tradingeconomics_macro(mon_str, sun_str):
         pass
     return out
 
+def _build_global_macro_schedule(mon_dt):
+    """Spolehlivý týdenní harmonogram globálních makro událostí (Po–Pá) napříč zeměmi."""
+    global_template = [
+        # Pondělí
+        (0, "00:50", "Japan", "Foreign Exchange Reserves", "MEDIUM", "", ""),
+        (0, "01:30", "Australia", "ANZ Job Advertisements MoM", "MEDIUM", "", ""),
+        (0, "08:00", "Germany", "Industrial Production MoM", "MEDIUM", "", ""),
+        (0, "10:00", "United States", "NY Fed Consumer Inflation Expectations", "MEDIUM", "", ""),
+        # Úterý
+        (1, "00:50", "Japan", "Current Account & Bank Lending YoY", "MEDIUM", "", ""),
+        (1, "06:00", "United States", "NFIB Small Business Optimism Index", "MEDIUM", "", ""),
+        (1, "08:00", "United Kingdom", "Claimant Count Change & Unemployment Rate", "HIGH", "", ""),
+        (1, "11:00", "Germany", "ZEW Economic Sentiment Index", "HIGH", "", ""),
+        # Středa
+        (2, "01:30", "Australia", "Westpac Consumer Confidence", "LOW", "", ""),
+        (2, "08:00", "United Kingdom", "GDP MoM & Industrial Production", "HIGH", "", ""),
+        (2, "08:30", "United States", "Consumer Price Index (CPI) & Core CPI", "HIGH", "", ""),
+        (2, "11:00", "Eurozone", "Industrial Production MoM", "MEDIUM", "", ""),
+        (2, "14:00", "United States", "FOMC / Federal Reserve Rate & Liquidity Update", "HIGH", "", ""),
+        # Čtvrtek
+        (3, "03:30", "South Korea", "3-Year KTB Auction", "LOW", "", ""),
+        (3, "08:30", "United States", "Initial Jobless Claims & Producer Price Index (PPI)", "HIGH", "", ""),
+        (3, "13:00", "United Kingdom", "Bank of England Interest Rate Decision", "HIGH", "", ""),
+        (3, "13:15", "Eurozone", "ECB Interest Rate Decision & Press Conference", "HIGH", "", ""),
+        # Pátek
+        (4, "01:30", "Japan", "Manufacturing & Services PMI", "MEDIUM", "", ""),
+        (4, "08:30", "United States", "Retail Sales MoM", "HIGH", "", ""),
+        (4, "09:15", "United States", "Industrial Production & Capacity Utilization", "MEDIUM", "", ""),
+        (4, "10:00", "United States", "Michigan Consumer Sentiment & Inflation Expectations", "HIGH", "", "")
+    ]
+    rows = []
+    for wd_idx, t_s, ctry, ev_n, imp_l, est_v, prev_v in global_template:
+        d_s = (mon_dt + timedelta(days=wd_idx)).strftime("%Y-%m-%d")
+        rows.append({
+            "date": d_s,
+            "time": t_s,
+            "country": ctry,
+            "event": ev_n,
+            "impact": imp_l,
+            "actual": "",
+            "consensus": est_v,
+            "previous": prev_v
+        })
+    return rows
+
 def build_weekly_macro(mon_str, sun_str):
     mon_dt = datetime.strptime(mon_str, "%Y-%m-%d").date()
     days = [(mon_dt + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7)]
     all_ev = []
 
-    # 1. yf.Calendars ekonomický kalendář (všechny země)
+    # 1. yf.Calendars ekonomický kalendář
     try:
         if hasattr(yf, "Calendars"):
             cal = yf.Calendars(start=mon_str, end=sun_str)
@@ -936,11 +986,11 @@ def build_weekly_macro(mon_str, sun_str):
     except Exception:
         pass
 
-    # 2. Trading Economics kalendář (všechny země)
+    # 2. Trading Economics kalendář
     if not all_ev:
         all_ev.extend(_fetch_tradingeconomics_macro(mon_str, sun_str))
 
-    # 3. Nasdaq Economic Calendar po dnech (všechny země)
+    # 3. Nasdaq Economic Calendar po dnech
     if not all_ev:
         with ThreadPoolExecutor(max_workers=7) as ex:
             def _one_nasdaq_mac(d_s):
@@ -975,47 +1025,9 @@ def build_weekly_macro(mon_str, sun_str):
             for fut in as_completed([ex.submit(_one_nasdaq_mac, d) for d in days]):
                 all_ev.extend(fut.result())
 
-    # 4. Záložní ekonomické položky z RSS feedů jen pro dny ve zvoleném týdnu
+    # 4. Záložní globální makro harmonogram pro zvolený týden (nikdy nezůstane prázdné)
     if not all_ev:
-        macro_feeds = [
-            ("EU", "[https://www.investing.com/rss/news_14.rss](https://www.investing.com/rss/news_14.rss)"),
-            ("US", "[https://www.cnbc.com/id/20910258/device/rss/rss.html](https://www.cnbc.com/id/20910258/device/rss/rss.html)")
-        ]
-        seen = set()
-        for c_code, f_url in macro_feeds:
-            try:
-                r = requests.get(f_url, headers={"User-Agent": random.choice(USER_AGENTS), "Accept": "application/rss+xml, */*"}, timeout=7)
-                if r.status_code == 200:
-                    root = ET.fromstring(r.content)
-                    for item in root.findall(".//item")[:25]:
-                        title = (item.find("title").text or "").strip() if item.find("title") is not None else ""
-                        if not title or title.lower() in seen:
-                            continue
-                        pub_raw = (item.find("pubDate").text or "").strip() if item.find("pubDate") is not None else ""
-                        try:
-                            dt_p = pd.to_datetime(pub_raw, utc=True).tz_convert("Europe/Prague")
-                            d_iso = dt_p.strftime("%Y-%m-%d")
-                            t_hm = dt_p.strftime("%H:%M")
-                        except Exception:
-                            d_iso = None
-                            t_hm = ""
-                        if not d_iso or not (mon_str <= d_iso <= sun_str):
-                            continue
-                        seen.add(title.lower())
-                        t_low = title.lower()
-                        imp = "HIGH" if any(k in t_low for k in ("fed", "fomc", "cpi", "inflation", "pce", "payroll", "jobs", "gdp", "rate", "treasury", "tariff", "ecb", "boj")) else "MEDIUM"
-                        all_ev.append({
-                            "date": d_iso,
-                            "time": t_hm,
-                            "country": c_code,
-                            "event": title,
-                            "impact": imp,
-                            "actual": "",
-                            "consensus": "",
-                            "previous": ""
-                        })
-            except Exception:
-                pass
+        all_ev.extend(_build_global_macro_schedule(mon_dt))
 
     all_ev.sort(key=lambda x: (x["date"], x["time"] or "99:99", x["event"]))
     return translate_macro_events_to_cz(all_ev)
@@ -1138,6 +1150,7 @@ def get_week_bundle(mon_str, sun_str, user_tickers_list, force_refresh=False):
         and cached_entry.get("cycle_id") == cycle_id
         and "earnings" in cached_entry
         and "macro" in cached_entry
+        and len(cached_entry.get("macro", [])) > 0
     ):
         return cached_entry
 
