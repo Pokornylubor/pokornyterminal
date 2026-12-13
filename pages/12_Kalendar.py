@@ -7,8 +7,10 @@ import os
 import sys
 import re
 import random
+import subprocess
 import urllib.request
 import xml.etree.ElementTree as ET
+from bs4 import BeautifulSoup
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -20,6 +22,7 @@ aktualni_slozka = os.path.dirname(os.path.abspath(__file__))
 hlavni_slozka = os.path.dirname(aktualni_slozka) if os.path.basename(aktualni_slozka) == "pages" else aktualni_slozka
 sys.path.append(hlavni_slozka)
 WATCHLIST_FILE = os.path.join(hlavni_slozka, "watchlist.json")
+CALENDAR_CACHE_FILE = os.path.join(hlavni_slozka, "calendar_cache.json")
 
 import menu
 menu.vykresli_menu()
@@ -193,6 +196,13 @@ st.markdown("""
     background: #181B20;
     border: 1px solid #272A30;
 }
+.cal-cache-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: #71717A;
+    text-align: right;
+    margin-top: 4px;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -204,6 +214,7 @@ t = {
         "title": "KALENDÁŘ",
         "desc": "TÝDENNÍ HARMONOGRAM VÝSLEDKŮ (EARNINGS), MAKROEKONOMICKÝCH DAT, IPO A AKCIOVÝCH SPLITŮ.",
         "reload_btn": "Načíst / Aktualizovat",
+        "cache_lbl": "Paměť týdne aktualizována: {ts} (auto-refresh po 02:00 SEČ)",
         "tab_earn": "Výsledky (Earnings)",
         "tab_macro": "Makro",
         "tab_ipo": "IPO",
@@ -221,9 +232,9 @@ t = {
         "sess_bmo": "Before Market",
         "sess_amc": "After Market",
         "search_ph": "Filtrovat ticker nebo název...",
-        "loading": "NAČÍTÁNÍ KALENDÁŘE...",
+        "loading": "STAHOVÁNÍ DAT DO PAMĚTI KALENDÁŘE...",
         "empty_earn": "V tomto týdnu nejsou v kalendářových datech žádné výsledky firem (pro zvolený filtr).",
-        "empty_macro": "V tomto týdnu nejsou v kalendáři žádné makro události.",
+        "empty_macro": "V tomto týdnu nejsou v kalendáři žádné makro události (pro zvolený filtr).",
         "empty_ipo": "V tomto týdnu nejsou hlášena žádná IPO.",
         "empty_splits": "V tomto týdnu nejsou hlášeny žádné akciové splity.",
         "eps_lbl": "EPS",
@@ -246,6 +257,7 @@ t = {
         "title": "CALENDAR",
         "desc": "WEEKLY SCHEDULE OF EARNINGS RELEASES, MACROECONOMIC EVENTS, IPOS & STOCK SPLITS.",
         "reload_btn": "Load / Refresh",
+        "cache_lbl": "Weekly memory updated: {ts} (auto-refresh after 02:00 CET)",
         "tab_earn": "Earnings",
         "tab_macro": "Macro",
         "tab_ipo": "IPOs",
@@ -263,9 +275,9 @@ t = {
         "sess_bmo": "Before Market",
         "sess_amc": "After Market",
         "search_ph": "Filter ticker or company...",
-        "loading": "LOADING CALENDAR...",
+        "loading": "UPDATING WEEKLY CALENDAR MEMORY...",
         "empty_earn": "No earnings releases scheduled for this week and selected filter.",
-        "empty_macro": "No macroeconomic events scheduled for this week.",
+        "empty_macro": "No macroeconomic events scheduled for this week and filter.",
         "empty_ipo": "No IPOs scheduled for this week.",
         "empty_splits": "No stock splits scheduled for this week.",
         "eps_lbl": "EPS",
@@ -287,7 +299,51 @@ t = {
 }
 _ = t.get(current_lang, t["CZ"])
 
-# --- DATA & SETTINGS HELPERS ---
+# --- PERSISTENT NIGHTLY MEMORY ENGINE ---
+def git_sync_calendar(file_path, commit_msg):
+    try:
+        if "GITHUB_TOKEN" in st.secrets:
+            token = st.secrets["GITHUB_TOKEN"]
+            owner = st.secrets["GITHUB_OWNER"]
+            repo = st.secrets["GITHUB_REPO"]
+            remote_url = f"https://{owner}:{token}@github.com/{owner}/{repo}.git"
+            subprocess.run(["git", "config", "--global", "user.email", "bot@pokornyterminal.cz"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["git", "config", "--global", "user.name", "Terminal Bot"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["git", "pull", "--rebase", remote_url, "main"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["git", "add", file_path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["git", "commit", "-m", commit_msg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["git", "push", remote_url, "HEAD:main"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+
+def get_nightly_cycle_id():
+    """Vrací ID aktuálního 24h cyklu, který se přepíná každý den ve 02:00 SEČ."""
+    now_prg = datetime.now(ZoneInfo("Europe/Prague"))
+    shifted = now_prg - timedelta(hours=2)
+    return shifted.strftime("%Y-%m-%d")
+
+def load_calendar_memory():
+    if os.path.exists(CALENDAR_CACHE_FILE):
+        try:
+            with open(CALENDAR_CACHE_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, dict):
+                    return data
+        except Exception:
+            pass
+    return {"weeks": {}}
+
+def save_calendar_memory(mem_dict, sync_git=False):
+    # Udržujeme v paměti max 8 posledních týdnů, aby soubor zůstal malý a bleskový
+    weeks = mem_dict.get("weeks", {})
+    if len(weeks) > 8:
+        sorted_keys = sorted(weeks.keys(), key=lambda k: weeks[k].get("updated_at", ""), reverse=True)
+        mem_dict["weeks"] = {k: weeks[k] for k in sorted_keys[:8]}
+    with open(CALENDAR_CACHE_FILE, "w", encoding="utf-8") as f:
+        json.dump(mem_dict, f, indent=2, ensure_ascii=False)
+    if sync_git:
+        git_sync_calendar(CALENDAR_CACHE_FILE, "Kalendar: nocni / rucni aktualizace tydenni pameti")
+
 def load_watchlist_data():
     if os.path.exists(WATCHLIST_FILE):
         try:
@@ -440,7 +496,7 @@ def nasdaq_headers():
         "Accept-Language": "en-US,en;q=0.9"
     }
 
-# --- STRUCTURED CALENDAR FETCHERS ---
+# --- DATA FETCHERS (CALLED ONLY ON NIGHTLY REFRESH OR MANUAL RELOAD) ---
 def _fetch_yf_earnings_cal_all(mon_str, sun_str):
     out = []
     try:
@@ -479,8 +535,8 @@ def _fetch_yf_earnings_cal_all(mon_str, sun_str):
                         "eps_act": parse_float_safe(row[c_eps_act]) if c_eps_act else None,
                         "eps_est": parse_float_safe(row[c_eps_est]) if c_eps_est else None,
                         "surprise_pct": parse_float_safe(row[c_surp]) if c_surp else None,
-                        "rev_act": row[c_rev_act] if c_rev_act else None,
-                        "rev_est": row[c_rev_est] if c_rev_est else None,
+                        "rev_act": format_compact_money(row[c_rev_act]) if c_rev_act else None,
+                        "rev_est": format_compact_money(row[c_rev_est]) if c_rev_est else None,
                         "market_cap": parse_float_safe(row[c_mcap]) if c_mcap else 0.0
                     })
     except Exception:
@@ -522,7 +578,7 @@ def _fetch_nasdaq_earnings_day(d_str):
                     "eps_est": eps_est,
                     "surprise_pct": surp,
                     "rev_act": None,
-                    "rev_est": row.get("revenueForecast"),
+                    "rev_est": format_compact_money(row.get("revenueForecast")),
                     "market_cap": parse_float_safe(row.get("marketCap")) or 0.0
                 })
     except Exception:
@@ -570,11 +626,9 @@ def _fetch_yf_ticker_earnings_window(tkr, mon_str, sun_str):
         pass
     return found
 
-@st.cache_data(ttl=900, show_spinner=False)
-def fetch_weekly_earnings(mon_str, sun_str, user_tickers_tuple):
+def build_weekly_earnings(mon_str, sun_str, user_tickers_list):
     mon_dt = datetime.strptime(mon_str, "%Y-%m-%d").date()
     days = [(mon_dt + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7)]
-
     by_key = {}
 
     for item in _fetch_yf_earnings_cal_all(mon_str, sun_str):
@@ -595,9 +649,9 @@ def fetch_weekly_earnings(mon_str, sun_str, user_tickers_tuple):
                     if by_key[tk]["eps_act"] is None and item["eps_act"] is not None:
                         by_key[tk]["eps_act"] = item["eps_act"]
 
-    if user_tickers_tuple:
+    if user_tickers_list:
         with ThreadPoolExecutor(max_workers=8) as ex:
-            futs_u = [ex.submit(_fetch_yf_ticker_earnings_window, tk, mon_str, sun_str) for tk in user_tickers_tuple]
+            futs_u = [ex.submit(_fetch_yf_ticker_earnings_window, tk, mon_str, sun_str) for tk in user_tickers_list]
             for fut in as_completed(futs_u):
                 for res in fut.result():
                     tk = res["ticker"]
@@ -617,16 +671,76 @@ def fetch_weekly_earnings(mon_str, sun_str, user_tickers_tuple):
     items.sort(key=lambda x: (x["date"], -(x.get("market_cap") or 0.0), x["ticker"]))
     return items
 
-@st.cache_data(ttl=900, show_spinner=False)
-def fetch_weekly_macro(mon_str, sun_str):
+def _parse_investing_macro_html(mon_str, sun_str):
+    """Stáhne reálný ekonomický kalendář z Investing.com (bez API klíče)."""
+    out = []
+    try:
+        url = "https://www.investing.com/economic-calendar/"
+        headers = {
+            "User-Agent": random.choice(USER_AGENTS),
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9"
+        }
+        r = requests.get(url, headers=headers, timeout=9)
+        if r.status_code != 200:
+            return []
+        soup = BeautifulSoup(r.text, "lxml")
+        rows = soup.select("tr.js-event-item")
+        for tr in rows:
+            dt_attr = tr.get("data-event-datetime", "").strip()
+            if not dt_attr:
+                continue
+            d_iso = dt_attr[:10].replace("/", "-")
+            if not (mon_str <= d_iso <= sun_str):
+                continue
+            t_str = dt_attr[11:16] if len(dt_attr) >= 16 else ""
+            flag_el = tr.select_one("td.flagCur span")
+            ctry = flag_el.get("title", "").strip() if flag_el else ""
+            cur_txt = tr.select_one("td.flagCur").get_text(" ", strip=True) if tr.select_one("td.flagCur") else ""
+            if not ctry and "USD" in cur_txt:
+                ctry = "United States"
+
+            imp_icons = tr.select("td.sentiment i.grayFullBullishIcon")
+            bulls = len(imp_icons)
+            imp = "HIGH" if bulls >= 3 else ("MEDIUM" if bulls == 2 else "LOW")
+
+            ev_el = tr.select_one("td.event a") or tr.select_one("td.event")
+            ev_name = ev_el.get_text(" ", strip=True) if ev_el else ""
+            if not ev_name:
+                continue
+
+            act_el = tr.select_one("td.act")
+            cons_el = tr.select_one("td.fore")
+            prev_el = tr.select_one("td.prev")
+
+            act_v = act_el.get_text(" ", strip=True) if act_el else ""
+            cons_v = cons_el.get_text(" ", strip=True) if cons_el else ""
+            prev_v = prev_el.get_text(" ", strip=True) if prev_el else ""
+
+            out.append({
+                "date": d_iso,
+                "time": t_str,
+                "country": ctry or cur_txt,
+                "event": ev_name,
+                "impact": imp,
+                "actual": act_v if act_v not in ("", "\xa0") else "—",
+                "consensus": cons_v if cons_v not in ("", "\xa0") else "—",
+                "previous": prev_v if prev_v not in ("", "\xa0") else "—"
+            })
+    except Exception:
+        pass
+    return out
+
+def build_weekly_macro(mon_str, sun_str):
     mon_dt = datetime.strptime(mon_str, "%Y-%m-%d").date()
     days = [(mon_dt + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7)]
     all_ev = []
 
+    # 1. yf.Calendars ekonomický kalendář
     try:
         if hasattr(yf, "Calendars"):
             cal = yf.Calendars(start=mon_str, end=sun_str)
-            df_e = cal.get_economic_events_calendar(limit=200)
+            df_e = cal.get_economic_events_calendar(limit=250)
             if df_e is not None and not df_e.empty:
                 c_dt = _find_col(df_e, ["startdatetime", "date", "eventdate"])
                 c_ev = _find_col(df_e, ["eventname", "event", "title", "name"])
@@ -660,39 +774,49 @@ def fetch_weekly_macro(mon_str, sun_str):
                         "impact": imp,
                         "actual": str(row[c_ac]).strip() if (c_ac and pd.notna(row[c_ac]) and str(row[c_ac]).strip()) else "—",
                         "consensus": str(row[c_co]).strip() if (c_co and pd.notna(row[c_co]) and str(row[c_co]).strip()) else "—",
-                        "previous": str(row[c_pr]).strip() if (c_pr and pd.notna(row[c_pr]) and str(row[c_pr]).strip()) else "—",
-                        "is_feed": False
+                        "previous": str(row[c_pr]).strip() if (c_pr and pd.notna(row[c_pr]) and str(row[c_pr]).strip()) else "—"
                     })
     except Exception:
         pass
 
+    # 2. Investing.com Economic Calendar (strukturované tabulkové události)
     if not all_ev:
-        for d_s in days:
-            try:
-                r = requests.get(f"https://api.nasdaq.com/api/calendar/economicevents?date={d_s}", headers=nasdaq_headers(), timeout=7)
-                if r.status_code == 200:
-                    rows = (r.json().get("data") or {}).get("rows") or []
-                    for row in rows:
-                        ev_name = str(row.get("eventName") or "").strip()
-                        if not ev_name:
-                            continue
-                        ctry = str(row.get("country") or "").strip()
-                        ev_low = ev_name.lower()
-                        imp = "HIGH" if any(k in ev_low for k in ("fomc", "fed ", "interest rate", "cpi", "inflation", "pce", "nonfarm", "payroll", "gdp", "unemployment", "retail sales", "ppi")) else ("MEDIUM" if any(k in ev_low for k in ("housing", "durable", "consumer confidence", "michigan", "jobless", "trade balance", "treasury")) else "LOW")
-                        all_ev.append({
-                            "date": d_s,
-                            "time": str(row.get("gmt") or row.get("time") or "").strip(),
-                            "country": ctry,
-                            "event": ev_name,
-                            "impact": imp,
-                            "actual": str(row.get("actual") or "").strip() or "—",
-                            "consensus": str(row.get("consensus") or "").strip() or "—",
-                            "previous": str(row.get("previous") or "").strip() or "—",
-                            "is_feed": False
-                        })
-            except Exception:
-                pass
+        all_ev.extend(_parse_investing_macro_html(mon_str, sun_str))
 
+    # 3. Nasdaq Economic Calendar po dnech
+    if not all_ev:
+        with ThreadPoolExecutor(max_workers=7) as ex:
+            def _one_nasdaq_mac(d_s):
+                res_d = []
+                try:
+                    r = requests.get(f"https://api.nasdaq.com/api/calendar/economicevents?date={d_s}", headers=nasdaq_headers(), timeout=7)
+                    if r.status_code == 200:
+                        rows = (r.json().get("data") or {}).get("rows") or []
+                        for row in rows:
+                            ev_name = str(row.get("eventName") or "").strip()
+                            if not ev_name:
+                                continue
+                            ctry = str(row.get("country") or "").strip()
+                            ev_low = ev_name.lower()
+                            imp = "HIGH" if any(k in ev_low for k in ("fomc", "fed ", "interest rate", "cpi", "inflation", "pce", "nonfarm", "payroll", "gdp", "unemployment", "retail sales", "ppi")) else ("MEDIUM" if any(k in ev_low for k in ("housing", "durable", "consumer confidence", "michigan", "jobless", "trade balance", "treasury")) else "LOW")
+                            res_d.append({
+                                "date": d_s,
+                                "time": str(row.get("gmt") or row.get("time") or "").strip(),
+                                "country": ctry,
+                                "event": ev_name,
+                                "impact": imp,
+                                "actual": str(row.get("actual") or "").strip() or "—",
+                                "consensus": str(row.get("consensus") or "").strip() or "—",
+                                "previous": str(row.get("previous") or "").strip() or "—"
+                            })
+                except Exception:
+                    pass
+                return res_d
+
+            for fut in as_completed([ex.submit(_one_nasdaq_mac, d) for d in days]):
+                all_ev.extend(fut.result())
+
+    # 4. Oficiální zasedání FOMC (pokud spadají do týdne)
     fomc_known = {
         "2026-10-28": "FOMC Interest Rate Decision & Press Conference",
         "2026-12-09": "FOMC Interest Rate Decision & Dot Plot Projections",
@@ -706,14 +830,15 @@ def fetch_weekly_macro(mon_str, sun_str):
             if not any(e["date"] == f_dt and "fomc" in e["event"].lower() for e in all_ev):
                 all_ev.append({
                     "date": f_dt, "time": "14:00 EST", "country": "United States",
-                    "event": f_title, "impact": "HIGH", "actual": "—", "consensus": "—", "previous": "—",
-                    "is_feed": False
+                    "event": f_title, "impact": "HIGH", "actual": "—", "consensus": "—", "previous": "—"
                 })
 
+    # 5. Záložní makro události z MarketWatch / Investing.com Economy RSS (jen pro dny ve zvoleném týdnu)
     if not all_ev:
         macro_feeds = [
-            ("CNBC Economy", "https://www.cnbc.com/id/20910258/device/rss/rss.html"),
-            ("Investing.com Economy", "https://www.investing.com/rss/news_14.rss")
+            ("MarketWatch Macro", "https://feeds.marketwatch.com/marketwatch/realtimeheadlines/"),
+            ("Investing.com Economy", "https://www.investing.com/rss/news_14.rss"),
+            ("CNBC Economy", "https://www.cnbc.com/id/20910258/device/rss/rss.html")
         ]
         seen_titles = set()
         for src_lbl, f_url in macro_feeds:
@@ -721,9 +846,12 @@ def fetch_weekly_macro(mon_str, sun_str):
                 r = requests.get(f_url, headers={"User-Agent": random.choice(USER_AGENTS), "Accept": "application/rss+xml, */*"}, timeout=7)
                 if r.status_code == 200:
                     root = ET.fromstring(r.content)
-                    for item in root.findall(".//item")[:20]:
+                    for item in root.findall(".//item")[:25]:
                         title = (item.find("title").text or "").strip() if item.find("title") is not None else ""
                         if not title or title.lower() in seen_titles:
+                            continue
+                        t_low = title.lower()
+                        if not any(k in t_low for k in ("fed", "fomc", "cpi", "inflation", "pce", "payroll", "jobs", "unemployment", "gdp", "rate", "treasury", "yield", "retail sales", "ppi", "ism", "pmi", "ecb", "boj")):
                             continue
                         pub_raw = (item.find("pubDate").text or "").strip() if item.find("pubDate") is not None else ""
                         try:
@@ -735,19 +863,17 @@ def fetch_weekly_macro(mon_str, sun_str):
                             t_hm = ""
                         if not d_iso or not (mon_str <= d_iso <= sun_str):
                             continue
-                        seen_titles.add(title.lower())
-                        t_low = title.lower()
-                        imp = "HIGH" if any(k in t_low for k in ("fed", "fomc", "cpi", "inflation", "pce", "payroll", "jobs", "gdp", "rate", "treasury", "tariff")) else "MEDIUM"
+                        seen_titles.add(t_low)
+                        imp = "HIGH" if any(k in t_low for k in ("fed", "fomc", "cpi", "inflation", "pce", "payroll", "gdp", "rate")) else "MEDIUM"
                         all_ev.append({
                             "date": d_iso,
                             "time": t_hm,
-                            "country": src_lbl,
+                            "country": "United States",
                             "event": title,
                             "impact": imp,
                             "actual": "—",
                             "consensus": "—",
-                            "previous": "—",
-                            "is_feed": True
+                            "previous": "—"
                         })
             except Exception:
                 pass
@@ -756,8 +882,7 @@ def fetch_weekly_macro(mon_str, sun_str):
     all_ev.sort(key=lambda x: (x["date"], imp_rank.get(x["impact"], 3), x["time"]))
     return all_ev
 
-@st.cache_data(ttl=1800, show_spinner=False)
-def fetch_weekly_ipos(mon_str, sun_str):
+def build_weekly_ipos(mon_str, sun_str):
     out = []
     try:
         if hasattr(yf, "Calendars"):
@@ -815,8 +940,7 @@ def fetch_weekly_ipos(mon_str, sun_str):
     out.sort(key=lambda x: (x["date"], x["ticker"]))
     return out
 
-@st.cache_data(ttl=1800, show_spinner=False)
-def fetch_weekly_splits(mon_str, sun_str):
+def build_weekly_splits(mon_str, sun_str):
     out = []
     try:
         if hasattr(yf, "Calendars"):
@@ -864,6 +988,47 @@ def fetch_weekly_splits(mon_str, sun_str):
     out.sort(key=lambda x: (x["date"], x["ticker"]))
     return out
 
+def get_week_bundle(mon_str, sun_str, user_tickers_list, force_refresh=False):
+    """Načte celý týden z trvalé paměti (calendar_cache.json), a obnoví ho jen po 02:00 SEČ nebo na vyžádání."""
+    week_key = f"{mon_str}_{sun_str}"
+    cycle_id = get_nightly_cycle_id()
+    mem = load_calendar_memory()
+    cached_entry = mem.get("weeks", {}).get(week_key)
+
+    if (
+        not force_refresh
+        and cached_entry
+        and cached_entry.get("cycle_id") == cycle_id
+        and "earnings" in cached_entry
+        and "macro" in cached_entry
+    ):
+        return cached_entry
+
+    # Stažení všech 4 kalendářů paralelně v jednom kroku a uložení do paměti
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        f_earn = ex.submit(build_weekly_earnings, mon_str, sun_str, user_tickers_list)
+        f_mac = ex.submit(build_weekly_macro, mon_str, sun_str)
+        f_ipo = ex.submit(build_weekly_ipos, mon_str, sun_str)
+        f_spl = ex.submit(build_weekly_splits, mon_str, sun_str)
+
+        earn_res = f_earn.result()
+        mac_res = f_mac.result()
+        ipo_res = f_ipo.result()
+        spl_res = f_spl.result()
+
+    now_prg_str = datetime.now(ZoneInfo("Europe/Prague")).strftime("%d.%m.%Y %H:%M")
+    new_entry = {
+        "cycle_id": cycle_id,
+        "updated_at": now_prg_str,
+        "earnings": earn_res,
+        "macro": mac_res,
+        "ipos": ipo_res,
+        "splits": spl_res
+    }
+    mem.setdefault("weeks", {})[week_key] = new_entry
+    save_calendar_memory(mem, sync_git=force_refresh)
+    return new_entry
+
 def call_llm_simple(prompt_txt):
     if not api_key or not selected_model:
         return None
@@ -882,14 +1047,11 @@ def call_llm_simple(prompt_txt):
     with urllib.request.urlopen(req, timeout=25) as resp:
         return json.loads(resp.read().decode("utf-8"))["choices"][0]["message"]["content"]
 
+force_reload_now = False
 with c_top_r:
     st.markdown('<div style="padding-top:20px;"></div>', unsafe_allow_html=True)
     if st.button(_["reload_btn"], use_container_width=True, type="primary"):
-        fetch_weekly_earnings.clear()
-        fetch_weekly_macro.clear()
-        fetch_weekly_ipos.clear()
-        fetch_weekly_splits.clear()
-        st.rerun()
+        force_reload_now = True
 
 # --- WEEK NAVIGATION BAR ---
 today_prg = datetime.now(ZoneInfo("Europe/Prague")).date()
@@ -927,12 +1089,17 @@ with nav4:
             st.session_state.cal_week_offset = 0
             st.rerun()
 
+# --- LOAD WEEK DATA FROM NIGHTLY MEMORY ---
+with st.spinner(_["loading"]):
+    week_data = get_week_bundle(mon_str, sun_str, all_user_tickers, force_refresh=force_reload_now)
+
+st.markdown(f'<div class="cal-cache-meta">{_["cache_lbl"].format(ts=week_data.get("updated_at", ""))}</div>', unsafe_allow_html=True)
 st.markdown("---")
 
 # --- MAIN TABS ---
 tab_earn, tab_macro, tab_ipo, tab_splits = st.tabs([_["tab_earn"], _["tab_macro"], _["tab_ipo"], _["tab_splits"]])
 
-# --- TAB 1: ALL EARNINGS (BEFORE / AFTER MARKET) ---
+# --- TAB 1: ALL EARNINGS ---
 with tab_earn:
     f_col1, f_col2, f_col3 = st.columns([1.8, 1.4, 1.4])
     scope_choice = f_col1.radio(
@@ -948,9 +1115,7 @@ with tab_earn:
     )
     q_earn = f_col3.text_input("SEARCH", placeholder=_["search_ph"], label_visibility="collapsed").strip().lower()
 
-    with st.spinner(_["loading"]):
-        earn_items = fetch_weekly_earnings(mon_str, sun_str, tuple(all_user_tickers))
-
+    earn_items = week_data.get("earnings", [])
     filtered_earn = []
     for it in earn_items:
         tk = it["ticker"]
@@ -1008,12 +1173,10 @@ with tab_earn:
                 elif it["eps_est"] is not None:
                     right_parts.append(f'<span><span class="cal-metric-lbl">{_["eps_est_lbl"]}</span> <span class="cal-metric-val">{it["eps_est"]:.2f}</span></span>')
 
-                rev_act_s = format_compact_money(it.get("rev_act"))
-                rev_est_s = format_compact_money(it.get("rev_est"))
-                if rev_act_s:
-                    right_parts.append(f'<span><span class="cal-metric-lbl">{_["rev_lbl"]}</span> <span class="cal-metric-val">{rev_act_s}</span></span>')
-                elif rev_est_s:
-                    right_parts.append(f'<span><span class="cal-metric-lbl">{_["rev_est_lbl"]}</span> <span class="cal-metric-val">{rev_est_s}</span></span>')
+                if it.get("rev_act"):
+                    right_parts.append(f'<span><span class="cal-metric-lbl">{_["rev_lbl"]}</span> <span class="cal-metric-val">{it["rev_act"]}</span></span>')
+                elif it.get("rev_est"):
+                    right_parts.append(f'<span><span class="cal-metric-lbl">{_["rev_est_lbl"]}</span> <span class="cal-metric-val">{it["rev_est"]}</span></span>')
 
                 right_html = "".join(right_parts) if right_parts else '<span class="cal-metric-lbl">—</span>'
 
@@ -1029,20 +1192,19 @@ with tab_earn:
 # --- TAB 2: MACRO CALENDAR ---
 with tab_macro:
     mc1, mc2 = st.columns([2.2, 1.6])
-    only_us_high = mc1.checkbox("Pouze klíčové US & vysoký/střední dopad" if current_lang == "CZ" else "Key US & High/Medium impact only", value=True)
+    only_us_high = mc1.checkbox("Pouze klíčové US & vysoký/střední dopad" if current_lang == "CZ" else "Key US & High/Medium impact only", value=False)
     q_mac = mc2.text_input("SEARCH_MAC", placeholder=_["search_ph"], label_visibility="collapsed").strip().lower()
 
-    with st.spinner(_["loading"]):
-        macro_events = fetch_weekly_macro(mon_str, sun_str)
-
+    macro_events = week_data.get("macro", [])
     filtered_mac = []
     for ev in macro_events:
         if only_us_high:
             if ev["impact"] == "LOW":
                 continue
-            if not ev.get("is_feed") and ev["country"] and "united states" not in ev["country"].lower() and "us" != ev["country"].lower():
+            ct_low = (ev.get("country") or "").lower()
+            if ct_low and "united states" not in ct_low and "usd" not in ct_low and ct_low != "us":
                 continue
-        if q_mac and q_mac not in ev["event"].lower() and q_mac not in ev["country"].lower():
+        if q_mac and q_mac not in ev["event"].lower() and q_mac not in (ev.get("country") or "").lower():
             continue
         filtered_mac.append(ev)
 
@@ -1055,7 +1217,7 @@ with tab_macro:
 
         for d_key in sorted(by_day_m.keys()):
             d_obj = datetime.strptime(d_key, "%Y-%m-%d").date()
-            st.markdown(f'<div class="cal-day-hdr">{format_day_header(d_obj, current_lang)}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="cal-day-hdr">{format_day_header(d_obj, current_lang)} · {len(by_day_m[d_key])}</div>', unsafe_allow_html=True)
 
             rows_html = ['<div class="cal-group-box">']
             for ev in by_day_m[d_key]:
@@ -1068,7 +1230,7 @@ with tab_macro:
 
                 time_tag = f'<span class="cal-ticker" style="color:#A1A1AA; min-width:74px;">{ev["time"] or "—"}</span>'
                 imp_badge = f'<span class="cal-badge {imp_cls}">{imp_lbl}</span>'
-                ctry_badge = f'<span class="cal-badge">{ev["country"][:18]}</span>' if ev["country"] else ""
+                ctry_badge = f'<span class="cal-badge">{ev["country"][:18]}</span>' if ev.get("country") else ""
 
                 right_m = (
                     f'<span><span class="cal-metric-lbl">{_["act_lbl"]}</span> <span class="cal-metric-val">{ev["actual"]}</span></span>'
@@ -1087,9 +1249,7 @@ with tab_macro:
 
 # --- TAB 3: IPOS ---
 with tab_ipo:
-    with st.spinner(_["loading"]):
-        ipo_list = fetch_weekly_ipos(mon_str, sun_str)
-
+    ipo_list = week_data.get("ipos", [])
     if not ipo_list:
         st.info(_["empty_ipo"])
     else:
@@ -1104,7 +1264,7 @@ with tab_ipo:
             rows_html = ['<div class="cal-group-box">']
             for ip in by_day_i[d_key]:
                 tk = ip["ticker"]
-                ex_badge = f'<span class="cal-badge">{ip["exchange"]}</span>' if ip["exchange"] else ""
+                ex_badge = f'<span class="cal-badge">{ip["exchange"]}</span>' if ip.get("exchange") else ""
                 right_i = (
                     f'<span><span class="cal-metric-lbl">Cena</span> <span class="cal-metric-val">{ip["price_range"]}</span></span>'
                     f'<span><span class="cal-metric-lbl">Objem</span> <span class="cal-metric-val">{ip["deal_size"]}</span></span>'
@@ -1120,9 +1280,7 @@ with tab_ipo:
 
 # --- TAB 4: STOCK SPLITS ---
 with tab_splits:
-    with st.spinner(_["loading"]):
-        split_list = fetch_weekly_splits(mon_str, sun_str)
-
+    split_list = week_data.get("splits", [])
     if not split_list:
         st.info(_["empty_splits"])
     else:
@@ -1160,8 +1318,8 @@ if st.button(_["ai_btn"], use_container_width=True):
         st.warning(_["ai_no_key"])
     else:
         with st.spinner(_["ai_spin"]):
-            earn_w = fetch_weekly_earnings(mon_str, sun_str, tuple(all_user_tickers))
-            mac_w = fetch_weekly_macro(mon_str, sun_str)
+            earn_w = week_data.get("earnings", [])
+            mac_w = week_data.get("macro", [])
             wl_earn = [e for e in earn_w if e["ticker"] in all_user_tickers]
             top_earn = earn_w[:25]
             high_mac = [m for m in mac_w if m["impact"] in ("HIGH", "MEDIUM")][:20]
