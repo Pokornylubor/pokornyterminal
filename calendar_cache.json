@@ -2,7 +2,7 @@
   "weeks": {
     "2026-12-07_2026-12-13": {
       "cycle_id": "2026-12-13",
-      "updated_at": "13.12.2026 21:40",
+      "updated_at": "13.12.2026 22:00",
       "earnings": [
         {
           "date": "2026-12-07",
@@ -1003,14 +1003,34 @@
       ],
       "macro": [
         {
-          "date": "2026-12-09",
-          "time": "14:00 EST",
-          "country": "United States",
-          "event": "FOMC Interest Rate Decision & Dot Plot Projections",
-          "impact": "HIGH",
-          "actual": "—",
-          "consensus": "—",
-          "previous": "—"
+          "date": "2026-12-13",
+          "time": "9:30pm",
+          "ccy": "NZD",
+          "event": "BusinessNZ Services Index",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "",
+          "previous": "51.7"
+        },
+        {
+          "date": "2026-12-13",
+          "time": "11:50pm",
+          "ccy": "JPY",
+          "event": "Tankan Manufacturing Index",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "26",
+          "previous": "24"
+        },
+        {
+          "date": "2026-12-13",
+          "time": "11:50pm",
+          "ccy": "JPY",
+          "event": "Tankan Non-Manufacturing Index",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "35",
+          "previous": "35"
         }
       ],
       "ipos": [
