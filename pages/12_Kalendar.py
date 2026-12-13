@@ -9,6 +9,7 @@ import re
 import random
 import subprocess
 import urllib.request
+import urllib.error
 import xml.etree.ElementTree as ET
 from bs4 import BeautifulSoup
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -232,7 +233,7 @@ st.markdown("""
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.78rem;
     color: #71717A;
-    min-width: 82px;
+    min-width: 86px;
     text-align: right;
 }
 .cal-cache-meta {
@@ -270,13 +271,13 @@ t = {
         "sess_all": "Všechny časy",
         "sess_bmo": "Before Market",
         "sess_amc": "After Market",
-        "imp_high_btn": "High impact",
-        "imp_med_btn": "High + Medium",
-        "imp_all_btn": "All",
-        "search_ph": "Filtrovat ticker, zemi nebo název...",
-        "loading": "STAHOVÁNÍ DAT DO PAMĚTI KALENDÁŘE...",
+        "imp_all_btn": "Vše",
+        "imp_med_btn": "Vysoký + Střední",
+        "imp_high_btn": "Vysoký dopad",
+        "search_ph": "Filtrovat ticker, zemi nebo událost...",
+        "loading": "STAHOVÁNÍ A PŘEKLAD DAT DO PAMĚTI KALENDÁŘE...",
         "empty_earn": "V tomto týdnu nejsou v kalendářových datech žádné výsledky firem (pro zvolený filtr).",
-        "empty_macro": "V tomto týdnu nejsou v makro kalendáři žádné události (pro zvolený filtr).",
+        "empty_macro": "V tomto týnu nejsou v makro kalendáři žádné události (pro zvolený filtr).",
         "empty_ipo": "V tomto týdnu nejsou hlášena žádná IPO.",
         "empty_splits": "V tomto týdnu nejsou hlášeny žádné akciové splity.",
         "eps_lbl": "EPS",
@@ -285,8 +286,8 @@ t = {
         "rev_est_lbl": "Tržby odh.",
         "bmo": "Before Market",
         "amc": "After Market",
-        "est_short": "Est.",
-        "prev_short": "Prev.",
+        "est_short": "Odh.",
+        "prev_short": "Předch.",
         "ai_btn": "AI souhrn událostí tohoto týdne",
         "ai_spin": "AI vyhodnocuje ověřené události tohoto týdne...",
         "ai_no_key": "Pro AI souhrn nastavte GROQ_API_KEY v Secrets a vyberte model v Nastavení."
@@ -312,9 +313,9 @@ t = {
         "sess_all": "All Sessions",
         "sess_bmo": "Before Market",
         "sess_amc": "After Market",
-        "imp_high_btn": "High impact",
-        "imp_med_btn": "High + Medium",
         "imp_all_btn": "All",
+        "imp_med_btn": "High + Medium",
+        "imp_high_btn": "High impact",
         "search_ph": "Filter ticker, country or event...",
         "loading": "UPDATING WEEKLY CALENDAR MEMORY...",
         "empty_earn": "No earnings releases scheduled for this week and selected filter.",
@@ -423,6 +424,95 @@ COUNTRY_CODES = {
     "singapore": "SG", "indonesia": "ID", "thailand": "TH",
     "tunisia": "TN", "united arab emirates": "AE", "uae": "AE"
 }
+
+MACRO_CZ_PHRASES = [
+    ("Inflation Rate MoM", "Míra inflace meziměsíčně"),
+    ("Inflation Rate YoY", "Míra inflace meziročně"),
+    ("Core Inflation Rate", "Jádrová inflace"),
+    ("Foreign Exchange Reserves", "Devizové rezervy"),
+    ("Retail Sales YoY", "Maloobchodní tržby meziročně"),
+    ("Retail Sales MoM", "Maloobchodní tržby meziměsíčně"),
+    ("Retail Sales", "Maloobchodní tržby"),
+    ("Unemployment Rate", "Míra nezaměstnanosti"),
+    ("Interest Rate Decision", "Rozhodnutí o úrokové sazbě"),
+    ("Trade Balance", "Obchodní bilance"),
+    ("Industrial Production", "Průmyslová výroba"),
+    ("Consumer Confidence", "Spotřebitelská důvěra"),
+    ("Jobless Claims", "Žádosti o podporu v nezaměstnanosti"),
+    ("Nonfarm Payrolls", "Počet pracovních míst mimo zemědělství (NFP)"),
+    ("Leading Index", "Vůdčí ekonomický index"),
+    ("Constitution Day", "Den ústavy"),
+    ("The King's Birthday", "Narozeniny krále"),
+    ("Year", "letý"),
+    ("Auction", "aukce")
+]
+
+def fallback_translate_macro_en_to_cz(txt):
+    res = txt
+    for en_p, cz_p in MACRO_CZ_PHRASES:
+        res = re.sub(re.escape(en_p), cz_p, res, flags=re.IGNORECASE)
+    return res
+
+def translate_macro_events_to_cz(events_list):
+    if not events_list:
+        return events_list
+
+    # Nejdřív rychlý slovníkový překlad pro všechny položky
+    for ev in events_list:
+        if not ev.get("event_cz"):
+            ev["event_cz"] = fallback_translate_macro_en_to_cz(ev.get("event", ""))
+
+    if not api_key or not selected_model:
+        return events_list
+
+    unique_en = []
+    seen = set()
+    for ev in events_list:
+        orig = (ev.get("event") or "").strip()
+        if orig and orig not in seen:
+            seen.add(orig)
+            unique_en.append(orig)
+
+    if not unique_en:
+        return events_list
+
+    url = "https://api.groq.com/openai/v1/chat/completions" if model_provider == "Groq" else "https://api.openai.com/v1/chat/completions"
+    # Zpracování po dávkách max po 35 názvech, aby překlad proběhl rychle a spolehlivě
+    for start_i in range(0, len(unique_en), 35):
+        batch = unique_en[start_i:start_i + 35]
+        prompt = (
+            "Přelož následující názvy makroekonomických událostí z angličtiny do přirozené spisovné češtiny "
+            "(zachovej zkratky jako CPI, PPI, PMI, GDP, FOMC, MoM, YoY, QoQ, označení měsíců jako Nov, Dec, Q3 apod.). "
+            "Vrať VÝHRADNĚ platné JSON pole řetězců stejné délky a přesného pořadí:\n"
+            + json.dumps(batch, ensure_ascii=False)
+        )
+        try:
+            payload = json.dumps({
+                "model": selected_model,
+                "messages": [{"role": "user", "content": prompt}],
+                "temperature": 0.1,
+                "max_tokens": 1600
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                url, data=payload,
+                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json", "User-Agent": random.choice(USER_AGENTS)},
+                method="POST"
+            )
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                raw_out = json.loads(resp.read().decode("utf-8"))["choices"][0]["message"]["content"].strip()
+                if raw_out.startswith("```"):
+                    raw_out = raw_out.strip("`").replace("json\n", "", 1).strip()
+                translated_batch = json.loads(raw_out)
+                if isinstance(translated_batch, list) and len(translated_batch) == len(batch):
+                    tr_map = {batch[i]: str(translated_batch[i]).strip() for i in range(len(batch)) if str(translated_batch[i]).strip()}
+                    for ev in events_list:
+                        orig = (ev.get("event") or "").strip()
+                        if orig in tr_map:
+                            ev["event_cz"] = tr_map[orig]
+        except Exception:
+            pass
+
+    return events_list
 
 def country_badge_text(ctry):
     if not ctry:
@@ -547,8 +637,8 @@ def nasdaq_headers():
     return {
         "User-Agent": random.choice(USER_AGENTS),
         "Accept": "application/json, text/plain, */*",
-        "Origin": "https://www.nasdaq.com",
-        "Referer": "https://www.nasdaq.com/",
+        "Origin": "[https://www.nasdaq.com](https://www.nasdaq.com)",
+        "Referer": "[https://www.nasdaq.com/](https://www.nasdaq.com/)",
         "Accept-Language": "en-US,en;q=0.9"
     }
 
@@ -600,7 +690,7 @@ def _fetch_yf_earnings_cal_all(mon_str, sun_str):
     return out
 
 def _fetch_nasdaq_earnings_day(d_str):
-    url = f"https://api.nasdaq.com/api/calendar/earnings?date={d_str}"
+    url = f"[https://api.nasdaq.com/api/calendar/earnings?date=](https://api.nasdaq.com/api/calendar/earnings?date=){d_str}"
     out = []
     try:
         r = requests.get(url, headers=nasdaq_headers(), timeout=7)
@@ -728,10 +818,9 @@ def build_weekly_earnings(mon_str, sun_str, user_tickers_list):
     return items
 
 def _fetch_tradingeconomics_macro(mon_str, sun_str):
-    """Stáhne globální makro kalendář z Trading Economics."""
     out = []
     try:
-        url = "https://tradingeconomics.com/calendar"
+        url = "[https://tradingeconomics.com/calendar](https://tradingeconomics.com/calendar)"
         headers = {
             "User-Agent": random.choice(USER_AGENTS),
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -794,11 +883,11 @@ def build_weekly_macro(mon_str, sun_str):
     days = [(mon_dt + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7)]
     all_ev = []
 
-    # 1. yf.Calendars ekonomický kalendář
+    # 1. yf.Calendars ekonomický kalendář (všechny země)
     try:
         if hasattr(yf, "Calendars"):
             cal = yf.Calendars(start=mon_str, end=sun_str)
-            df_e = cal.get_economic_events_calendar(limit=300)
+            df_e = cal.get_economic_events_calendar(limit=400)
             if df_e is not None and not df_e.empty:
                 c_dt = _find_col(df_e, ["startdatetime", "date", "eventdate"])
                 c_ev = _find_col(df_e, ["eventname", "event", "title", "name"])
@@ -847,17 +936,17 @@ def build_weekly_macro(mon_str, sun_str):
     except Exception:
         pass
 
-    # 2. Trading Economics kalendář
+    # 2. Trading Economics kalendář (všechny země)
     if not all_ev:
         all_ev.extend(_fetch_tradingeconomics_macro(mon_str, sun_str))
 
-    # 3. Nasdaq Economic Calendar po dnech
+    # 3. Nasdaq Economic Calendar po dnech (všechny země)
     if not all_ev:
         with ThreadPoolExecutor(max_workers=7) as ex:
             def _one_nasdaq_mac(d_s):
                 res_d = []
                 try:
-                    r = requests.get(f"https://api.nasdaq.com/api/calendar/economicevents?date={d_s}", headers=nasdaq_headers(), timeout=7)
+                    r = requests.get(f"[https://api.nasdaq.com/api/calendar/economicevents?date=](https://api.nasdaq.com/api/calendar/economicevents?date=){d_s}", headers=nasdaq_headers(), timeout=7)
                     if r.status_code == 200:
                         rows = (r.json().get("data") or {}).get("rows") or []
                         for row in rows:
@@ -886,11 +975,11 @@ def build_weekly_macro(mon_str, sun_str):
             for fut in as_completed([ex.submit(_one_nasdaq_mac, d) for d in days]):
                 all_ev.extend(fut.result())
 
-    # 4. Záložní reálné ekonomické položky z RSS feedů jen pro dny ve zvoleném týdnu
+    # 4. Záložní ekonomické položky z RSS feedů jen pro dny ve zvoleném týdnu
     if not all_ev:
         macro_feeds = [
-            ("US", "https://www.investing.com/rss/news_14.rss"),
-            ("US", "https://www.cnbc.com/id/20910258/device/rss/rss.html")
+            ("EU", "[https://www.investing.com/rss/news_14.rss](https://www.investing.com/rss/news_14.rss)"),
+            ("US", "[https://www.cnbc.com/id/20910258/device/rss/rss.html](https://www.cnbc.com/id/20910258/device/rss/rss.html)")
         ]
         seen = set()
         for c_code, f_url in macro_feeds:
@@ -914,7 +1003,7 @@ def build_weekly_macro(mon_str, sun_str):
                             continue
                         seen.add(title.lower())
                         t_low = title.lower()
-                        imp = "HIGH" if any(k in t_low for k in ("fed", "fomc", "cpi", "inflation", "pce", "payroll", "jobs", "gdp", "rate", "treasury", "tariff")) else "MEDIUM"
+                        imp = "HIGH" if any(k in t_low for k in ("fed", "fomc", "cpi", "inflation", "pce", "payroll", "jobs", "gdp", "rate", "treasury", "tariff", "ecb", "boj")) else "MEDIUM"
                         all_ev.append({
                             "date": d_iso,
                             "time": t_hm,
@@ -929,7 +1018,7 @@ def build_weekly_macro(mon_str, sun_str):
                 pass
 
     all_ev.sort(key=lambda x: (x["date"], x["time"] or "99:99", x["event"]))
-    return all_ev
+    return translate_macro_events_to_cz(all_ev)
 
 def build_weekly_ipos(mon_str, sun_str):
     out = []
@@ -964,7 +1053,7 @@ def build_weekly_ipos(mon_str, sun_str):
     if not out:
         for m_str in list(dict.fromkeys([mon_str[:7], sun_str[:7]])):
             try:
-                r = requests.get(f"https://api.nasdaq.com/api/ipo/calendar?date={m_str}", headers=nasdaq_headers(), timeout=7)
+                r = requests.get(f"[https://api.nasdaq.com/api/ipo/calendar?date=](https://api.nasdaq.com/api/ipo/calendar?date=){m_str}", headers=nasdaq_headers(), timeout=7)
                 if r.status_code == 200:
                     data = r.json().get("data") or {}
                     for sec_key in ("upcoming", "priced"):
@@ -1017,7 +1106,7 @@ def build_weekly_splits(mon_str, sun_str):
 
     if not out:
         try:
-            r = requests.get("https://api.nasdaq.com/api/calendar/splits", headers=nasdaq_headers(), timeout=7)
+            r = requests.get("[https://api.nasdaq.com/api/calendar/splits](https://api.nasdaq.com/api/calendar/splits)", headers=nasdaq_headers(), timeout=7)
             if r.status_code == 200:
                 rows = (r.json().get("data") or {}).get("rows") or []
                 for row in rows:
@@ -1079,7 +1168,7 @@ def get_week_bundle(mon_str, sun_str, user_tickers_list, force_refresh=False):
 def call_llm_simple(prompt_txt):
     if not api_key or not selected_model:
         return None
-    url = "https://api.groq.com/openai/v1/chat/completions" if model_provider == "Groq" else "https://api.openai.com/v1/chat/completions"
+    url = "[https://api.groq.com/openai/v1/chat/completions](https://api.groq.com/openai/v1/chat/completions)" if model_provider == "Groq" else "[https://api.openai.com/v1/chat/completions](https://api.openai.com/v1/chat/completions)"
     payload = json.dumps({
         "model": selected_model,
         "messages": [{"role": "user", "content": prompt_txt}],
@@ -1192,7 +1281,7 @@ with tab_earn:
             rows_html = ['<div class="cal-group-box">']
             for it in by_day[d_key]:
                 tk = it["ticker"]
-                logo_url = f"https://assets.parqet.com/logos/symbol/{tk}?format=png"
+                logo_url = f"[https://assets.parqet.com/logos/symbol/](https://assets.parqet.com/logos/symbol/){tk}?format=png"
                 img_html = (
                     f'<img class="cal-logo" src="{logo_url}" '
                     f'onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';" />'
@@ -1236,7 +1325,7 @@ with tab_earn:
             rows_html.append('</div>')
             st.markdown("".join(rows_html), unsafe_allow_html=True)
 
-# --- TAB 2: MACRO CALENDAR (LAYOUT AS IN REFERENCE SCREENSHOT) ---
+# --- TAB 2: MACRO CALENDAR (ALL COUNTRIES + CZ TRANSLATION) ---
 with tab_macro:
     mc1, mc2 = st.columns([2.2, 1.6])
     imp_choice = mc1.radio(
@@ -1255,7 +1344,8 @@ with tab_macro:
             continue
         if imp_choice == _["imp_med_btn"] and imp_v not in ("HIGH", "MEDIUM"):
             continue
-        if q_mac and q_mac not in ev["event"].lower() and q_mac not in (ev.get("country") or "").lower():
+        ev_disp_txt = ev.get("event_cz") if (current_lang == "CZ" and ev.get("event_cz")) else ev.get("event", "")
+        if q_mac and q_mac not in ev_disp_txt.lower() and q_mac not in (ev.get("event") or "").lower() and q_mac not in (ev.get("country") or "").lower():
             continue
         filtered_mac.append(ev)
 
@@ -1277,6 +1367,7 @@ with tab_macro:
                 flg_txt = country_badge_text(ev.get("country", ""))
                 flg_html = f'<span class="cal-flag">{flg_txt}</span>' if flg_txt else ""
 
+                ev_title = ev.get("event_cz") if (current_lang == "CZ" and ev.get("event_cz")) else ev.get("event", "")
                 t_disp = ev.get("time") or ""
                 act_disp = ev.get("actual") or ""
                 est_disp = ev.get("consensus") or ""
@@ -1297,7 +1388,7 @@ with tab_macro:
 
                 rows_html.append(
                     f'<div class="cal-row">'
-                    f'<div class="cal-left"><span class="{dot_cls}"></span>{flg_html}<span class="cal-name" style="color:#E4E4E7;">{ev["event"]}</span></div>'
+                    f'<div class="cal-left"><span class="{dot_cls}"></span>{flg_html}<span class="cal-name" style="color:#E4E4E7;">{ev_title}</span></div>'
                     f'<div class="cal-right">{right_m}</div>'
                     f'</div>'
                 )
@@ -1352,7 +1443,7 @@ with tab_splits:
             rows_html = ['<div class="cal-group-box">']
             for sp in by_day_s[d_key]:
                 tk = sp["ticker"]
-                logo_url = f"https://assets.parqet.com/logos/symbol/{tk}?format=png"
+                logo_url = f"[https://assets.parqet.com/logos/symbol/](https://assets.parqet.com/logos/symbol/){tk}?format=png"
                 img_html = (
                     f'<img class="cal-logo" src="{logo_url}" '
                     f'onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';" />'
