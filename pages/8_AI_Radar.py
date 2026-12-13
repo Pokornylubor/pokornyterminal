@@ -230,14 +230,15 @@ t = {
         "tab_gen": "MARKET BRIEF (SOUHRN)",
         "tab_lib": "ARCHIV REPORTŮ",
         "refresh_btn": "Obnovit zprávy",
-        "filter_lbl": "FILTR ZPRÁV",
+        "filter_lbl": "VÝBĚR ZDROJE / SEZNAMU",
         "search_lbl": "HLEDAT TICKER NEBO TÉMA",
         "search_ph": "Vyhledat...",
         "noise_exp": "Filtr šumu (blokovaná slova a skryté zprávy)",
         "noise_inp": "Vlastní blokovaná slova (oddělená čárkou):",
         "noise_ph": "např. 401(k), BMW, Moneyist, Buy the Dip",
         "noise_reset": "Obnovit skryté zprávy",
-        "feed_count": "Zobrazeno {shown} z {total} relevantních tržních zpráv",
+        "feed_count": "Zobrazeno {shown} z {total} zpráv",
+        "scope_list_info": "Zúženo na tickery ({scope}): {tickers}",
         "ticker_match_info": "Zobrazeny zprávy pro ticker **{tkr}** ({name})",
         "load_more": "Načíst dalších 50 zpráv",
         "session_stats": "Započítáno v sentimentu: **{cnt}** zpráv | Kumulativní S&P 500 Sentiment: **{reg} ({sc:+.4f})**",
@@ -279,13 +280,14 @@ t = {
         "btn_save": "Uložit do Archivu (GitHub)",
         "saved_ok": "Uloženo do Archivu a synchronizováno na GitHub.",
         "already_saved": "Již uloženo v Archivu.",
-        "spin_search": "Stahování tržních zpráv z CNBC, WSJ, MarketWatch, Seeking Alpha, Investing.com, Reuters, Yahoo & Watchlistu...",
+        "spin_search": "Stahování tržních zpráv...",
+        "spin_scope_search": "Stahování zpráv pro vybrané tickery...",
         "spin_ticker_search": "Stahování čerstvých zpráv přímo pro {tkr}...",
         "spin_ai": "AI analyzuje zprávu, počítá S&P 500 skóre a měří minutovou reakci trhu...",
         "spin_chat": "AI formuluje odpověď...",
         "err_api": "AI API klíč nebo model nebyl nalezen. Zkontrolujte GROQ_API_KEY v Secrets a Nastavení.",
         "err_ai": "Chyba AI enginu:",
-        "err_news": "Žádné odpovídající tržní zprávy nebyly nalezeny.",
+        "err_news": "Pro tento výběr nebo filtr nebyly nalezeny žádné zprávy.",
         "sources": "Zdrojové zprávy použité pro syntézu",
         "no_title": "Bez titulku",
         "no_time": "Neznámý čas",
@@ -306,12 +308,8 @@ t = {
         "lib_back": "← Zpět do Archivu",
         "filter_map": {
             "ALL": "Vše",
-            "WATCHLIST": "Moje Portfolio & Watchlist",
-            "EQUITIES": "Firmy",
-            "TRADE": "Obchodní války & Geopolitika",
-            "MACRO": "Makro & Centrální banky",
-            "COMMODITIES": "Komodity",
-            "MARKET": "Trh"
+            "PORTFOLIO": "Moje Portfolio",
+            "WATCHLIST": "Můj Watchlist"
         },
         "presets": {
             "US Trh & Indexy (S&P 500, Nasdaq)": "S&P 500 Nasdaq stock market Wall Street",
@@ -328,14 +326,15 @@ t = {
         "tab_gen": "MARKET BRIEF (SYNTHESIS)",
         "tab_lib": "REPORT ARCHIVE",
         "refresh_btn": "Refresh News",
-        "filter_lbl": "NEWS FILTER",
+        "filter_lbl": "SOURCE / LIST FILTER",
         "search_lbl": "SEARCH TICKER OR TOPIC",
         "search_ph": "Search...",
         "noise_exp": "Noise filter (blocked keywords & hidden news)",
         "noise_inp": "Custom blocked keywords (comma-separated):",
         "noise_ph": "e.g. 401(k), BMW, Moneyist, Buy the Dip",
         "noise_reset": "Restore hidden news",
-        "feed_count": "Showing {shown} of {total} relevant market articles",
+        "feed_count": "Showing {shown} of {total} articles",
+        "scope_list_info": "Focused on tickers ({scope}): {tickers}",
         "ticker_match_info": "Showing news for ticker **{tkr}** ({name})",
         "load_more": "Load 50 more articles",
         "session_stats": "Included in sentiment: **{cnt}** news | Cumulative S&P 500 Sentiment: **{reg} ({sc:+.4f})**",
@@ -377,13 +376,14 @@ t = {
         "btn_save": "Save to Archive (GitHub)",
         "saved_ok": "Saved to Archive and synced to GitHub.",
         "already_saved": "Already saved in Archive.",
-        "spin_search": "Fetching market news from CNBC, WSJ, MarketWatch, Seeking Alpha, Investing.com, Reuters, Yahoo & Watchlist...",
+        "spin_search": "Fetching market news...",
+        "spin_scope_search": "Fetching news for selected tickers...",
         "spin_ticker_search": "Fetching live news directly for {tkr}...",
         "spin_ai": "AI is analyzing article, scoring S&P 500 impact & checking 1m prices...",
         "spin_chat": "AI is formulating response...",
         "err_api": "AI API key or model not found. Check GROQ_API_KEY in Secrets and Settings.",
         "err_ai": "AI Engine Error:",
-        "err_news": "No matching market news found.",
+        "err_news": "No articles found for this filter.",
         "sources": "Source news used for synthesis",
         "no_title": "No Title",
         "no_time": "Unknown Time",
@@ -404,12 +404,8 @@ t = {
         "lib_back": "← Back to Archive",
         "filter_map": {
             "ALL": "All",
-            "WATCHLIST": "My Portfolio & Watchlist",
-            "EQUITIES": "Equities",
-            "TRADE": "Trade Wars & Geopolitics",
-            "MACRO": "Macro & Central Banks",
-            "COMMODITIES": "Commodities",
-            "MARKET": "Market"
+            "PORTFOLIO": "My Portfolio",
+            "WATCHLIST": "My Watchlist"
         },
         "presets": {
             "US Market & Indices (S&P 500, Nasdaq)": "S&P 500 Nasdaq stock market Wall Street",
@@ -467,9 +463,9 @@ def save_archive(archive_list, commit_msg="AI Radar: Aktualizace archivu"):
 
 app_data = load_app_data()
 saved_settings = app_data.get("settings", {})
-portfolio_tickers = app_data.get("portfolio", [])
-watchlist_tickers = app_data.get("watchlist", [])
-tickers = sorted(list(set(portfolio_tickers + watchlist_tickers)))
+portfolio_tickers = [str(x).upper().strip() for x in app_data.get("portfolio", []) if x]
+watchlist_tickers = [str(x).upper().strip() for x in app_data.get("watchlist", []) if x]
+all_user_tickers = sorted(list(set(portfolio_tickers + watchlist_tickers)))
 
 api_key = str(st.secrets.get("GROQ_API_KEY", "")).strip()
 model_provider = st.session_state.get("ai_provider", saved_settings.get("ai_provider", "Groq"))
@@ -551,9 +547,8 @@ def call_llm_api(messages, api_klic, provider, model_name, temperature=0.15, tim
             raise RuntimeError(last_err)
     raise RuntimeError(last_err)
 
-# --- MULTI-SOURCE REAL-TIME NEWS ENGINE (STRICT MARKET FILTERING) ---
+# --- MULTI-SOURCE REAL-TIME NEWS ENGINE ---
 WIRE_FEEDS = [
-    ("CNBC Top News", "https://www.cnbc.com/id/100003114/device/rss/rss.html", "MARKET"),
     ("CNBC Finance", "https://www.cnbc.com/id/10000664/device/rss/rss.html", "EQUITIES"),
     ("CNBC Economy", "https://www.cnbc.com/id/20910258/device/rss/rss.html", "MACRO"),
     ("CNBC Earnings", "https://www.cnbc.com/id/15839135/device/rss/rss.html", "EQUITIES"),
@@ -564,13 +559,11 @@ WIRE_FEEDS = [
     ("WSJ Markets", "https://feeds.a.dj.com/rss/RSSMarketsMain.xml", "MARKET"),
     ("WSJ Business", "https://feeds.a.dj.com/rss/WSJcomUSBusiness.xml", "EQUITIES"),
     ("MarketWatch", "https://feeds.marketwatch.com/marketwatch/topstories/", "MARKET"),
-    ("MarketWatch Bulletins", "https://feeds.marketwatch.com/marketwatch/realtimeheadlines/", "MARKET"),
     ("Seeking Alpha", "https://seekingalpha.com/market_currents.xml", "EQUITIES"),
     ("Investing.com Stocks", "https://www.investing.com/rss/news_25.rss", "EQUITIES"),
     ("Investing.com Economy", "https://www.investing.com/rss/news_14.rss", "MACRO"),
     ("Investing.com Commodities", "https://www.investing.com/rss/news_11.rss", "COMMODITIES"),
-    ("Yahoo Finance", "https://finance.yahoo.com/news/rssindex", "MARKET"),
-    ("Reuters / Bloomberg Wire", "https://news.google.com/rss/search?q=(site:reuters.com+OR+site:bloomberg.com)+(stocks+OR+Fed+OR+tariffs+OR+oil+OR+gold)+when:2d&hl=en-US&gl=US&ceid=US:en", "MARKET")
+    ("Yahoo Finance", "https://finance.yahoo.com/news/rssindex", "MARKET")
 ]
 
 BLOCKED_URL_SECTIONS = (
@@ -751,6 +744,19 @@ def resolve_ticker_company_name(sym):
     except Exception:
         return None
 
+@st.cache_data(ttl=3600, show_spinner=False)
+def resolve_tickers_names_map(tickers_tuple):
+    out = {}
+    def _one(s):
+        nm = resolve_ticker_company_name(s)
+        return s, (nm or s)
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        futs = [ex.submit(_one, t_s) for t_s in tickers_tuple]
+        for fut in as_completed(futs):
+            k_s, v_s = fut.result()
+            out[k_s] = v_s
+    return out
+
 @st.cache_data(ttl=300, show_spinner=False)
 def fetch_ticker_specific_news(sym, company_name=None):
     tasks = [
@@ -764,29 +770,43 @@ def fetch_ticker_specific_news(sym, company_name=None):
 
     raw_tkr = []
     with ThreadPoolExecutor(max_workers=4) as ex:
-        futures = [ex.submit(parse_single_rss, s, u, tg, tk, 30) for (s, u, tg, tk) in tasks]
+        futures = [ex.submit(parse_single_rss, s, u, tg, tk, 25) for (s, u, tg, tk) in tasks]
         for fut in as_completed(futures):
             raw_tkr.extend(fut.result())
 
-    return deduplicate_news_items(raw_tkr)[:60]
+    return deduplicate_news_items(raw_tkr)[:40]
 
 @st.cache_data(ttl=300, show_spinner=False)
-def fetch_live_wire_feed(user_tickers_tuple):
+def fetch_scoped_tickers_news(scoped_tickers_tuple, names_map_tuple):
+    names_dict = dict(names_map_tuple)
     tasks = []
-    for src_name, url, tkey in WIRE_FEEDS:
-        tasks.append((src_name, url, tkey, None))
-
-    for tkr in list(user_tickers_tuple):
+    for tkr in list(scoped_tickers_tuple)[:25]:
         yf_url = f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={tkr}®ion=US&lang=en-US"
-        tasks.append((f"Watchlist ({tkr})", yf_url, "EQUITIES", tkr))
+        tasks.append((f"Yahoo ({tkr})", yf_url, "EQUITIES", tkr))
+        comp = names_dict.get(tkr)
+        if comp and comp.upper() != tkr.upper():
+            q_gn = requests.utils.quote(f'("{comp}" OR "{tkr}") when:5d')
+        else:
+            q_gn = requests.utils.quote(f'"{tkr}" when:5d')
+        tasks.append((f"News ({tkr})", f"https://news.google.com/rss/search?q={q_gn}&hl=en-US&gl=US&ceid=US:en", "EQUITIES", tkr))
 
+    raw_sc = []
+    with ThreadPoolExecutor(max_workers=12) as ex:
+        futures = [ex.submit(parse_single_rss, s, u, tg, tk, 15) for (s, u, tg, tk) in tasks]
+        for fut in as_completed(futures):
+            raw_sc.extend(fut.result())
+
+    return deduplicate_news_items(raw_sc)[:200]
+
+@st.cache_data(ttl=300, show_spinner=False)
+def fetch_live_wire_feed():
+    tasks = [(src_name, url, tkey, None) for (src_name, url, tkey) in WIRE_FEEDS]
     raw_all = []
-    with ThreadPoolExecutor(max_workers=16) as ex:
+    with ThreadPoolExecutor(max_workers=14) as ex:
         futures = [ex.submit(parse_single_rss, s, u, tg, tk, 25) for (s, u, tg, tk) in tasks]
         for fut in as_completed(futures):
             raw_all.extend(fut.result())
-
-    return deduplicate_news_items(raw_all)[:350]
+    return deduplicate_news_items(raw_all)[:300]
 
 @st.cache_data(ttl=1800, show_spinner=False)
 def scrape_article_body(url, fallback_summary):
@@ -944,7 +964,7 @@ def get_or_create_card(raw_item, target_lang):
         "pub_disp": pub_disp,
         "pub_utc_iso": raw_item["pub_utc_iso"],
         "typ": t_loc["lib_card_lbl"],
-        "tema": det_tkr if det_tkr else ai_res.get("kategorie", t_loc["filter_map"]["MARKET"]),
+        "tema": det_tkr if det_tkr else ai_res.get("kategorie", t_loc["filter_map"]["ALL"]),
         "source": raw_item["source"],
         "link": raw_item["link"],
         "title": raw_item["title"],
@@ -953,7 +973,7 @@ def get_or_create_card(raw_item, target_lang):
         "hlavni_nadpis": ai_res.get("titulek", raw_item["title"]),
         "titulek_cz": ai_res.get("titulek", raw_item["title"]),
         "preklad_shrnuti": ai_res.get("preklad_shrnuti", raw_item["summary"]),
-        "kategorie": ai_res.get("kategorie", t_loc["filter_map"].get(raw_item["topic_key"], t_loc["filter_map"]["MARKET"])),
+        "kategorie": ai_res.get("kategorie", "Trh"),
         "hlavni_ticker": det_tkr,
         "sentiment_score": score_val,
         "sentiment_skore": score_val,
@@ -977,7 +997,7 @@ def render_news_card(card_obj):
     else:
         sc_bg, sc_fg = "rgba(161,161,170,0.16)", "#A1A1AA"
 
-    cat_lbl = card_obj.get("kategorie", t_loc["filter_map"]["MARKET"])
+    cat_lbl = card_obj.get("kategorie", "Trh")
     tkr_lbl = card_obj.get("hlavni_ticker", "")
     cat_full = f"{cat_lbl} · {tkr_lbl}" if tkr_lbl else cat_lbl
     pub_show = card_obj.get("pub_disp", card_obj.get("pub_cz", card_obj.get("datum", "")))
@@ -1010,17 +1030,14 @@ def render_news_card(card_obj):
         st.markdown(f"**{card_obj.get('title', '')}**")
         st.write(card_obj.get("full_text") or card_obj.get("summary") or "")
 
-# --- MARKET BRIEF GENERATOR (MULTI-SOURCE FALLBACK) ---
+# --- MARKET BRIEF GENERATOR ---
 @st.cache_data(ttl=600, show_spinner=False)
-def fetch_brief_news(query_str, is_ticker=True, user_tickers_tuple=()):
+def fetch_brief_news(query_str, is_ticker=True):
     collected = []
-
     if is_ticker:
         sym = query_str.strip().upper()
         comp_name = resolve_ticker_company_name(sym)
-        # 1. Přímé RSS z Yahoo Finance + Google News pro daný ticker
-        tkr_items = fetch_ticker_specific_news(sym, comp_name)
-        for it in tkr_items:
+        for it in fetch_ticker_specific_news(sym, comp_name):
             collected.append({
                 "title": it["title"],
                 "link": it["link"],
@@ -1028,23 +1045,8 @@ def fetch_brief_news(query_str, is_ticker=True, user_tickers_tuple=()):
                 "pub_time_str": it["pub_cz"] if current_lang == "CZ" else it["pub_en"],
                 "_ts": it.get("_ts", 0.0)
             })
-        # 2. Doplnění z živého wire feedu, pokud tam ticker figuruje
-        wire_all = fetch_live_wire_feed(user_tickers_tuple)
-        rx_tkr = re.compile(r"\b" + re.escape(sym) + r"\b", re.IGNORECASE)
-        for it in wire_all:
-            if (it.get("ticker") or "").upper() == sym or rx_tkr.search(f"{it['title']} {it['summary']}"):
-                collected.append({
-                    "title": it["title"],
-                    "link": it["link"],
-                    "publisher": it["source"],
-                    "pub_time_str": it["pub_cz"] if current_lang == "CZ" else it["pub_en"],
-                    "_ts": it.get("_ts", 0.0)
-                })
     else:
-        # 1. Filtrování přímo ze stažených institucionálních zdrojů (CNBC, WSJ, MarketWatch, Seeking Alpha, Investing.com)
-        wire_all = fetch_live_wire_feed(user_tickers_tuple)
         q_low = query_str.lower()
-
         if "s&p 500" in q_low or "nasdaq" in q_low or "wall street" in q_low:
             kw_tuple = ("s&p", "nasdaq", "dow", "stock", "stocks", "market", "wall street", "rally", "selloff", "index", "russell", "etf")
         elif "federal reserve" in q_low or "cpi" in q_low or "inflation" in q_low:
@@ -1058,7 +1060,7 @@ def fetch_brief_news(query_str, is_ticker=True, user_tickers_tuple=()):
         else:
             kw_tuple = tuple(w.strip() for w in re.split(r"[\s,]+", q_low) if len(w.strip()) >= 2)
 
-        for it in wire_all:
+        for it in fetch_live_wire_feed():
             hay = f"{it['title']} {it['summary']}".lower()
             if any(kw in hay for kw in kw_tuple):
                 collected.append({
@@ -1069,30 +1071,6 @@ def fetch_brief_news(query_str, is_ticker=True, user_tickers_tuple=()):
                     "_ts": it.get("_ts", 0.0)
                 })
 
-        # Pokud byl vlastní dotaz velmi specifický a v hlavních feedech bylo méně než 5 článků, doplníme z Google News
-        if len(collected) < 5:
-            try:
-                q_encoded = requests.utils.quote(f"{query_str} when:7d")
-                url = f"[https://news.google.com/rss/search?q=](https://news.google.com/rss/search?q=){q_encoded}&hl=en-US&gl=US&ceid=US:en"
-                resp = requests.get(url, headers=get_headers(), timeout=7)
-                if resp.status_code == 200:
-                    root = ET.fromstring(resp.content)
-                    for item in root.findall(".//item")[:12]:
-                        title = item.find("title").text if item.find("title") is not None else _["no_title"]
-                        link = item.find("link").text if item.find("link") is not None else "#"
-                        pub_raw = item.find("pubDate").text if item.find("pubDate") is not None else ""
-                        try:
-                            dt_parsed = pd.to_datetime(pub_raw, utc=True)
-                            pub_str = dt_parsed.tz_convert("Europe/Prague").strftime("%d. %m. %Y %H:%M")
-                            ts = dt_parsed.timestamp()
-                        except Exception:
-                            pub_str = pub_raw[:22] if len(pub_raw) > 22 else (pub_raw or _["no_time"])
-                            ts = 0.0
-                        collected.append({"title": title, "link": link, "publisher": "Google News", "pub_time_str": pub_str, "_ts": ts})
-            except Exception:
-                pass
-
-    # Deduplikace a seřazení od nejnovějších
     collected.sort(key=lambda x: x.get("_ts", 0.0), reverse=True)
     final_list = []
     for row in collected:
@@ -1103,7 +1081,6 @@ def fetch_brief_news(query_str, is_ticker=True, user_tickers_tuple=()):
         final_list.append(row)
         if len(final_list) >= 14:
             break
-
     return final_list
 
 def generuj_ai_report(tema, typ, zpravy_text, api_klic, provider, model_name, lang):
@@ -1263,7 +1240,7 @@ with tab_live:
                     st.rerun()
     else:
         fmap = _["filter_map"]
-        filter_keys = ["ALL", "WATCHLIST", "EQUITIES", "TRADE", "MACRO", "COMMODITIES"]
+        filter_keys = ["ALL", "PORTFOLIO", "WATCHLIST"]
 
         c_top1, c_top2, c_top3 = st.columns([1.4, 2.2, 0.9])
         sel_filter_key = c_top1.selectbox(
@@ -1276,6 +1253,7 @@ with tab_live:
         q_filter = q_raw.lower()
         if c_top3.button(_["refresh_btn"], use_container_width=True):
             fetch_live_wire_feed.clear()
+            fetch_scoped_tickers_news.clear()
             fetch_ticker_specific_news.clear()
             fetch_brief_news.clear()
             st.session_state.live_visible_count = 50
@@ -1295,6 +1273,7 @@ with tab_live:
                         st.session_state.live_hidden_ids = set()
                         st.rerun()
 
+        # Rozpoznání konkrétního tickeru v textovém vyhledávání
         detected_ticker = None
         detected_company = None
         if q_raw and re.fullmatch(r"[A-Za-z]{1,5}(?:\.[A-Za-z]{1,2})?", q_raw):
@@ -1305,14 +1284,33 @@ with tab_live:
                     detected_ticker = cand_sym
                     detected_company = comp_name
 
+        # Zúžení na tickery podle zvoleného režimu (Portfolio / Watchlist / Vše)
+        scoped_tickers = []
+        if sel_filter_key == "PORTFOLIO":
+            scoped_tickers = portfolio_tickers
+        elif sel_filter_key == "WATCHLIST":
+            scoped_tickers = watchlist_tickers
+
+        names_map = resolve_tickers_names_map(tuple(all_user_tickers)) if all_user_tickers else {}
+
         if detected_ticker:
             with st.spinner(_["spin_ticker_search"].format(tkr=detected_ticker)):
                 wire_items = fetch_ticker_specific_news(detected_ticker, detected_company)
             if detected_company and detected_company.upper() != detected_ticker:
                 st.caption(_["ticker_match_info"].format(tkr=detected_ticker, name=detected_company))
+        elif sel_filter_key in ("PORTFOLIO", "WATCHLIST"):
+            if not scoped_tickers:
+                wire_items = []
+            else:
+                with st.spinner(_["spin_scope_search"]):
+                    wire_items = fetch_scoped_tickers_news(
+                        tuple(scoped_tickers),
+                        tuple((k, names_map.get(k, k)) for k in scoped_tickers)
+                    )
+                st.caption(_["scope_list_info"].format(scope=fmap[sel_filter_key], tickers=", ".join(scoped_tickers)))
         else:
             with st.spinner(_["spin_search"]):
-                wire_items = fetch_live_wire_feed(tuple(tickers))
+                wire_items = fetch_live_wire_feed()
 
         unique_analyzed = {}
         for k_cache, c_val in st.session_state.live_analyzed_cache.items():
@@ -1347,6 +1345,20 @@ with tab_live:
 
         custom_blocks = [w.strip().lower() for w in st.session_state.live_custom_block.split(",") if w.strip()]
 
+        # Sestavení regulárního výrazu pro zúžené tickery nebo vyhledávaný výraz
+        active_ticker_set = set(scoped_tickers) if sel_filter_key in ("PORTFOLIO", "WATCHLIST") else set()
+        scope_regex = None
+        if active_ticker_set:
+            scope_terms = []
+            for tk_s in active_ticker_set:
+                scope_terms.append(re.escape(tk_s))
+                c_nm = names_map.get(tk_s, "")
+                if c_nm and c_nm.upper() != tk_s:
+                    first_word = c_nm.split()[0]
+                    if len(first_word) >= 3 and first_word.lower() not in ("the", "inc", "corp", "ltd"):
+                        scope_terms.append(re.escape(c_nm))
+            scope_regex = re.compile(r"\b(?:" + "|".join(scope_terms) + r")\b", re.IGNORECASE)
+
         search_regex = None
         if q_filter:
             terms = [re.escape(q_filter)]
@@ -1360,11 +1372,13 @@ with tab_live:
                 continue
             if custom_blocks and any(b in it["title"].lower() for b in custom_blocks):
                 continue
-            if not detected_ticker:
-                if sel_filter_key == "WATCHLIST" and not it.get("ticker"):
+
+            if not detected_ticker and active_ticker_set:
+                it_tkr = (it.get("ticker") or "").upper()
+                hay_sc = f"{it['title']} {it['summary']} {it_tkr}"
+                if it_tkr not in active_ticker_set and (not scope_regex or not scope_regex.search(hay_sc)):
                     continue
-                elif sel_filter_key not in ("ALL", "WATCHLIST") and it.get("topic_key") != sel_filter_key:
-                    continue
+
             if q_filter:
                 if detected_ticker and (it.get("ticker") or "").upper() == detected_ticker:
                     pass
@@ -1372,6 +1386,7 @@ with tab_live:
                     hay = f"{it['title']} {it['summary']} {it.get('ticker') or ''}"
                     if search_regex and not search_regex.search(hay):
                         continue
+
             filtered_wire.append(it)
 
         if not filtered_wire:
@@ -1391,8 +1406,7 @@ with tab_live:
                     ex_note = f' <span style="color:#71717A;">{_["sent_excluded_tag"]}</span>' if it["id"] in st.session_state.live_excluded_sentiment else ""
                     sc_html = f' · <span style="color:{sc_col}; font-weight:600;">{cached_c["kategorie"]} {sc:+.4f}</span>{ex_note}'
                 else:
-                    topic_lbl = fmap.get(it.get("topic_key", "MARKET"), fmap["MARKET"])
-                    sc_html = f' · <span style="color:#A1A1AA;">{topic_lbl}</span>'
+                    sc_html = ""
 
                 r1, r2, r3 = st.columns([5.2, 1.2, 0.35])
                 with r1:
@@ -1441,7 +1455,7 @@ with tab_gen:
     else:
         c1, c2 = st.columns([1.2, 1.2])
         custom_val = c1.text_input(_["tick_cust"], placeholder=_["tick_ph"])
-        dropdown_val = c2.selectbox(_["tick_db"], tickers, index=None, placeholder=_["db_ph"])
+        dropdown_val = c2.selectbox(_["tick_db"], all_user_tickers, index=None, placeholder=_["db_ph"])
         vybrany_ticker = custom_val.strip().upper() if custom_val.strip() else dropdown_val
         target_label = vybrany_ticker
         search_query = vybrany_ticker
@@ -1449,7 +1463,7 @@ with tab_gen:
     if target_label:
         if st.button(_["btn_ai"], use_container_width=True, type="primary"):
             with st.spinner(_["spin_search"]):
-                news_data = fetch_brief_news(search_query, is_ticker=(not is_macro), user_tickers_tuple=tuple(tickers))
+                news_data = fetch_brief_news(search_query, is_ticker=(not is_macro))
             if not news_data:
                 st.warning(_["err_news"])
             else:
