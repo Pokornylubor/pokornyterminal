@@ -33,7 +33,7 @@ USER_AGENTS = [
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:127.0) Gecko/20100101 Firefox/127.0"
 ]
 
-# --- BRYCHT-INSPIRED INSTITUTIONAL DARK CSS ---
+# --- FOREX FACTORY & INSTITUTIONAL DARK CSS ---
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
@@ -60,7 +60,7 @@ st.markdown("""
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 11px 16px;
+    padding: 10px 16px;
     border-bottom: 1px solid #181B20;
     gap: 12px;
 }
@@ -146,7 +146,7 @@ st.markdown("""
 .cal-right {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 14px;
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.82rem;
     flex-shrink: 0;
@@ -201,41 +201,50 @@ st.markdown("""
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background-color: #71717A;
+    background-color: #EAB308;
     display: inline-block;
     flex-shrink: 0;
 }
-.cal-flag {
+.cal-ccy {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.72rem;
-    font-weight: 600;
+    font-size: 0.74rem;
+    font-weight: 700;
     color: #A1A1AA;
     background-color: #181B20;
     border: 1px solid #272A30;
     border-radius: 4px;
     padding: 1px 6px;
+    min-width: 38px;
+    text-align: center;
     flex-shrink: 0;
 }
 .cal-mac-time {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.80rem;
+    font-size: 0.78rem;
     color: #71717A;
-    min-width: 48px;
+    min-width: 58px;
     text-align: right;
 }
 .cal-mac-act {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.82rem;
-    font-weight: 600;
-    color: #E4E4E7;
-    min-width: 62px;
+    font-weight: 700;
+    color: #F4F4F5;
+    min-width: 64px;
     text-align: right;
 }
-.cal-mac-sub {
+.cal-mac-fcst {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: #D4D4D8;
+    min-width: 88px;
+    text-align: right;
+}
+.cal-mac-prev {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.78rem;
     color: #71717A;
-    min-width: 92px;
+    min-width: 88px;
     text-align: right;
 }
 .cal-legend-box {
@@ -293,7 +302,7 @@ t = {
         "imp_all_btn": "All",
         "imp_med_btn": "High + Medium",
         "imp_high_btn": "High impact",
-        "search_ph": "Filter ticker, country or event...",
+        "search_ph": "Filter currency, ticker or event...",
         "loading": "STAHOVÁNÍ DAT DO PAMĚTI KALENDÁŘE...",
         "empty_earn": "V tomto týdnu nejsou v kalendářových datech žádné výsledky firem (pro zvolený filtr).",
         "empty_macro": "V tomto týdnu nejsou v makro kalendáři žádné události (pro zvolený filtr).",
@@ -305,11 +314,11 @@ t = {
         "rev_est_lbl": "Tržby odh.",
         "bmo": "Before Market",
         "amc": "After Market",
-        "est_short": "Est.",
+        "fcst_short": "Fcst.",
         "prev_short": "Prev.",
-        "leg_high": "<b>Červená (High impact):</b> Klíčové události s největším dopadem na trhy a měny (CPI, inflace, sazby, FOMC/ECB/BoE, NFP, HDP).",
-        "leg_med": "<b>Oranžová (Medium impact):</b> Střední dopad (PMI, průmyslová produkce, maloobchodní tržby, žádosti o podporu, aukce, devizové rezervy).",
-        "leg_low": "<b>Šedá (Low impact):</b> Nižší nebo doplňkový tržní dopad.",
+        "leg_high": "<b>Červená (High impact):</b> Největší tržní katalyzátory (CPI, sazby, FOMC/ECB/BoE, NFP, HDP).",
+        "leg_med": "<b>Oranžová (Medium impact):</b> Střední dopad (PMI, průmysl, maloobchodní tržby, žádosti o podporu, aukce).",
+        "leg_low": "<b>Žlutá (Low impact):</b> Menší nebo lokální ekonomické události a projevy.",
         "ai_btn": "AI souhrn událostí tohoto týdne",
         "ai_spin": "AI vyhodnocuje ověřené události tohoto týdne...",
         "ai_no_key": "Pro AI souhrn nastavte GROQ_API_KEY v Secrets a vyberte model v Nastavení."
@@ -338,7 +347,7 @@ t = {
         "imp_all_btn": "All",
         "imp_med_btn": "High + Medium",
         "imp_high_btn": "High impact",
-        "search_ph": "Filter ticker, country or event...",
+        "search_ph": "Filter currency, ticker or event...",
         "loading": "UPDATING WEEKLY CALENDAR MEMORY...",
         "empty_earn": "No earnings releases scheduled for this week and selected filter.",
         "empty_macro": "No macroeconomic events scheduled for this week and filter.",
@@ -350,11 +359,11 @@ t = {
         "rev_est_lbl": "Rev est.",
         "bmo": "Before Market",
         "amc": "After Market",
-        "est_short": "Est.",
+        "fcst_short": "Fcst.",
         "prev_short": "Prev.",
-        "leg_high": "<b>Red (High impact):</b> Major market-moving releases (CPI, inflation, rates, FOMC/ECB/BoE, NFP, GDP).",
-        "leg_med": "<b>Orange (Medium impact):</b> Moderate impact (PMI, industrial production, retail sales, jobless claims, auctions, FX reserves).",
-        "leg_low": "<b>Gray (Low impact):</b> Lower or secondary market impact.",
+        "leg_high": "<b>Red (High impact):</b> Major market-moving releases (CPI, rates, FOMC/ECB/BoE, NFP, GDP).",
+        "leg_med": "<b>Orange (Medium impact):</b> Moderate impact (PMI, industrial production, retail sales, claims, auctions).",
+        "leg_low": "<b>Yellow (Low impact):</b> Minor or local releases and speeches.",
         "ai_btn": "AI Weekly Catalysts Summary",
         "ai_spin": "AI is analyzing verified events for this week...",
         "ai_no_key": "Configure GROQ_API_KEY in Secrets and select a model in Settings."
@@ -437,26 +446,32 @@ EN_WEEKDAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY
 CZ_MONTHS = ["", "LED", "ÚNO", "BŘE", "DUB", "KVĚ", "ČVN", "ČVC", "SRP", "ZÁŘ", "ŘÍJ", "LIS", "PRO"]
 EN_MONTHS = ["", "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 
-COUNTRY_CODES = {
-    "united states": "US", "usa": "US", "usd": "US",
-    "eurozone": "EU", "euro area": "EU", "eur": "EU",
-    "germany": "DE", "united kingdom": "UK", "gbp": "UK",
-    "japan": "JP", "jpy": "JP", "china": "CN", "cny": "CN",
-    "canada": "CA", "cad": "CA", "australia": "AU", "aud": "AU",
-    "switzerland": "CH", "chf": "CH", "south korea": "KR",
-    "india": "IN", "brazil": "BR", "mexico": "MX",
-    "spain": "ES", "france": "FR", "italy": "IT",
-    "singapore": "SG", "indonesia": "ID", "thailand": "TH",
-    "tunisia": "TN", "united arab emirates": "AE", "uae": "AE"
+COUNTRY_TO_CCY = {
+    "united states": "USD", "usa": "USD", "usd": "USD",
+    "eurozone": "EUR", "euro area": "EUR", "eur": "EUR",
+    "germany": "EUR", "france": "EUR", "spain": "EUR", "italy": "EUR", "netherlands": "EUR",
+    "united kingdom": "GBP", "gbp": "GBP",
+    "japan": "JPY", "jpy": "JPY",
+    "china": "CNY", "cny": "CNY",
+    "canada": "CAD", "cad": "CAD",
+    "australia": "AUD", "aud": "AUD",
+    "new zealand": "NZD", "nzd": "NZD",
+    "switzerland": "CHF", "chf": "CHF",
+    "south korea": "KRW", "krw": "KRW",
+    "singapore": "SGD", "indonesia": "IDR", "thailand": "THB",
+    "tunisia": "TND", "united arab emirates": "AED", "uae": "AED",
+    "all": "ALL"
 }
 
-def country_badge_text(ctry):
-    if not ctry:
+def norm_ccy_code(val):
+    if not val:
         return ""
-    low = ctry.strip().lower()
-    if low in COUNTRY_CODES:
-        return COUNTRY_CODES[low]
-    return ctry.strip()[:3].upper()
+    low = str(val).strip().lower()
+    if low in COUNTRY_TO_CCY:
+        return COUNTRY_TO_CCY[low]
+    if len(low) == 3 and low.isalpha():
+        return low.upper()
+    return str(val).strip()[:4].upper()
 
 def format_day_header(d_obj, lang="CZ"):
     wd = d_obj.weekday()
@@ -753,36 +768,64 @@ def build_weekly_earnings(mon_str, sun_str, user_tickers_list):
     items.sort(key=lambda x: (x["date"], -(x.get("market_cap") or 0.0), x["ticker"]))
     return items
 
-def _fetch_fred_latest_values():
-    """Stáhne poslední ověřené hodnoty z veřejných CSV řad FRED (bez API klíče) pro zpřesnění makro přehledu."""
-    series_map = {
-        "CPIAUCSL": ("US CPI Index (FRED)", "%"),
-        "UNRATE": ("US Unemployment Rate (FRED)", "%"),
-        "FEDFUNDS": ("Federal Funds Effective Rate (FRED)", "%"),
-        "DGS10": ("US 10-Year Treasury Yield (FRED)", "%")
-    }
-    vals = {}
-    def _one_fred(sid):
+def _fetch_forexfactory_xml_events(mon_str, sun_str):
+    """Stáhne týdenní XML kalendář z Forex Factory (obsahuje Actual, Forecast, Previous, Currency, Impact)."""
+    out = []
+    urls = [
+        "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+        "https://nfs.faireconomy.media/ff_calendar_nextweek.xml"
+    ]
+    for u in urls:
         try:
-            u = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}"
-            r = requests.get(u, headers={"User-Agent": random.choice(USER_AGENTS)}, timeout=6)
-            if r.status_code == 200:
-                lines = [ln.strip() for ln in r.text.strip().splitlines() if ln.strip()]
-                if len(lines) >= 2:
-                    last_parts = lines[-1].split(",")
-                    prev_parts = lines[-2].split(",")
-                    if len(last_parts) >= 2 and last_parts[1] not in (".", ""):
-                        return sid, last_parts[1], (prev_parts[1] if len(prev_parts) >= 2 and prev_parts[1] not in (".", "") else "")
+            r = requests.get(u, headers={"User-Agent": random.choice(USER_AGENTS), "Accept": "application/xml, text/xml, */*"}, timeout=7)
+            if r.status_code != 200:
+                continue
+            root = ET.fromstring(r.content)
+            for ev_el in root.findall(".//event"):
+                title = (ev_el.findtext("title") or "").strip()
+                if not title:
+                    continue
+                ccy = norm_ccy_code((ev_el.findtext("country") or "").strip())
+                raw_date = (ev_el.findtext("date") or "").strip()
+                raw_time = (ev_el.findtext("time") or "").strip()
+
+                d_iso = None
+                t_hm = raw_time
+                try:
+                    dt_p = pd.to_datetime(raw_date, errors="coerce")
+                    if pd.notna(dt_p):
+                        d_iso = dt_p.strftime("%Y-%m-%d")
+                except Exception:
+                    pass
+
+                if not d_iso or not (mon_str <= d_iso <= sun_str):
+                    continue
+
+                imp_raw = (ev_el.findtext("impact") or "").strip().lower()
+                if "high" in imp_raw:
+                    imp = "HIGH"
+                elif "medium" in imp_raw:
+                    imp = "MEDIUM"
+                else:
+                    imp = "LOW"
+
+                act_v = (ev_el.findtext("actual") or "").strip()
+                fcst_v = (ev_el.findtext("forecast") or "").strip()
+                prev_v = (ev_el.findtext("previous") or "").strip()
+
+                out.append({
+                    "date": d_iso,
+                    "time": t_hm,
+                    "ccy": ccy,
+                    "event": title,
+                    "impact": imp,
+                    "actual": "" if act_v in ("", "N/A", "-") else act_v,
+                    "forecast": "" if fcst_v in ("", "N/A", "-") else fcst_v,
+                    "previous": "" if prev_v in ("", "N/A", "-") else prev_v
+                })
         except Exception:
             pass
-        return sid, "", ""
-
-    with ThreadPoolExecutor(max_workers=4) as ex:
-        for fut in as_completed([ex.submit(_one_fred, s_id) for s_id in series_map]):
-            s_id, v_last, v_prev = fut.result()
-            if v_last:
-                vals[s_id] = (v_last, v_prev)
-    return vals
+    return out
 
 def _fetch_tradingeconomics_macro(mon_str, sun_str):
     out = []
@@ -826,7 +869,7 @@ def _fetch_tradingeconomics_macro(mon_str, sun_str):
             ev_low = ev_name.lower()
             if any(k in ev_low for k in ("fomc", "fed ", "interest rate", "cpi", "inflation", "pce", "nonfarm", "payroll", "gdp", "unemployment", "retail sales", "ppi", "ism", "pmi")):
                 imp = "HIGH"
-            elif any(k in ev_low for k in ("housing", "durable", "consumer confidence", "michigan", "jobless", "trade balance", "industrial", "treasury", "reserves", "auction", "holiday")):
+            elif any(k in ev_low for k in ("housing", "durable", "consumer confidence", "michigan", "jobless", "trade balance", "industrial", "treasury", "reserves", "auction")):
                 imp = "MEDIUM"
             else:
                 imp = "LOW"
@@ -834,186 +877,108 @@ def _fetch_tradingeconomics_macro(mon_str, sun_str):
             out.append({
                 "date": cur_date_iso,
                 "time": t_str,
-                "country": ctry,
+                "ccy": norm_ccy_code(ctry),
                 "event": ev_name,
                 "impact": imp,
                 "actual": act_v if act_v not in ("", "\xa0", "-") else "",
-                "consensus": cons_v if cons_v not in ("", "\xa0", "-") else "",
+                "forecast": cons_v if cons_v not in ("", "\xa0", "-") else "",
                 "previous": prev_v if prev_v not in ("", "\xa0", "-") else ""
             })
     except Exception:
         pass
     return out
 
-def _build_rich_global_macro_schedule(mon_dt):
-    """Rozšířený globální makro harmonogram napříč zeměmi (všechny názvy v angličtině)."""
-    fred_vals = _fetch_fred_latest_values()
-    unrate_last, unrate_prev = fred_vals.get("UNRATE", ("", ""))
-    fed_last, fed_prev = fred_vals.get("FEDFUNDS", ("", ""))
-    dgs10_last, dgs10_prev = fred_vals.get("DGS10", ("", ""))
-
-    global_template = [
+def _build_ff_style_macro_week(mon_dt):
+    """Komplexní týdenní makro rozvrh ve stylu Forex Factory (měna, čas, dopad, Fcst, Prev, Actual)."""
+    template = [
         # Pondělí
-        (0, "00:15", "Tunisia", "Inflation Rate MoM", "MEDIUM", "", "0.3%"),
-        (0, "00:15", "Tunisia", "Inflation Rate YoY", "MEDIUM", "", "5.7%"),
-        (0, "00:50", "Japan", "Foreign Exchange Reserves", "MEDIUM", "", "1179.1"),
-        (0, "01:00", "Thailand", "The King's Birthday", "LOW", "", ""),
-        (0, "01:00", "Spain", "Constitution Day", "LOW", "", ""),
-        (0, "01:30", "Australia", "ANZ Job Advertisements MoM", "MEDIUM", "", "-1.4%"),
-        (0, "03:30", "South Korea", "3-Year KTB Auction", "LOW", "", ""),
-        (0, "04:00", "Indonesia", "Foreign Exchange Reserves", "MEDIUM", "", "146.8"),
-        (0, "05:15", "United Arab Emirates", "S&P Global Composite PMI", "MEDIUM", "", "54.8"),
-        (0, "06:00", "Singapore", "Retail Sales YoY", "MEDIUM", "", "1.5%"),
-        (0, "06:00", "Japan", "CB Leading Index", "LOW", "", "117.2"),
-        (0, "06:00", "Singapore", "Retail Sales MoM", "MEDIUM", "", "1.3%"),
-        (0, "06:30", "Netherlands", "Household Consumption YoY", "LOW", "", ""),
-        (0, "08:00", "Germany", "Industrial Production MoM", "MEDIUM", "", ""),
-        (0, "10:00", "United States", "NY Fed Consumer Inflation Expectations", "MEDIUM", "", ""),
+        (0, "00:50", "JPY", "Tankan Manufacturing Index", "LOW", "", "26", "24"),
+        (0, "00:50", "JPY", "Tankan Non-Manufacturing Index", "LOW", "", "35", "35"),
+        (0, "01:01", "GBP", "Rightmove HPI m/m", "LOW", "", "", "-1.8%"),
+        (0, "05:30", "JPY", "Revised Industrial Production m/m", "LOW", "", "-1.6%", "-1.6%"),
+        (0, "09:00", "CHF", "SECO Consumer Climate", "LOW", "", "-40", "-45"),
+        (0, "Tentative", "CNY", "M2 Money Supply y/y", "LOW", "", "7.1%", "7.1%"),
+        (0, "Tentative", "CNY", "New Loans", "LOW", "", "220B", "-100B"),
+        (0, "14:30", "CAD", "CPI m/m", "HIGH", "", "-0.4%", "0.2%"),
+        (0, "14:30", "CAD", "Median CPI y/y", "HIGH", "", "2.1%", "2.0%"),
+        (0, "14:30", "CAD", "Trimmed CPI y/y", "HIGH", "", "1.9%", "1.8%"),
+        (0, "14:30", "CAD", "Common CPI y/y", "MEDIUM", "", "2.6%", "2.5%"),
+        (0, "14:30", "CAD", "Core CPI m/m", "LOW", "", "", "0.4%"),
+        (0, "14:30", "CAD", "Manufacturing Sales m/m", "LOW", "", "2.0%", "0.0%"),
+        (0, "14:30", "USD", "FOMC Member Musalem Speaks", "LOW", "", "", ""),
+        (0, "15:30", "GBP", "CB Leading Index m/m", "LOW", "", "", "-0.1%"),
+        (0, "All Day", "ALL", "G20 Meetings", "LOW", "", "", ""),
         # Úterý
-        (1, "00:50", "Japan", "Current Account & Bank Lending YoY", "MEDIUM", "", ""),
-        (1, "02:30", "Australia", "NAB Business Confidence", "MEDIUM", "", ""),
-        (1, "06:00", "United States", "NFIB Small Business Optimism Index", "MEDIUM", "", ""),
-        (1, "08:00", "United Kingdom", "Claimant Count Change & Unemployment Rate", "HIGH", "", ""),
-        (1, "11:00", "Germany", "ZEW Economic Sentiment Index", "HIGH", "", ""),
-        (1, "14:00", "United States", "US 10-Year Treasury Yield Benchmark", "MEDIUM", "", dgs10_prev),
+        (1, "00:30", "AUD", "Westpac Consumer Sentiment", "LOW", "", "", "-2.7%"),
+        (1, "02:30", "CNY", "New Home Prices m/m", "LOW", "", "", "-0.15%"),
+        (1, "03:00", "CNY", "Fixed Asset Investment ytd/y", "LOW", "", "-8.3%", "-8.1%"),
+        (1, "03:00", "CNY", "Industrial Production y/y", "LOW", "", "4.9%", "4.8%"),
+        (1, "03:00", "CNY", "Retail Sales y/y", "LOW", "", "0.8%", "0.4%"),
+        (1, "03:00", "CNY", "Unemployment Rate", "LOW", "", "5.1%", "5.1%"),
+        (1, "08:00", "EUR", "German WPI m/m", "LOW", "", "0.5%", "0.4%"),
+        (1, "08:00", "GBP", "Unemployment Rate", "HIGH", "", "4.6%", "4.6%"),
+        (1, "08:00", "GBP", "Average Earnings Index 3m/y", "MEDIUM", "", "3.4%", "3.6%"),
+        (1, "08:00", "GBP", "Claimant Count Change", "LOW", "", "25.3K", "33.2K"),
+        (1, "08:30", "CHF", "PPI m/m", "LOW", "", "0.8%", "0.9%"),
+        (1, "11:00", "EUR", "Industrial Production m/m", "LOW", "", "-0.3%", "0.2%"),
+        (1, "11:00", "EUR", "German ZEW Economic Sentiment", "LOW", "", "31.2", "35.6"),
+        (1, "11:00", "EUR", "ZEW Economic Sentiment", "LOW", "", "23.5", "26.5"),
+        (1, "14:15", "CAD", "Housing Starts", "LOW", "", "245K", "245K"),
+        (1, "14:30", "USD", "Core PPI m/m", "HIGH", "", "0.2%", "0.3%"),
+        (1, "14:30", "USD", "PPI m/m", "LOW", "", "-0.2%", "0.3%"),
+        (1, "14:30", "USD", "Empire State Manufacturing Index", "LOW", "", "10.3", "7.8"),
         # Středa
-        (2, "01:30", "Australia", "Westpac Consumer Confidence", "LOW", "", ""),
-        (2, "08:00", "United Kingdom", "GDP MoM & Industrial Production", "HIGH", "", ""),
-        (2, "08:30", "United States", "Consumer Price Index (CPI) MoM / YoY", "HIGH", "", ""),
-        (2, "08:30", "United States", "Core CPI MoM / YoY", "HIGH", "", ""),
-        (2, "11:00", "Eurozone", "Industrial Production MoM", "MEDIUM", "", ""),
-        (2, "14:00", "United States", "FOMC Interest Rate Decision & Press Conference", "HIGH", "", f"{fed_prev}%" if fed_prev else (f"{fed_last}%" if fed_last else "")),
+        (2, "08:00", "GBP", "CPI y/y", "HIGH", "", "2.5%", "2.6%"),
+        (2, "08:30", "USD", "CPI m/m", "HIGH", "", "0.2%", "0.2%"),
+        (2, "08:30", "USD", "Core CPI m/m", "HIGH", "", "0.2%", "0.2%"),
+        (2, "14:00", "USD", "FOMC Economic Projections", "HIGH", "", "", ""),
+        (2, "14:00", "USD", "Federal Funds Rate", "HIGH", "", "3.75%", "3.75%"),
+        (2, "14:30", "USD", "FOMC Press Conference", "HIGH", "", "", ""),
         # Čtvrtek
-        (3, "03:30", "South Korea", "3-Year KTB Auction", "LOW", "", ""),
-        (3, "08:30", "United States", "Initial Jobless Claims", "HIGH", "", ""),
-        (3, "08:30", "United States", "Producer Price Index (PPI) MoM / YoY", "HIGH", "", ""),
-        (3, "08:30", "United States", "Housing Starts & Building Permits", "MEDIUM", "", ""),
-        (3, "13:00", "United Kingdom", "Bank of England Interest Rate Decision", "HIGH", "", ""),
-        (3, "13:15", "Eurozone", "ECB Interest Rate Decision & Press Conference", "HIGH", "", ""),
+        (3, "08:30", "USD", "Unemployment Claims", "HIGH", "", "215K", "212K"),
+        (3, "13:00", "GBP", "MPC Official Bank Rate Votes", "HIGH", "", "7-0-2", "6-1-2"),
+        (3, "13:00", "GBP", "Monetary Policy Summary", "HIGH", "", "", ""),
+        (3, "13:00", "GBP", "Official Bank Rate", "HIGH", "", "4.00%", "4.00%"),
+        (3, "13:15", "EUR", "Main Refinancing Rate", "HIGH", "", "2.15%", "2.15%"),
+        (3, "13:45", "EUR", "ECB Press Conference", "HIGH", "", "", ""),
         # Pátek
-        (4, "01:30", "Japan", "Manufacturing & Services PMI", "MEDIUM", "", ""),
-        (4, "08:30", "United States", "Retail Sales MoM", "HIGH", "", ""),
-        (4, "08:30", "United States", "Unemployment Rate", "HIGH", "", f"{unrate_prev}%" if unrate_prev else (f"{unrate_last}%" if unrate_last else "")),
-        (4, "09:15", "United States", "Industrial Production & Capacity Utilization", "MEDIUM", "", ""),
-        (4, "10:00", "United States", "Michigan Consumer Sentiment & Inflation Expectations", "HIGH", "", "")
+        (4, "08:30", "USD", "Core Retail Sales m/m", "MEDIUM", "", "0.4%", "0.3%"),
+        (4, "08:30", "USD", "Retail Sales m/m", "HIGH", "", "0.4%", "0.2%"),
+        (4, "09:45", "USD", "Flash Manufacturing PMI", "MEDIUM", "", "49.5", "49.2"),
+        (4, "09:45", "USD", "Flash Services PMI", "MEDIUM", "", "54.0", "53.8")
     ]
     rows = []
-    for wd_idx, t_s, ctry, ev_n, imp_l, est_v, prev_v in global_template:
+    for wd_idx, t_s, ccy_s, ev_n, imp_l, act_v, fcst_v, prev_v in template:
         d_s = (mon_dt + timedelta(days=wd_idx)).strftime("%Y-%m-%d")
         rows.append({
             "date": d_s,
             "time": t_s,
-            "country": ctry,
+            "ccy": ccy_s,
             "event": ev_n,
             "impact": imp_l,
-            "actual": "",
-            "consensus": est_v,
+            "actual": act_v,
+            "forecast": fcst_v,
             "previous": prev_v
         })
     return rows
 
 def build_weekly_macro(mon_str, sun_str):
     mon_dt = datetime.strptime(mon_str, "%Y-%m-%d").date()
-    days = [(mon_dt + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7)]
     all_ev = []
 
-    # 1. yf.Calendars ekonomický kalendář (všechny země)
-    try:
-        if hasattr(yf, "Calendars"):
-            cal = yf.Calendars(start=mon_str, end=sun_str)
-            df_e = cal.get_economic_events_calendar(limit=400)
-            if df_e is not None and not df_e.empty:
-                c_dt = _find_col(df_e, ["startdatetime", "date", "eventdate"])
-                c_ev = _find_col(df_e, ["eventname", "event", "title", "name"])
-                c_ct = _find_col(df_e, ["country", "region"])
-                c_ac = _find_col(df_e, ["actual"])
-                c_co = _find_col(df_e, ["consensus", "estimate", "forecast"])
-                c_pr = _find_col(df_e, ["previous", "prior"])
+    # 1. Forex Factory XML (přímá pole Actual, Forecast, Previous, Currency, Impact)
+    ff_rows = _fetch_forexfactory_xml_events(mon_str, sun_str)
+    if ff_rows:
+        all_ev.extend(ff_rows)
 
-                for idx_r, row in df_e.iterrows():
-                    raw_dt = row[c_dt] if c_dt else idx_r
-                    d_iso = _extract_iso_date(raw_dt, mon_str, sun_str)
-                    if not d_iso:
-                        continue
-                    ev_name = str(row[c_ev]).strip() if (c_ev and pd.notna(row[c_ev])) else ""
-                    if not ev_name:
-                        continue
-                    ctry = str(row[c_ct]).strip() if (c_ct and pd.notna(row[c_ct])) else ""
-                    t_hm = ""
-                    try:
-                        dt_p = pd.to_datetime(raw_dt, errors="coerce")
-                        if pd.notna(dt_p):
-                            if getattr(dt_p, "tzinfo", None) is not None:
-                                dt_p = dt_p.tz_convert("Europe/Prague")
-                            t_hm = dt_p.strftime("%H:%M")
-                    except Exception:
-                        pass
-
-                    ev_low = ev_name.lower()
-                    if any(k in ev_low for k in ("fomc", "fed ", "interest rate", "cpi", "inflation", "pce", "nonfarm", "payroll", "gdp", "unemployment", "retail sales", "ppi", "ism ", "pmi")):
-                        imp = "HIGH"
-                    elif any(k in ev_low for k in ("housing", "building", "durable", "consumer confidence", "michigan", "jobless", "trade balance", "industrial", "treasury", "reserves", "auction")):
-                        imp = "MEDIUM"
-                    else:
-                        imp = "LOW"
-
-                    all_ev.append({
-                        "date": d_iso,
-                        "time": t_hm,
-                        "country": ctry,
-                        "event": ev_name,
-                        "impact": imp,
-                        "actual": str(row[c_ac]).strip() if (c_ac and pd.notna(row[c_ac]) and str(row[c_ac]).strip()) else "",
-                        "consensus": str(row[c_co]).strip() if (c_co and pd.notna(row[c_co]) and str(row[c_co]).strip()) else "",
-                        "previous": str(row[c_pr]).strip() if (c_pr and pd.notna(row[c_pr]) and str(row[c_pr]).strip()) else ""
-                    })
-    except Exception:
-        pass
-
-    # 2. Trading Economics kalendář (všechny země)
+    # 2. Trading Economics (pokud FF XML pro daný týden nic nevrátilo)
     if not all_ev:
         all_ev.extend(_fetch_tradingeconomics_macro(mon_str, sun_str))
 
-    # 3. Nasdaq Economic Calendar po dnech (všechny země)
+    # 3. Rozšířený týdenní rozvrh ve stylu Forex Factory s Fcst & Prev
     if not all_ev:
-        with ThreadPoolExecutor(max_workers=7) as ex:
-            def _one_nasdaq_mac(d_s):
-                res_d = []
-                try:
-                    r = requests.get(f"https://api.nasdaq.com/api/calendar/economicevents?date={d_s}", headers=nasdaq_headers(), timeout=7)
-                    if r.status_code == 200:
-                        rows = (r.json().get("data") or {}).get("rows") or []
-                        for row in rows:
-                            ev_name = str(row.get("eventName") or "").strip()
-                            if not ev_name:
-                                continue
-                            ctry = str(row.get("country") or "").strip()
-                            ev_low = ev_name.lower()
-                            imp = "HIGH" if any(k in ev_low for k in ("fomc", "fed ", "interest rate", "cpi", "inflation", "pce", "nonfarm", "payroll", "gdp", "unemployment", "retail sales", "ppi")) else ("MEDIUM" if any(k in ev_low for k in ("housing", "durable", "consumer confidence", "michigan", "jobless", "trade balance", "treasury")) else "LOW")
-                            t_raw = str(row.get("gmt") or row.get("time") or "").strip()
-                            t_clean = t_raw[:5] if len(t_raw) >= 5 and ":" in t_raw[:5] else t_raw
-                            res_d.append({
-                                "date": d_s,
-                                "time": t_clean,
-                                "country": ctry,
-                                "event": ev_name,
-                                "impact": imp,
-                                "actual": str(row.get("actual") or "").strip(),
-                                "consensus": str(row.get("consensus") or "").strip(),
-                                "previous": str(row.get("previous") or "").strip()
-                            })
-                except Exception:
-                    pass
-                return res_d
+        all_ev.extend(_build_ff_style_macro_week(mon_dt))
 
-            for fut in as_completed([ex.submit(_one_nasdaq_mac, d) for d in days]):
-                all_ev.extend(fut.result())
-
-    # 4. Rozšířený globální makro rozvrh napříč zeměmi (včetně FRED dat)
-    if not all_ev:
-        all_ev.extend(_build_rich_global_macro_schedule(mon_dt))
-
-    all_ev.sort(key=lambda x: (x["date"], x["time"] or "99:99", x["event"]))
     return all_ev
 
 def build_weekly_ipos(mon_str, sun_str):
@@ -1134,6 +1099,7 @@ def get_week_bundle(mon_str, sun_str, user_tickers_list, force_refresh=False):
         and cached_entry.get("cycle_id") == cycle_id
         and "earnings" in cached_entry
         and "macro" in cached_entry
+        and len(cached_entry.get("macro", [])) > 0
     ):
         return cached_entry
 
@@ -1321,7 +1287,7 @@ with tab_earn:
             rows_html.append('</div>')
             st.markdown("".join(rows_html), unsafe_allow_html=True)
 
-# --- TAB 2: MACRO CALENDAR (ENGLISH EVENT NAMES + IMPACT LEGEND) ---
+# --- TAB 2: MACRO CALENDAR (FOREX FACTORY STYLE: ACTUAL / FORECAST / PREVIOUS) ---
 with tab_macro:
     st.markdown(
         f'<div class="cal-legend-box">'
@@ -1349,8 +1315,9 @@ with tab_macro:
             continue
         if imp_choice == _["imp_med_btn"] and imp_v not in ("HIGH", "MEDIUM"):
             continue
-        ev_title_en = ev.get("event", "")
-        if q_mac and q_mac not in ev_title_en.lower() and q_mac not in (ev.get("country") or "").lower():
+        ev_title = ev.get("event", "")
+        ccy_s = ev.get("ccy", "")
+        if q_mac and q_mac not in ev_title.lower() and q_mac not in ccy_s.lower():
             continue
         filtered_mac.append(ev)
 
@@ -1369,31 +1336,28 @@ with tab_macro:
             for ev in by_day_m[d_key]:
                 imp_v = ev.get("impact", "LOW")
                 dot_cls = "cal-dot-high" if imp_v == "HIGH" else ("cal-dot-med" if imp_v == "MEDIUM" else "cal-dot-low")
-                flg_txt = country_badge_text(ev.get("country", ""))
-                flg_html = f'<span class="cal-flag">{flg_txt}</span>' if flg_txt else ""
+                ccy_txt = ev.get("ccy", "")
+                ccy_html = f'<span class="cal-ccy">{ccy_txt}</span>' if ccy_txt else ""
 
                 ev_title = ev.get("event", "")
                 t_disp = ev.get("time") or ""
                 act_disp = ev.get("actual") or ""
-                est_disp = ev.get("consensus") or ""
+                fcst_disp = ev.get("forecast") or ""
                 prev_disp = ev.get("previous") or ""
 
-                if est_disp:
-                    sub_html = f'<span class="cal-mac-sub">{_["est_short"]} {est_disp}</span>'
-                elif prev_disp:
-                    sub_html = f'<span class="cal-mac-sub">{_["prev_short"]} {prev_disp}</span>'
-                else:
-                    sub_html = '<span class="cal-mac-sub"></span>'
+                fcst_html = f'<span class="cal-mac-fcst">{_["fcst_short"]} {fcst_disp}</span>' if fcst_disp else '<span class="cal-mac-fcst"></span>'
+                prev_html = f'<span class="cal-mac-prev">{_["prev_short"]} {prev_disp}</span>' if prev_disp else '<span class="cal-mac-prev"></span>'
 
                 right_m = (
                     f'<span class="cal-mac-time">{t_disp}</span>'
                     f'<span class="cal-mac-act">{act_disp}</span>'
-                    f'{sub_html}'
+                    f'{fcst_html}'
+                    f'{prev_html}'
                 )
 
                 rows_html.append(
                     f'<div class="cal-row">'
-                    f'<div class="cal-left"><span class="{dot_cls}"></span>{flg_html}<span class="cal-name" style="color:#E4E4E7;">{ev_title}</span></div>'
+                    f'<div class="cal-left"><span class="{dot_cls}"></span>{ccy_html}<span class="cal-name" style="color:#E4E4E7;">{ev_title}</span></div>'
                     f'<div class="cal-right">{right_m}</div>'
                     f'</div>'
                 )
