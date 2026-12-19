@@ -2772,7 +2772,7 @@
     },
     "2026-12-21_2026-12-27": {
       "cycle_id": "2026-12-19",
-      "updated_at": "19.12.2026 22:33",
+      "updated_at": "19.12.2026 22:36",
       "earnings": [
         {
           "date": "2026-12-21",
@@ -2782,7 +2782,7 @@
           "eps_est": 0.404,
           "rev_act": null,
           "rev_est": 101909000,
-          "has_estimates": true,
+          "is_quality": false,
           "sort_rev": 101909000.0
         },
         {
@@ -2793,7 +2793,7 @@
           "eps_est": 0.5757,
           "rev_act": null,
           "rev_est": 26314035,
-          "has_estimates": true,
+          "is_quality": false,
           "sort_rev": 26314035.0
         },
         {
@@ -2804,7 +2804,7 @@
           "eps_est": 0.2222,
           "rev_act": null,
           "rev_est": 25755000,
-          "has_estimates": true,
+          "is_quality": false,
           "sort_rev": 25755000.0
         },
         {
@@ -2815,7 +2815,7 @@
           "eps_est": 0.202,
           "rev_act": null,
           "rev_est": 22013960,
-          "has_estimates": true,
+          "is_quality": false,
           "sort_rev": 22013960.0
         },
         {
@@ -2826,7 +2826,7 @@
           "eps_est": 0.2754,
           "rev_act": null,
           "rev_est": 14586000,
-          "has_estimates": true,
+          "is_quality": false,
           "sort_rev": 14586000.0
         },
         {
@@ -2837,7 +2837,7 @@
           "eps_est": -0.4182,
           "rev_act": null,
           "rev_est": 3003900,
-          "has_estimates": true,
+          "is_quality": false,
           "sort_rev": 3003900.0
         },
         {
@@ -2848,7 +2848,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -2859,7 +2859,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -2870,7 +2870,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -2881,7 +2881,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -2892,7 +2892,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -2903,7 +2903,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -2914,7 +2914,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -2925,7 +2925,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -2936,7 +2936,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -2947,7 +2947,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -2958,7 +2958,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -2969,7 +2969,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -2980,7 +2980,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -2991,7 +2991,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -3002,7 +3002,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -3013,7 +3013,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -3024,7 +3024,7 @@
           "eps_est": 0.3502,
           "rev_act": null,
           "rev_est": 170217600,
-          "has_estimates": true,
+          "is_quality": false,
           "sort_rev": 170217600.0
         },
         {
@@ -3035,7 +3035,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -3046,7 +3046,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -3057,7 +3057,7 @@
           "eps_est": -0.472,
           "rev_act": null,
           "rev_est": 0,
-          "has_estimates": true,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -3068,7 +3068,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -3079,7 +3079,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -3090,7 +3090,7 @@
           "eps_est": 1.0197,
           "rev_act": null,
           "rev_est": 3030414500,
-          "has_estimates": true,
+          "is_quality": false,
           "sort_rev": 3030414500.0
         },
         {
@@ -3101,7 +3101,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -3112,7 +3112,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         },
         {
@@ -3123,7 +3123,7 @@
           "eps_est": null,
           "rev_act": null,
           "rev_est": null,
-          "has_estimates": false,
+          "is_quality": false,
           "sort_rev": 0.0
         }
       ]
