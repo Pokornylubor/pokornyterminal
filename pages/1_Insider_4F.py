@@ -79,9 +79,9 @@ t = {
         "desc": "SLEDOVÁNÍ NÁKUPŮ A PRODEJŮ MANAGEMENTU (C-SUITE), ČISTÝ TOK KAPITÁLU A AI ROZBOR SIGNÁLŮ.",
         "help_title": "NÁPOVĚDA & VYSVĚTLIVKY (JAK ČÍST FORM 4)",
         "help_text": """
-* **Nákupy na volném trhu (Open-Market Buy):** Nejsilnější signál. Manažeři prodávají akcie z mnoha důvodů (daně, diverzifikace, plán 10b5-1), ale nakupují za vlastní peníze jen z jednoho důvodu — věří, že je akcie podhodnocená.
-* **Cluster Buying:** Situace, kdy v krátkém čase nakupuje více různých insiderů (např. CEO + CFO + člen představenstva). Historicky silný býčí signál.
-* **Prodeje (Sale) & Opce (Option Exercise):** Rutinní prodeje v malém objemu bývají jen odměny. Pozor až na masivní prodeje celých pozic klíčových zakladatelů nebo CEO.
+- **Nákupy na volném trhu (Open-Market Buy):** Nejsilnější signál. Manažeři prodávají akcie z mnoha důvodů (daně, diverzifikace, plán 10b5-1), ale nakupují za vlastní peníze jen z jednoho důvodu — věří, že je akcie podhodnocená.
+- **Cluster Buying:** Situace, kdy v krátkém čase nakupuje více různých insiderů (např. CEO + CFO + člen představenstva). Historicky silný býčí signál.
+- **Prodeje (Sale) & Opce (Option Exercise):** Rutinní prodeje v malém objemu bývají jen odměny. Pozor až na masivní prodeje celých pozic klíčových zakladatelů nebo CEO.
         """,
         "db_select": "DATABÁZE",
         "custom_tick": "VLASTNÍ TICKER",
@@ -123,9 +123,9 @@ t = {
         "desc": "TRACKING MANAGEMENT (C-SUITE) BUYS & SELLS, NET INSIDER FLOW & AI SIGNAL ANALYSIS.",
         "help_title": "GUIDE & GLOSSARY (HOW TO READ FORM 4)",
         "help_text": """
-* **Open-Market Buys:** The strongest signal. Insiders sell for many reasons (taxes, diversification, 10b5-1 plans), but they buy with their own cash for only one reason — they believe the stock is undervalued.
-* **Cluster Buying:** Multiple insiders (e.g., CEO + CFO + Directors) buying within a short window. Historically a strong bullish conviction signal.
-* **Sales & Options:** Routine small sales are often compensation-related. Focus on unusually large disposals by founders or C-suite executives.
+- **Open-Market Buys:** The strongest signal. Insiders sell for many reasons (taxes, diversification, 10b5-1 plans), but they buy with their own cash for only one reason — they believe the stock is undervalued.
+- **Cluster Buying:** Multiple insiders (e.g., CEO + CFO + Directors) buying within a short window. Historically a strong bullish conviction signal.
+- **Sales & Options:** Routine small sales are often compensation-related. Focus on unusually large disposals by founders or C-suite executives.
         """,
         "db_select": "DATABASE",
         "custom_tick": "CUSTOM TICKER",
@@ -215,6 +215,35 @@ def load_watchlist():
             pass
     return {"portfolio": [], "watchlist": [], "settings": {}}
 
+def parse_num_series(series):
+    cleaned = (
+        series.astype(str)
+        .str.replace(r"[\$,\s+]", "", regex=True)
+        .str.replace(r"^\((.*)\)$", r"-\1", regex=True)
+        .replace({"": None, "nan": None, "None": None, "-": None, "—": None})
+    )
+    return pd.to_numeric(cleaned, errors="coerce")
+
+def norm_type(val):
+    v = str(val).strip().lower()
+    if not v or v == "nan":
+        return "OTHER"
+    if (
+        v in {"p", "buy", "purchase", "nákup", "nakup", "open market buy"}
+        or v.startswith(("p ", "p-", "p:", "purchase", "buy"))
+        or "purchase" in v
+    ):
+        return "BUY"
+    if (
+        v in {"s", "sell", "sale", "prodej", "open market sell"}
+        or v.startswith(("s ", "s-", "s:", "sale", "sell"))
+        or "sale" in v
+    ):
+        return "SELL"
+    if v in {"oe", "option", "m", "opce"} or "option" in v:
+        return "OPT"
+    return "OTHER"
+
 data = load_watchlist()
 all_tickers = list(dict.fromkeys(data.get("portfolio", []) + data.get("watchlist", [])))
 saved_settings = data.get("settings", {})
@@ -294,41 +323,48 @@ else:
             st.session_state.ins_ai_saved_id = None
             st.session_state.ins_ai_chat = []
 
-        df_filtered = df_all[df_all['Ticker'].astype(str).str.upper() == final_tick].copy()
+        ticker_col = next((c for c in df_all.columns if c.strip().lower() == "ticker"), None)
+        df_filtered = df_all[df_all[ticker_col].astype(str).str.strip().str.upper() == final_tick].copy() if ticker_col else pd.DataFrame()
 
         if df_filtered.empty:
             st.info(_["no_data"])
         else:
-            for col in ['Price', 'Qty', 'Value']:
-                if col in df_filtered.columns:
-                    df_filtered[col] = pd.to_numeric(
-                        df_filtered[col].astype(str).str.replace(r'[\$,+]', '', regex=True), errors='coerce'
-                    ).fillna(0.0)
+            col_map = {c.strip().lower(): c for c in df_filtered.columns}
+            price_col = col_map.get("price")
+            qty_col = col_map.get("qty") or col_map.get("shares")
+            val_col = col_map.get("value") or col_map.get("amount") or col_map.get("total value")
+            type_col = col_map.get("trade type") or col_map.get("type") or col_map.get("transaction")
 
-            def norm_type(val):
-                v = str(val).lower()
-                if "purchase" in v or "p - " in v or v == "buy" or v == "nákup":
-                    return "BUY"
-                if "sale" in v or "s - " in v or v == "sell" or v == "prodej":
-                    return "SELL"
-                if "option" in v or "oe - " in v or v == "opt":
-                    return "OPT"
-                return "OTHER"
+            if price_col:
+                df_filtered[price_col] = parse_num_series(df_filtered[price_col])
+            if qty_col:
+                df_filtered[qty_col] = parse_num_series(df_filtered[qty_col])
+            if val_col:
+                df_filtered[val_col] = parse_num_series(df_filtered[val_col])
+            else:
+                val_col = "Value"
+                df_filtered[val_col] = pd.NA
 
-            if 'Trade Type' in df_filtered.columns:
-                df_filtered['_type_key'] = df_filtered['Trade Type'].apply(norm_type)
+            if price_col and qty_col:
+                computed_val = df_filtered[qty_col].abs() * df_filtered[price_col].abs()
+                missing_mask = df_filtered[val_col].isna() | (df_filtered[val_col] == 0)
+                df_filtered.loc[missing_mask, val_col] = computed_val.loc[missing_mask]
+
+            df_filtered[val_col] = pd.to_numeric(df_filtered[val_col], errors="coerce").fillna(0.0)
+
+            if type_col:
+                df_filtered["_type_key"] = df_filtered[type_col].apply(norm_type)
                 type_disp_map = {"BUY": _["buy"], "SELL": _["sell"], "OPT": _["opt"]}
-                df_filtered['Trade Type'] = df_filtered.apply(
-                    lambda r: type_disp_map.get(r['_type_key'], str(r['Trade Type']).upper()), axis=1
+                df_filtered[type_col] = df_filtered.apply(
+                    lambda r: type_disp_map.get(r["_type_key"], str(r[type_col]).upper()), axis=1
                 )
             else:
-                df_filtered['_type_key'] = "OTHER"
+                df_filtered["_type_key"] = "OTHER"
 
-            # KPI výpočty
-            buys_df = df_filtered[df_filtered['_type_key'] == "BUY"]
-            sells_df = df_filtered[df_filtered['_type_key'] == "SELL"]
-            tot_buy_val = float(buys_df['Value'].abs().sum()) if 'Value' in df_filtered.columns else 0.0
-            tot_sell_val = float(sells_df['Value'].abs().sum()) if 'Value' in df_filtered.columns else 0.0
+            buys_df = df_filtered[df_filtered["_type_key"] == "BUY"]
+            sells_df = df_filtered[df_filtered["_type_key"] == "SELL"]
+            tot_buy_val = float(buys_df[val_col].abs().sum())
+            tot_sell_val = float(sells_df[val_col].abs().sum())
             net_flow = tot_buy_val - tot_sell_val
             cnt_buy, cnt_sell = len(buys_df), len(sells_df)
 
@@ -356,17 +392,16 @@ else:
             tab_over, tab_ai = st.tabs([_["tab_over"], _["tab_ai"]])
 
             with tab_over:
-                # Časový graf nákupů vs. prodejů
-                date_col = next((c for c in df_filtered.columns if 'date' in c.lower()), None)
-                if date_col and 'Value' in df_filtered.columns:
+                date_col = next((c for c in df_filtered.columns if "date" in c.lower()), None)
+                if date_col:
                     df_plot = df_filtered.copy()
-                    df_plot['_dt'] = pd.to_datetime(df_plot[date_col], errors='coerce')
-                    df_plot = df_plot.dropna(subset=['_dt']).sort_values('_dt')
+                    df_plot["_dt"] = pd.to_datetime(df_plot[date_col], errors="coerce")
+                    df_plot = df_plot.dropna(subset=["_dt"]).sort_values("_dt")
                     if not df_plot.empty:
                         st.markdown(f'<div class="ins-sec-label">{_["chart_h"]}</div>', unsafe_allow_html=True)
                         fig = go.Figure()
-                        b_p = df_plot[df_plot['_type_key'] == "BUY"].groupby('_dt')['Value'].apply(lambda s: s.abs().sum())
-                        s_p = df_plot[df_plot['_type_key'] == "SELL"].groupby('_dt')['Value'].apply(lambda s: -s.abs().sum())
+                        b_p = df_plot[df_plot["_type_key"] == "BUY"].groupby("_dt")[val_col].apply(lambda s: s.abs().sum())
+                        s_p = df_plot[df_plot["_type_key"] == "SELL"].groupby("_dt")[val_col].apply(lambda s: -s.abs().sum())
                         if not b_p.empty:
                             fig.add_trace(go.Bar(x=b_p.index, y=b_p.values, name=_["buy"], marker_color="#22C55E"))
                         if not s_p.empty:
@@ -383,28 +418,31 @@ else:
                 f_opt = st.radio(_["filter_type"], [_["all"], _["buy"], _["sell"], _["opt"]], horizontal=True, label_visibility="collapsed")
                 df_show = df_filtered.copy()
                 if f_opt == _["buy"]:
-                    df_show = df_show[df_show['_type_key'] == "BUY"]
+                    df_show = df_show[df_show["_type_key"] == "BUY"]
                 elif f_opt == _["sell"]:
-                    df_show = df_show[df_show['_type_key'] == "SELL"]
+                    df_show = df_show[df_show["_type_key"] == "SELL"]
                 elif f_opt == _["opt"]:
-                    df_show = df_show[df_show['_type_key'] == "OPT"]
+                    df_show = df_show[df_show["_type_key"] == "OPT"]
 
-                df_show = df_show.drop(columns=['_type_key'], errors='ignore')
+                df_show = df_show.drop(columns=["_type_key"], errors="ignore")
 
                 def style_trade(val):
                     if val in [_["buy"], "BUY", "NÁKUP"]:
-                        return 'color: #22C55E; font-weight: bold;'
+                        return "color: #22C55E; font-weight: bold;"
                     if val in [_["sell"], "SELL", "PRODEJ"]:
-                        return 'color: #EF4444; font-weight: bold;'
-                    return 'color: #A1A1AA;'
+                        return "color: #EF4444; font-weight: bold;"
+                    return "color: #A1A1AA;"
 
                 format_dict = {}
-                if 'Price' in df_show.columns: format_dict['Price'] = "${:,.2f}"
-                if 'Qty' in df_show.columns: format_dict['Qty'] = "{:,.0f}"
-                if 'Value' in df_show.columns: format_dict['Value'] = "${:,.0f}"
+                if price_col and price_col in df_show.columns:
+                    format_dict[price_col] = "${:,.2f}"
+                if qty_col and qty_col in df_show.columns:
+                    format_dict[qty_col] = "{:,.0f}"
+                if val_col and val_col in df_show.columns:
+                    format_dict[val_col] = "${:,.0f}"
 
                 styled_df = df_show.style.format(format_dict, na_rep="-").map(
-                    style_trade, subset=['Trade Type'] if 'Trade Type' in df_show.columns else []
+                    style_trade, subset=[type_col] if (type_col and type_col in df_show.columns) else []
                 )
                 st.dataframe(styled_df, use_container_width=True, hide_index=True)
 
@@ -412,7 +450,7 @@ else:
                 if not api_key or not selected_model:
                     st.warning(_["ai_no_key"])
                 else:
-                    recent_records = df_filtered.drop(columns=['_type_key'], errors='ignore').head(25).to_dict("records")
+                    recent_records = df_filtered.drop(columns=["_type_key"], errors="ignore").head(25).to_dict("records")
                     ins_context = {
                         "ticker": final_tick,
                         "total_buys_usd": round(tot_buy_val, 0),
@@ -436,11 +474,11 @@ PŘÍSNÁ PRAVIDLA:
 
 STRUKTURA VÝSTUPU:
 1. **CELKOVÝ SIGNÁL & ČISTÝ TOK (BUY VS. SELL)**
-   - Zhodnoť poměr nákupů (${tot_buy_val:,.0f}) vs. prodejů (${tot_sell_val:,.0f}) a zda jde o akumulaci, nebo rutinní distribuci.
+  - Zhodnoť poměr nákupů (${tot_buy_val:,.0f}) vs. prodejů (${tot_sell_val:,.0f}) a zda jde o akumulaci, nebo rutinní distribuci.
 2. **KLÍČOVÍ HRÁČI & CLUSTER AKTIVITA**
-   - Vypíchni nejvýznamnější transakce (CEO, CFO, ředitelé), jejich nákupní/prodejní ceny a případné shlukování nákupů (cluster buying).
+  - Vypíchni nejvýznamnější transakce (CEO, CFO, ředitelé), jejich nákupní/prodejní ceny a případné shlukování nákupů (cluster buying).
 3. **INVESTIČNÍ ZÁVĚR**
-   - 2–3 konkrétní body, jak tento insider signál zapadá do fundamentálního a pozičního rozhodování.
+  - 2–3 konkrétní body, jak tento insider signál zapadá do fundamentálního a pozičního rozhodování.
 
 SUROVÁ DATA FORM 4:
 {ins_json_str}"""
@@ -465,7 +503,7 @@ SUROVÁ DATA FORM 4:
                         mo = st.session_state.ins_ai_memo
                         with st.container(border=True):
                             st.markdown(
-                                f'<div class="ins-memo-meta">{mo["datum"]}  ·  AI INSIDER ROZBOR  ·  {mo["ticker"]}</div>',
+                                f'<div class="ins-memo-meta">{mo["datum"]}  ·  AI INSIDER ROZBOR  ·  {mo["ticker"]}</div>',
                                 unsafe_allow_html=True
                             )
                             st.markdown(mo["obsah"])
