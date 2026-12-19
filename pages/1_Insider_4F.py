@@ -215,9 +215,13 @@ def load_watchlist():
             pass
     return {"portfolio": [], "watchlist": [], "settings": {}}
 
+def clean_col_name(col):
+    return " ".join(str(col).replace("\xa0", " ").split()).strip()
+
 def parse_num_series(series):
     cleaned = (
         series.astype(str)
+        .str.replace("\xa0", "", regex=False)
         .str.replace(r"[\$,\s+]", "", regex=True)
         .str.replace(r"^\((.*)\)$", r"-\1", regex=True)
         .replace({"": None, "nan": None, "None": None, "-": None, "—": None})
@@ -225,20 +229,12 @@ def parse_num_series(series):
     return pd.to_numeric(cleaned, errors="coerce")
 
 def norm_type(val):
-    v = str(val).strip().lower()
+    v = " ".join(str(val).replace("\xa0", " ").lower().split()).strip()
     if not v or v == "nan":
         return "OTHER"
-    if (
-        v in {"p", "buy", "purchase", "nákup", "nakup", "open market buy"}
-        or v.startswith(("p ", "p-", "p:", "purchase", "buy"))
-        or "purchase" in v
-    ):
+    if v.startswith(("p -", "p-", "p:", "p ")) or v in {"p", "buy", "purchase", "nákup", "nakup"} or "purchase" in v:
         return "BUY"
-    if (
-        v in {"s", "sell", "sale", "prodej", "open market sell"}
-        or v.startswith(("s ", "s-", "s:", "sale", "sell"))
-        or "sale" in v
-    ):
+    if v.startswith(("s -", "s-", "s:", "s ")) or v in {"s", "sell", "sale", "prodej"} or "sale" in v:
         return "SELL"
     if v in {"oe", "option", "m", "opce"} or "option" in v:
         return "OPT"
@@ -306,6 +302,7 @@ if not os.path.exists(FILE_PATH):
     st.error(_["no_db"])
 else:
     df_all = pd.read_csv(FILE_PATH)
+    df_all.columns = [clean_col_name(c) for c in df_all.columns]
 
     c1, c2 = st.columns([4, 2])
     ph_text = "Vyhledat..." if current_lang == "CZ" else "Search..."
@@ -323,13 +320,13 @@ else:
             st.session_state.ins_ai_saved_id = None
             st.session_state.ins_ai_chat = []
 
-        ticker_col = next((c for c in df_all.columns if c.strip().lower() == "ticker"), None)
+        ticker_col = next((c for c in df_all.columns if c.lower() == "ticker"), None)
         df_filtered = df_all[df_all[ticker_col].astype(str).str.strip().str.upper() == final_tick].copy() if ticker_col else pd.DataFrame()
 
         if df_filtered.empty:
             st.info(_["no_data"])
         else:
-            col_map = {c.strip().lower(): c for c in df_filtered.columns}
+            col_map = {c.lower(): c for c in df_filtered.columns}
             price_col = col_map.get("price")
             qty_col = col_map.get("qty") or col_map.get("shares")
             val_col = col_map.get("value") or col_map.get("amount") or col_map.get("total value")
@@ -392,7 +389,7 @@ else:
             tab_over, tab_ai = st.tabs([_["tab_over"], _["tab_ai"]])
 
             with tab_over:
-                date_col = next((c for c in df_filtered.columns if "date" in c.lower()), None)
+                date_col = next((c for c in df_filtered.columns if "trade date" in c.lower() or "date" in c.lower()), None)
                 if date_col:
                     df_plot = df_filtered.copy()
                     df_plot["_dt"] = pd.to_datetime(df_plot[date_col], errors="coerce")
