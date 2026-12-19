@@ -209,6 +209,7 @@ TEXTS = {
         "list": "Seznam",
         "bmo": "Before Open",
         "amc": "After Close",
+        "only_est": "Pouze firmy s odhady analytiků (vyřadí nepotvrzené)",
         "search": "Filtrovat ticker...",
         "loading": "Stahování výsledků týdne...",
         "empty_e": "Pro zvolený týden a filtr nejsou k dispozici žádné výsledky.",
@@ -216,6 +217,7 @@ TEXTS = {
         "imp_all": "Vše",
         "imp_hm": "Vysoký + Střední",
         "imp_h": "Vysoký dopad",
+        "ccy_lbl": "Měny / Ekonomiky",
         "ai_btn": "AI souhrn týdne (jen ověřená data)",
         "ai_spin": "AI vyhodnocuje týden...",
         "ai_missing": "Chybí GROQ_API_KEY nebo vybraný model v Nastavení.",
@@ -240,6 +242,7 @@ TEXTS = {
         "list": "List",
         "bmo": "Before Open",
         "amc": "After Close",
+        "only_est": "Only companies with analyst estimates (hides unconfirmed)",
         "search": "Filter ticker...",
         "loading": "Loading weekly earnings...",
         "empty_e": "No earnings releases found for this week and filter.",
@@ -247,12 +250,25 @@ TEXTS = {
         "imp_all": "All",
         "imp_hm": "High + Medium",
         "imp_h": "High impact",
+        "ccy_lbl": "Currencies / Economies",
         "ai_btn": "AI Weekly Summary (verified data only)",
         "ai_spin": "AI is summarizing the week...",
         "ai_missing": "Missing GROQ_API_KEY or selected model in Settings.",
     },
 }
 T = TEXTS.get(current_lang, TEXTS["CZ"])
+
+CCY_TO_TV_COUNTRY = {
+    "USD": "us",
+    "EUR": "eu",
+    "GBP": "gb",
+    "JPY": "jp",
+    "CAD": "ca",
+    "AUD": "au",
+    "CHF": "ch",
+    "CNY": "cn",
+    "NZD": "nz",
+}
 
 
 # --- MEMORY & CONFIG ---
@@ -395,8 +411,12 @@ def fetch_finnhub_earnings(mon_str: str, sun_str: str) -> tuple[list[dict], str]
         hr = str(row.get("hour") or "").strip().lower()
         sess = "BMO" if hr == "bmo" else "AMC"
 
+        eps_est = row.get("epsEstimate")
+        eps_act = row.get("epsActual")
         rev_est = row.get("revenueEstimate")
         rev_act = row.get("revenueActual")
+        has_estimates = (eps_est is not None) or (rev_est is not None) or (eps_act is not None)
+
         sort_rev = float(rev_act or rev_est or 0.0)
         if tkr in user_set:
             sort_rev += 1e14
@@ -406,10 +426,11 @@ def fetch_finnhub_earnings(mon_str: str, sun_str: str) -> tuple[list[dict], str]
                 "date": d_iso,
                 "ticker": tkr,
                 "session": sess,
-                "eps_act": row.get("epsActual"),
-                "eps_est": row.get("epsEstimate"),
+                "eps_act": eps_act,
+                "eps_est": eps_est,
                 "rev_act": rev_act,
                 "rev_est": rev_est,
+                "has_estimates": has_estimates,
                 "sort_rev": sort_rev,
             }
         )
@@ -515,7 +536,7 @@ with st.spinner(T["loading"]):
     week_data, fh_err = get_week_earnings(mon_str, sun_str, force_refresh=force_reload)
 
 st.markdown(
-    f'<div class="cal-cache-meta">{T["cache"].format(ts=week_data.get("updated_at", ""))} · {len(week_data.get("earnings", []))} firem</div>',
+    f'<div class="cal-cache-meta">{T["cache"].format(ts=week_data.get("updated_at", ""))}</div>',
     unsafe_allow_html=True,
 )
 st.markdown("---")
@@ -534,10 +555,13 @@ with tab_earn:
         scope = fc1.radio("SCOPE", [T["all"], T["port"], T["wl"]], horizontal=True, label_visibility="collapsed")
         view_mode = fc2.radio("VIEW", [T["grid"], T["list"]], horizontal=True, label_visibility="collapsed")
         q_e = fc3.text_input("QE", placeholder=T["search"], label_visibility="collapsed").strip().lower()
+        only_est = st.checkbox(T["only_est"], value=True)
 
         earn_rows = []
         for it in week_data.get("earnings", []):
             tk = it["ticker"]
+            if only_est and tk not in user_set and not it.get("has_estimates", True):
+                continue
             if scope == T["port"] and tk not in portfolio_tickers:
                 continue
             if scope == T["wl"] and tk not in watchlist_tickers:
@@ -617,14 +641,22 @@ with tab_earn:
                 rows.append("</div>")
                 st.markdown("".join(rows), unsafe_allow_html=True)
 
-# --- TAB 2: MACRO (LIVE CLIENT-SIDE WIDGET, ZERO IP BANS) ---
+# --- TAB 2: MACRO (FOREX FACTORY STYLE FILTERS + LIVE TRADINGVIEW WIDGET) ---
 with tab_macro:
-    imp_choice = st.radio(
+    mc1, mc2 = st.columns([1.4, 2.6])
+    imp_choice = mc1.radio(
         "IMP",
         [T["imp_all"], T["imp_hm"], T["imp_h"]],
         horizontal=True,
         label_visibility="collapsed",
     )
+    sel_ccys = mc2.multiselect(
+        T["ccy_lbl"],
+        list(CCY_TO_TV_COUNTRY.keys()),
+        default=list(CCY_TO_TV_COUNTRY.keys()),
+        label_visibility="collapsed",
+    )
+
     if imp_choice == T["imp_h"]:
         tv_imp = "1"
     elif imp_choice == T["imp_hm"]:
@@ -632,15 +664,17 @@ with tab_macro:
     else:
         tv_imp = "-1,0,1"
 
+    country_str = ",".join(CCY_TO_TV_COUNTRY[c] for c in sel_ccys) if sel_ccys else ",".join(CCY_TO_TV_COUNTRY.values())
     tv_locale = "cs" if current_lang == "CZ" else "en"
     tv_config = json.dumps(
         {
             "colorTheme": "dark",
             "isTransparent": True,
             "width": "100%",
-            "height": 720,
+            "height": 740,
             "locale": tv_locale,
             "importanceFilter": tv_imp,
+            "countryFilter": country_str,
         }
     )
     tv_html = f"""
@@ -651,7 +685,7 @@ with tab_macro:
       </script>
     </div>
     """
-    components.html(tv_html, height=740, scrolling=False)
+    components.html(tv_html, height=760, scrolling=False)
 
 # --- AI SUMMARY ---
 st.markdown("---")
@@ -664,7 +698,7 @@ if st.button(T["ai_btn"], use_container_width=True):
                 {
                     "week": f"{mon_str}..{sun_str}",
                     "my_portfolio_watchlist": [e for e in week_data.get("earnings", []) if e["ticker"] in user_set],
-                    "top_earnings_by_revenue": week_data.get("earnings", [])[:25],
+                    "top_earnings_by_revenue": [e for e in week_data.get("earnings", []) if e.get("has_estimates", True)][:25],
                 },
                 ensure_ascii=False,
             )
