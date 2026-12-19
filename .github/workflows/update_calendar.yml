@@ -2,8 +2,8 @@ name: Update Calendar Data
 
 on:
   schedule:
-    - cron: '0 1 * * *' # Každý den v 02:00 SEČ (01:00 UTC)
-  workflow_dispatch:     # Umožní ruční spuštění na 1 kliknutí v GitHubu
+    - cron: '0 1 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install requests pandas yfinance tzdata
+        run: python -m pip install --upgrade pip && pip install requests pandas yfinance tzdata
 
       - name: Run calendar updater
         run: python scripts/update_calendar.py
@@ -30,6 +30,10 @@ jobs:
         run: |
           git config user.name "Terminal Bot"
           git config user.email "bot@pokornyterminal.cz"
-          git add data/earnings_calendar.json data/macro_calendar.json
-          git diff --staged --quiet || git commit -m "Auto-update: kalendar data"
-          git push
+          mkdir -p data
+          git add -f data/earnings_calendar.json data/macro_calendar.json 2>/dev/null || true
+          if ! git diff --staged --quiet; then
+            git commit -m "Auto-update: kalendar data"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
