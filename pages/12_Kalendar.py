@@ -209,15 +209,15 @@ TEXTS = {
         "list": "Seznam",
         "bmo": "Before Open",
         "amc": "After Close",
-        "only_est": "Pouze firmy s odhady analytiků (vyřadí nepotvrzené)",
+        "only_conf": "Pouze potvrzené a sledované firmy (BMO/AMC + odhad tržeb > $25M)",
         "search": "Filtrovat ticker...",
         "loading": "Stahování výsledků týdne...",
-        "empty_e": "Pro zvolený týden a filtr nejsou k dispozici žádné výsledky.",
+        "empty_e": "Pro zvolený týden a filtr nejsou k dispozici žádné potvrzené výsledky.",
         "no_fh_key": "Chybí `FINNHUB_API_KEY` ve Streamlit Secrets. Založ si bezplatný klíč na finnhub.io a přidej ho do Secrets.",
-        "imp_all": "Vše",
+        "imp_all": "Vše (Low + Med + High)",
         "imp_hm": "Vysoký + Střední",
-        "imp_h": "Vysoký dopad",
-        "ccy_lbl": "Měny / Ekonomiky",
+        "imp_h": "Pouze vysoký dopad",
+        "ccy_lbl": "Měny (9 hlavních ekonomik)",
         "ai_btn": "AI souhrn týdne (jen ověřená data)",
         "ai_spin": "AI vyhodnocuje týden...",
         "ai_missing": "Chybí GROQ_API_KEY nebo vybraný model v Nastavení.",
@@ -242,15 +242,15 @@ TEXTS = {
         "list": "List",
         "bmo": "Before Open",
         "amc": "After Close",
-        "only_est": "Only companies with analyst estimates (hides unconfirmed)",
+        "only_conf": "Confirmed & covered only (BMO/AMC + rev est > $25M)",
         "search": "Filter ticker...",
         "loading": "Loading weekly earnings...",
-        "empty_e": "No earnings releases found for this week and filter.",
+        "empty_e": "No confirmed earnings releases found for this week and filter.",
         "no_fh_key": "Missing `FINNHUB_API_KEY` in Streamlit Secrets. Get a free key at finnhub.io and add it to Secrets.",
-        "imp_all": "All",
+        "imp_all": "All (Low + Med + High)",
         "imp_hm": "High + Medium",
-        "imp_h": "High impact",
-        "ccy_lbl": "Currencies / Economies",
+        "imp_h": "High impact only",
+        "ccy_lbl": "Currencies (9 major economies)",
         "ai_btn": "AI Weekly Summary (verified data only)",
         "ai_spin": "AI is summarizing the week...",
         "ai_missing": "Missing GROQ_API_KEY or selected model in Settings.",
@@ -258,9 +258,10 @@ TEXTS = {
 }
 T = TEXTS.get(current_lang, TEXTS["CZ"])
 
+# 9 hlavních měn (EUR zahrnuje Eurozónu + Německo stejně jako na velkých makro kalendářích)
 CCY_TO_TV_COUNTRY = {
     "USD": "us",
-    "EUR": "eu",
+    "EUR": "eu,de",
     "GBP": "gb",
     "JPY": "jp",
     "CAD": "ca",
@@ -376,12 +377,12 @@ def fmt_money(val) -> str:
         return ""
 
 
-def is_otc_junk(tkr: str) -> bool:
+def is_otc_or_warrant(tkr: str) -> bool:
     if tkr in user_set:
         return False
     if "." in tkr or "-" in tkr:
         return True
-    if len(tkr) == 5 and tkr.isalpha() and tkr[-1] in ("F", "Y"):
+    if len(tkr) == 5 and tkr.isalpha() and tkr[-1] in ("F", "Y", "W", "U", "R"):
         return True
     return False
 
@@ -405,21 +406,27 @@ def fetch_finnhub_earnings(mon_str: str, sun_str: str) -> tuple[list[dict], str]
         d_iso = str(row.get("date") or "").strip()
         if not tkr or not d_iso or not (mon_str <= d_iso <= sun_str):
             continue
-        if not re.fullmatch(r"[A-Z0-9]{1,5}", tkr) or is_otc_junk(tkr):
+        if not re.fullmatch(r"[A-Z0-9]{1,5}", tkr) or is_otc_or_warrant(tkr):
             continue
 
         hr = str(row.get("hour") or "").strip().lower()
+        confirmed_time = hr in ("bmo", "amc")
         sess = "BMO" if hr == "bmo" else "AMC"
 
         eps_est = row.get("epsEstimate")
         eps_act = row.get("epsActual")
         rev_est = row.get("revenueEstimate")
         rev_act = row.get("revenueActual")
-        has_estimates = (eps_est is not None) or (rev_est is not None) or (eps_act is not None)
+        rev_num = float(rev_act or rev_est or 0.0)
 
-        sort_rev = float(rev_act or rev_est or 0.0)
-        if tkr in user_set:
-            sort_rev += 1e14
+        # Přísný filtr proti nepotvrzeným odhadům a micro-capům
+        is_quality = bool(
+            confirmed_time
+            and (eps_est is not None or eps_act is not None)
+            and rev_num >= 25_000_000
+        )
+
+        sort_rev = rev_num + (1e14 if tkr in user_set else 0.0)
 
         items.append(
             {
@@ -430,7 +437,7 @@ def fetch_finnhub_earnings(mon_str: str, sun_str: str) -> tuple[list[dict], str]
                 "eps_est": eps_est,
                 "rev_act": rev_act,
                 "rev_est": rev_est,
-                "has_estimates": has_estimates,
+                "is_quality": is_quality,
                 "sort_rev": sort_rev,
             }
         )
@@ -445,7 +452,13 @@ def get_week_earnings(mon_str: str, sun_str: str, force_refresh: bool = False) -
     mem = load_memory()
     cached = mem.get("weeks", {}).get(week_key)
 
-    if not force_refresh and cached and cached.get("cycle_id") == cycle_id and cached.get("earnings"):
+    cache_valid = bool(
+        cached
+        and cached.get("cycle_id") == cycle_id
+        and cached.get("earnings")
+        and "is_quality" in cached["earnings"][0]
+    )
+    if not force_refresh and cache_valid:
         return cached, ""
 
     earn_res, err = fetch_finnhub_earnings(mon_str, sun_str)
@@ -555,12 +568,12 @@ with tab_earn:
         scope = fc1.radio("SCOPE", [T["all"], T["port"], T["wl"]], horizontal=True, label_visibility="collapsed")
         view_mode = fc2.radio("VIEW", [T["grid"], T["list"]], horizontal=True, label_visibility="collapsed")
         q_e = fc3.text_input("QE", placeholder=T["search"], label_visibility="collapsed").strip().lower()
-        only_est = st.checkbox(T["only_est"], value=True)
+        only_conf = st.checkbox(T["only_conf"], value=True)
 
         earn_rows = []
         for it in week_data.get("earnings", []):
             tk = it["ticker"]
-            if only_est and tk not in user_set and not it.get("has_estimates", True):
+            if only_conf and tk not in user_set and not it.get("is_quality", False):
                 continue
             if scope == T["port"] and tk not in portfolio_tickers:
                 continue
@@ -641,9 +654,9 @@ with tab_earn:
                 rows.append("</div>")
                 st.markdown("".join(rows), unsafe_allow_html=True)
 
-# --- TAB 2: MACRO (FOREX FACTORY STYLE FILTERS + LIVE TRADINGVIEW WIDGET) ---
+# --- TAB 2: MACRO (9 MAJOR CURRENCIES + IMPACT FILTER) ---
 with tab_macro:
-    mc1, mc2 = st.columns([1.4, 2.6])
+    mc1, mc2 = st.columns([1.6, 2.4])
     imp_choice = mc1.radio(
         "IMP",
         [T["imp_all"], T["imp_hm"], T["imp_h"]],
@@ -664,7 +677,8 @@ with tab_macro:
     else:
         tv_imp = "-1,0,1"
 
-    country_str = ",".join(CCY_TO_TV_COUNTRY[c] for c in sel_ccys) if sel_ccys else ",".join(CCY_TO_TV_COUNTRY.values())
+    chosen_ccys = sel_ccys if sel_ccys else list(CCY_TO_TV_COUNTRY.keys())
+    country_str = ",".join(CCY_TO_TV_COUNTRY[c] for c in chosen_ccys)
     tv_locale = "cs" if current_lang == "CZ" else "en"
     tv_config = json.dumps(
         {
@@ -698,7 +712,7 @@ if st.button(T["ai_btn"], use_container_width=True):
                 {
                     "week": f"{mon_str}..{sun_str}",
                     "my_portfolio_watchlist": [e for e in week_data.get("earnings", []) if e["ticker"] in user_set],
-                    "top_earnings_by_revenue": [e for e in week_data.get("earnings", []) if e.get("has_estimates", True)][:25],
+                    "top_earnings_by_revenue": [e for e in week_data.get("earnings", []) if e.get("is_quality", False)][:25],
                 },
                 ensure_ascii=False,
             )
