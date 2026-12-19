@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 import urllib.request
+import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -520,7 +521,11 @@ def extract_date_in_week(val, mon_str: str, sun_str: str):
 def is_otc_ordinary(tkr: str, user_set: set[str]) -> bool:
     if tkr in user_set:
         return False
-    return len(tkr) == 5 and tkr.isalpha() and tkr.endswith("F")
+    if "." in tkr:
+        return True
+    if len(tkr) == 5 and tkr.isalpha() and tkr[-1] in ("F", "Y"):
+        return True
+    return False
 
 
 # --- FETCHERS ---
@@ -533,7 +538,7 @@ def fetch_earnings(mon_str: str, sun_str: str, user_tickers: list[str]) -> list[
     try:
         if hasattr(yf, "Calendars"):
             cal = yf.Calendars(start=mon_str, end=sun_str)
-            df = cal.get_earnings_calendar(limit=250, filter_most_active=True)
+            df = cal.get_earnings_calendar(limit=500, filter_most_active=False)
             if df is not None and not df.empty:
                 c_sym = find_col(df, ["symbol", "ticker"])
                 c_name = find_col(df, ["companyshortname", "shortname", "longname"])
@@ -633,94 +638,56 @@ def fetch_earnings(mon_str: str, sun_str: str, user_tickers: list[str]) -> list[
 
 
 def fetch_macro(mon_str: str, sun_str: str) -> list[dict]:
-    mon_dt = datetime.strptime(mon_str, "%Y-%m-%d").date()
-    days = [(mon_dt + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7)]
     events: list[dict] = []
-
-    try:
-        if hasattr(yf, "Calendars"):
-            cal = yf.Calendars(start=mon_str, end=sun_str)
-            df = cal.get_economic_events_calendar(limit=300)
-            if df is not None and not df.empty:
-                c_dt = find_col(df, ["startdatetime", "date", "eventdate"])
-                c_ev = find_col(df, ["eventname", "event", "title", "name"])
-                c_ccy = find_col(df, ["country", "currency", "region"])
-                c_act = find_col(df, ["actual"])
-                c_fcst = find_col(df, ["consensus", "forecast", "estimate"])
-                c_prev = find_col(df, ["previous", "prior"])
-                for idx_r, row in df.iterrows():
-                    raw_dt = row[c_dt] if c_dt else idx_r
-                    d_iso = extract_date_in_week(raw_dt, mon_str, sun_str)
-                    if not d_iso:
-                        continue
-                    title = str(row[c_ev]).strip() if (c_ev and pd.notna(row[c_ev])) else ""
-                    if not title:
-                        continue
-                    t_str = ""
-                    try:
-                        dt_p = pd.to_datetime(raw_dt, errors="coerce")
-                        if pd.notna(dt_p):
-                            if getattr(dt_p, "tzinfo", None) is not None:
-                                dt_p = dt_p.tz_convert("Europe/Prague")
-                            t_str = dt_p.strftime("%H:%M")
-                    except Exception:
-                        pass
-                    low = title.lower()
-                    imp = "HIGH" if any(k in low for k in ("cpi", "fomc", "fed", "rate", "payroll", "gdp", "unemployment")) else ("MEDIUM" if any(k in low for k in ("pmi", "retail", "ppi", "claims", "housing")) else "LOW")
-                    events.append(
-                        {
-                            "date": d_iso,
-                            "time": t_str,
-                            "ccy": str(row[c_ccy]).strip().upper()[:4] if (c_ccy and pd.notna(row[c_ccy])) else "",
-                            "impact": imp,
-                            "event": title,
-                            "actual": "" if not c_act or pd.isna(row[c_act]) else str(row[c_act]).strip(),
-                            "forecast": "" if not c_fcst or pd.isna(row[c_fcst]) else str(row[c_fcst]).strip(),
-                            "previous": "" if not c_prev or pd.isna(row[c_prev]) else str(row[c_prev]).strip(),
-                        }
-                    )
-    except Exception:
-        pass
-
-    if not events:
-        def _nasdaq_macro_day(d_s: str) -> list[dict]:
-            out = []
-            try:
-                r = requests.get(
-                    f"https://api.nasdaq.com/api/calendar/economicevents?date={d_s}",
-                    headers=USER_AGENT_HEADERS,
-                    timeout=7,
+    urls = [
+        "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
+        "https://nfs.faireconomy.media/ff_calendar_nextweek.xml",
+    ]
+    for u in urls:
+        try:
+            r = requests.get(u, headers={"User-Agent": random.choice(USER_AGENTS)}, timeout=8)
+            if r.status_code != 200:
+                continue
+            root = ET.fromstring(r.content)
+            for ev in root.findall(".//event"):
+                title = (ev.findtext("title") or "").strip()
+                if not title:
+                    continue
+                dt_p = pd.to_datetime((ev.findtext("date") or "").strip(), errors="coerce")
+                if pd.isna(dt_p):
+                    continue
+                d_iso = dt_p.strftime("%Y-%m-%d")
+                if not (mon_str <= d_iso <= sun_str):
+                    continue
+                imp_raw = (ev.findtext("impact") or "").strip().lower()
+                imp = "HIGH" if "high" in imp_raw else ("MEDIUM" if "medium" in imp_raw else "LOW")
+                act = (ev.findtext("actual") or "").strip()
+                fcst = (ev.findtext("forecast") or "").strip()
+                prev = (ev.findtext("previous") or "").strip()
+                events.append(
+                    {
+                        "date": d_iso,
+                        "time": (ev.findtext("time") or "").strip(),
+                        "ccy": (ev.findtext("country") or "").strip().upper(),
+                        "impact": imp,
+                        "event": title,
+                        "actual": "" if act in ("", "N/A", "-") else act,
+                        "forecast": "" if fcst in ("", "N/A", "-") else fcst,
+                        "previous": "" if prev in ("", "N/A", "-") else prev,
+                    }
                 )
-                if r.status_code == 200:
-                    rows = (r.json().get("data") or {}).get("rows") or []
-                    for row in rows:
-                        title = str(row.get("eventName") or "").strip()
-                        if not title:
-                            continue
-                        low = title.lower()
-                        imp = "HIGH" if any(k in low for k in ("cpi", "fomc", "fed", "rate", "payroll", "gdp", "unemployment")) else ("MEDIUM" if any(k in low for k in ("pmi", "retail", "ppi", "claims", "housing")) else "LOW")
-                        out.append(
-                            {
-                                "date": d_s,
-                                "time": str(row.get("gmt") or row.get("time") or "").strip(),
-                                "ccy": str(row.get("country") or "").strip().upper()[:4],
-                                "impact": imp,
-                                "event": title,
-                                "actual": str(row.get("actual") or "").strip(),
-                                "forecast": str(row.get("consensus") or "").strip(),
-                                "previous": str(row.get("previous") or "").strip(),
-                            }
-                        )
-            except Exception:
-                pass
-            return out
+        except Exception:
+            pass
 
-        with ThreadPoolExecutor(max_workers=7) as ex:
-            for fut in as_completed([ex.submit(_nasdaq_macro_day, d) for d in days]):
-                events.extend(fut.result())
-
-    events.sort(key=lambda x: (x["date"], x["time"], x["ccy"], x["event"]))
-    return events
+    seen = set()
+    uniq = []
+    for e in events:
+        k = (e["date"], e["time"], e["ccy"], e["event"])
+        if k not in seen:
+            seen.add(k)
+            uniq.append(e)
+    uniq.sort(key=lambda x: (x["date"], x["time"], x["ccy"], x["event"]))
+    return uniq
 
 
 def fetch_splits(mon_str: str, sun_str: str) -> list[dict]:
