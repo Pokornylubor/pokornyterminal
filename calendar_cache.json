@@ -1270,359 +1270,215 @@
       "splits": []
     },
     "2026-12-14_2026-12-20": {
-      "cycle_id": "2026-12-13",
-      "updated_at": "13.12.2026 21:59",
+      "cycle_id": "2026-12-19",
+      "updated_at": "19.12.2026 21:51",
       "earnings": [
         {
           "date": "2026-12-14",
           "ticker": "ORCL",
           "name": "Oracle Corporation",
           "session": "AMC",
-          "eps_act": null,
+          "eps_act": 2.04,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 7.96,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 302978868861.729
+          "market_cap": 378177782745.7504
         },
         {
           "date": "2026-12-14",
-          "ticker": "KOBNF",
-          "name": "Kobe Bussan Co., Ltd.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 3738536639.4770813
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "MTAGF",
-          "name": "Ceconomy AG",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 2401844273.251423
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "TTBKF",
-          "name": "AHTS Group Ltd.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 1964254330.06967
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "DRVN",
-          "name": "Driven Brands Holdings Inc.",
+          "ticker": "ABVX",
+          "name": "ABIVAX Société Anonyme",
           "session": "AMC",
-          "eps_act": null,
+          "eps_act": -0.87,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": -2.15,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 1765283999.7325974
+          "market_cap": 6746144684.74791
         },
         {
           "date": "2026-12-14",
           "ticker": "KMTS",
           "name": "Kestra Medical Technologies, Ltd.",
           "session": "AMC",
-          "eps_act": null,
+          "eps_act": -0.4,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 33.79,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 1620080869.4420433
+          "market_cap": 1418066496.2152958
         },
         {
           "date": "2026-12-14",
-          "ticker": "BENZF",
-          "name": "Benz Mining Corp.",
+          "ticker": "IMMR",
+          "name": "Immersion Corporation",
           "session": "BMO",
-          "eps_act": null,
+          "eps_act": 0.44,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 1028.21,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 1154845363.4286003
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "VZLA",
-          "name": "Vizsla Silver Corp.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 1107777400.0069656
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "UROY",
-          "name": "Uranium Royalty Corp.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 727844972.710394
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "GDRZF",
-          "name": "Gold Reserve Ltd.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 602785465.5487146
+          "market_cap": 314247970.5697632
         },
         {
           "date": "2026-12-14",
           "ticker": "GENC",
           "name": "Gencor Industries, Inc.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 272046941.2919426
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "RICK",
-          "name": "RCI Hospitality Holdings, Inc.",
           "session": "AMC",
-          "eps_act": null,
+          "eps_act": 0.31,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 82.35,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 207891255.58376312
+          "market_cap": 282307343.87488174
         },
         {
           "date": "2026-12-14",
           "ticker": "PLAY",
           "name": "Dave & Buster's Entertainment, Inc.",
           "session": "AMC",
-          "eps_act": null,
+          "eps_act": -1.46,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 0.02,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 190175317.56868362
+          "market_cap": 275211827.0028715
         },
         {
           "date": "2026-12-14",
-          "ticker": "UURAF",
-          "name": "Ucore Rare Metals Inc.",
+          "ticker": "EH",
+          "name": "EHang Holdings Limited",
           "session": "AMC",
-          "eps_act": null,
+          "eps_act": -1.0,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 35.03,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 180330733.14413238
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "MLPNF",
-          "name": "Millennial Potash Corp.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 168099186.32905567
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "DOMO",
-          "name": "Domo Inc",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 166978369.30714107
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "ELVA",
-          "name": "Electrovaya Inc.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 163996380.72952008
+          "market_cap": 197197933.96682262
         },
         {
           "date": "2026-12-14",
           "ticker": "ESOA",
           "name": "Energy Services of America Corporation",
           "session": "AMC",
-          "eps_act": null,
+          "eps_act": 0.09,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": -53.58,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 152258914.11283493
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "TDRRF",
-          "name": "Tudor Gold Corp.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 150122851.4518175
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "HUCK",
-          "name": "Huckleberry.ai, Inc.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 146282455.77571034
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "MKNGF",
-          "name": "Mkango Magnetic Materials Limited",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 143620641.23374265
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "MOGMF",
-          "name": "Mogotes Metals Inc.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 142514511.18853077
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "NCFFF",
-          "name": "Northcliff Resources Ltd.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 132665838.57687502
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "UCPLF",
-          "name": "United Corporations Limited",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 130051009.79175568
+          "market_cap": 154065501.2779045
         },
         {
           "date": "2026-12-14",
           "ticker": "USAU",
           "name": "U.S. Gold Corp.",
+          "session": "BMO",
+          "eps_act": -0.27,
+          "eps_est": null,
+          "surprise_pct": 35.71,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 123712318.71545792
+        },
+        {
+          "date": "2026-12-14",
+          "ticker": "ZDGE",
+          "name": "Zedge, Inc.",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": -100.0,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 46723594.74196315
+        },
+        {
+          "date": "2026-12-14",
+          "ticker": "HYFT",
+          "name": "MindWalk Holdings Corp.",
+          "session": "AMC",
+          "eps_act": -0.07,
+          "eps_est": null,
+          "surprise_pct": -7.07,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 26371699.678355694
+        },
+        {
+          "date": "2026-12-14",
+          "ticker": "PRPRF",
+          "name": "Prairie Provident Resources Inc.",
           "session": "AMC",
           "eps_act": null,
           "eps_est": null,
           "surprise_pct": null,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 127270701.94740772
+          "market_cap": 467589.98954854906
         },
         {
           "date": "2026-12-14",
-          "ticker": "RR",
-          "name": "Richtech Robotics Inc.",
+          "ticker": "PRPRD",
+          "name": "PRPRD",
           "session": "AMC",
           "eps_act": null,
           "eps_est": null,
           "surprise_pct": null,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 126057088.61668485
+          "market_cap": null
         },
         {
-          "date": "2026-12-14",
-          "ticker": "SCTSF",
-          "name": "Scottie Resources Corp.",
+          "date": "2026-12-15",
+          "ticker": "HEI",
+          "name": "HEICO Corporation",
           "session": "AMC",
-          "eps_act": null,
+          "eps_act": 1.77,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 7.61,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 121571217.50023413
+          "market_cap": 48742568871.26587
         },
         {
-          "date": "2026-12-14",
-          "ticker": "BNC",
-          "name": "BNB Standard Corporation",
+          "date": "2026-12-15",
+          "ticker": "NDSN",
+          "name": "Nordson Corporation",
           "session": "AMC",
-          "eps_act": null,
+          "eps_act": 3.52,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 1.78,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 119981862.30054665
+          "market_cap": 17992573409.578857
         },
         {
-          "date": "2026-12-14",
-          "ticker": "SSVFF",
-          "name": "Southern Silver Exploration Corp.",
+          "date": "2026-12-15",
+          "ticker": "WOR",
+          "name": "Worthington Enterprises, Inc.",
           "session": "AMC",
-          "eps_act": null,
+          "eps_act": 0.9,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 26.76,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 98280410.27050155
+          "market_cap": 3293996942.9958344
         },
         {
-          "date": "2026-12-14",
+          "date": "2026-12-15",
+          "ticker": "VNCE",
+          "name": "Vince Holding Corp.",
+          "session": "BMO",
+          "eps_act": 0.3,
+          "eps_est": null,
+          "surprise_pct": -14.29,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 88179175.2990818
+        },
+        {
+          "date": "2026-12-15",
           "ticker": "CBAT",
           "name": "CBAK Energy Technology Limited",
           "session": "AMC",
@@ -1631,295 +1487,115 @@
           "surprise_pct": null,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 83894418.01530433
+          "market_cap": 74010410.38698721
         },
         {
-          "date": "2026-12-14",
-          "ticker": "BCMRF",
-          "name": "BCM Resources Corporation",
+          "date": "2026-12-15",
+          "ticker": "GNSS",
+          "name": "Genasys Inc.",
           "session": "AMC",
-          "eps_act": null,
+          "eps_act": 0.14,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 2700.0,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 79351797.19934478
+          "market_cap": 63303391.858516335
         },
         {
-          "date": "2026-12-14",
-          "ticker": "CSBR",
-          "name": "Champions Oncology, Inc.",
+          "date": "2026-12-15",
+          "ticker": "APXC",
+          "name": "Apex Critical Metals Corp.",
+          "session": "",
+          "eps_act": -0.24,
+          "eps_est": null,
+          "surprise_pct": -14.29,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 56935204.79698944
+        },
+        {
+          "date": "2026-12-15",
+          "ticker": "EDSA",
+          "name": "Edesa Biotech, Inc.",
           "session": "AMC",
-          "eps_act": null,
+          "eps_act": -0.38,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 34.86,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 72933298.37429237
+          "market_cap": 34424215.52527237
         },
         {
-          "date": "2026-12-14",
-          "ticker": "MDSQF",
-          "name": "Minsud Resources Corp.",
+          "date": "2026-12-15",
+          "ticker": "ATHR",
+          "name": "Aether Holdings, Inc.",
           "session": "AMC",
-          "eps_act": null,
+          "eps_act": -0.25,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": -177.78,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 72531086.76250905
+          "market_cap": 16913212.579627037
         },
         {
           "date": "2026-12-15",
-          "ticker": "HEI",
-          "name": "HEICO Corporation",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 50863310316.9046
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "HEI-A",
-          "name": "HEICO Corporation",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 37002171912.61841
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "NDSN",
-          "name": "Nordson Corporation",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 18163493324.399414
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "CUYTF",
-          "name": "Colruyt Group N.V.",
+          "ticker": "HSCS",
+          "name": "HeartSciences Inc.",
           "session": "BMO",
-          "eps_act": null,
+          "eps_act": -0.46,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 25.81,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 5358390867.256996
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "WOR",
-          "name": "Worthington Enterprises, Inc.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 2768395739.582176
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "PKCOF",
-          "name": "PARK24 Co., Ltd.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 2475601921.5
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "VISIF",
-          "name": "Visional, Inc.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 2087448635.5802536
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "SKUEF",
-          "name": "Sekisui House Reit, Inc.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 2047204845.0961304
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "HOSHF",
-          "name": "Hoshino Resorts REIT, Inc.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 983627014.1220703
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "RWSPF",
-          "name": "RWS Holdings plc",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 671805593.3918643
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "SNBIF",
-          "name": "SanBio Company Limited",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 361410137.0230684
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "IMMR",
-          "name": "Immersion Corporation",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 228457565.8801298
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "EH",
-          "name": "EHang Holdings Limited",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 205540933.91327095
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "VNCE",
-          "name": "Vince Holding Corp.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 103299097.2669015
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "HERE",
-          "name": "Here Group Limited",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 85082897.86110008
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "OGI",
-          "name": "Organigram Global Inc.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 82565848.10675794
+          "market_cap": 8064433.400451779
         },
         {
           "date": "2026-12-16",
           "ticker": "JBL",
           "name": "Jabil Inc.",
           "session": "BMO",
-          "eps_act": null,
+          "eps_act": 4.96,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 22.35,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 23916554768.722
+          "market_cap": 32122762767.734222
         },
         {
           "date": "2026-12-16",
           "ticker": "LEN",
           "name": "Lennar Corporation",
           "session": "AMC",
-          "eps_act": null,
+          "eps_act": 0.79,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": -44.9,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 18059008013.706696
-        },
-        {
-          "date": "2026-12-16",
-          "ticker": "LEN-B",
-          "name": "Lennar Corporation",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 17464257416.206696
+          "market_cap": 15230372502.164696
         },
         {
           "date": "2026-12-16",
           "ticker": "TTC",
           "name": "The Toro Company",
           "session": "BMO",
-          "eps_act": null,
+          "eps_act": 1.03,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 5.64,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 9649984984.431763
+          "market_cap": 8891741153.932861
         },
         {
           "date": "2026-12-16",
           "ticker": "ABM",
           "name": "ABM Industries Incorporated",
           "session": "BMO",
-          "eps_act": null,
+          "eps_act": 1.34,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 7.56,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 3135880672.0
+          "market_cap": 3172176508.0443726
         },
         {
           "date": "2026-12-16",
@@ -1935,1835 +1611,855 @@
         },
         {
           "date": "2026-12-16",
-          "ticker": "EPAC",
-          "name": "Enerpac Tool Group Corp.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 1842900111.256485
-        },
-        {
-          "date": "2026-12-16",
-          "ticker": "TPGVF",
-          "name": "Top Glove Corporation Bhd.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 1784845649.2995138
-        },
-        {
-          "date": "2026-12-16",
-          "ticker": "PICJF",
-          "name": "NTT UD REIT Investment Corporation",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 1310293993.0358887
-        },
-        {
-          "date": "2026-12-16",
-          "ticker": "GRRMF",
-          "name": "Gerresheimer AG",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 1294213842.163086
-        },
-        {
-          "date": "2026-12-16",
           "ticker": "MLKN",
           "name": "MillerKnoll, Inc.",
           "session": "AMC",
-          "eps_act": null,
+          "eps_act": 0.43,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": -5.49,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 1282428136.8079376
+          "market_cap": 881325402.8195429
         },
         {
           "date": "2026-12-16",
-          "ticker": "THYKF",
-          "name": "thyssenkrupp nucera AG & Co. KGaA",
-          "session": "BMO",
-          "eps_act": null,
+          "ticker": "OGI",
+          "name": "Organigram Global Inc.",
+          "session": "AMC",
+          "eps_act": -0.05,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": -248.0,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 1119412729.3898582
+          "market_cap": 81197041.48068488
         },
         {
           "date": "2026-12-16",
-          "ticker": "CSPI",
-          "name": "CSP Inc.",
-          "session": "BMO",
-          "eps_act": null,
+          "ticker": "OPXS",
+          "name": "Optex Systems Holdings, Inc",
+          "session": "AMC",
+          "eps_act": 0.42,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 54.0,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 78931449.58090782
+          "market_cap": 45943860.09042406
+        },
+        {
+          "date": "2026-12-16",
+          "ticker": "AINMF",
+          "name": "NetraMark Holdings Inc.",
+          "session": "AMC",
+          "eps_act": -0.02,
+          "eps_est": null,
+          "surprise_pct": -100.0,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 19301349.48624596
+        },
+        {
+          "date": "2026-12-16",
+          "ticker": "EQMEF",
+          "name": "Equity Metals Corporation",
+          "session": "AMC",
+          "eps_act": -0.01,
+          "eps_est": null,
+          "surprise_pct": 54.0,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 11048268.54401873
+        },
+        {
+          "date": "2026-12-16",
+          "ticker": "IZOZF",
+          "name": "Izotropic Corporation",
+          "session": "AMC",
+          "eps_act": -0.01,
+          "eps_est": null,
+          "surprise_pct": -169.1,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 6017277.0982072055
         },
         {
           "date": "2026-12-17",
           "ticker": "MU",
           "name": "Micron Technology, Inc.",
           "session": "AMC",
-          "eps_act": null,
-          "eps_est": 38.32,
-          "surprise_pct": null,
+          "eps_act": 39.93,
+          "eps_est": 38.44,
+          "surprise_pct": 3.87,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 858861541362.75
+          "market_cap": 911726328113.3433
         },
         {
           "date": "2026-12-17",
           "ticker": "ACN",
           "name": "Accenture plc",
           "session": "BMO",
-          "eps_act": null,
+          "eps_act": 4.06,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 3.24,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 141144900575.0595
+          "market_cap": 131021692505.3117
         },
         {
           "date": "2026-12-17",
           "ticker": "CTAS",
           "name": "Cintas Corporation",
           "session": "BMO",
-          "eps_act": null,
+          "eps_act": 1.41,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 3.32,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 88583481043.23758
+          "market_cap": 89170573041.96167
         },
         {
           "date": "2026-12-17",
           "ticker": "NKE",
           "name": "NIKE, Inc.",
           "session": "AMC",
-          "eps_act": null,
+          "eps_act": 0.37,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": -0.85,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 50738149371.99986
+          "market_cap": 47158555320.75
         },
         {
           "date": "2026-12-17",
           "ticker": "GIS",
           "name": "General Mills, Inc.",
           "session": "BMO",
-          "eps_act": null,
+          "eps_act": 1.06,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 13.35,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 16864033011.2807
+          "market_cap": 16009261125.605507
         },
         {
           "date": "2026-12-17",
           "ticker": "FDS",
           "name": "FactSet Research Systems Inc.",
           "session": "BMO",
-          "eps_act": null,
+          "eps_act": 5.25,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 4.9,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 10863679588.840332
+          "market_cap": 10699739909.106445
         },
         {
           "date": "2026-12-17",
           "ticker": "KMX",
           "name": "CarMax, Inc.",
           "session": "BMO",
-          "eps_act": null,
+          "eps_act": 0.58,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 46.24,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 7356895946.715042
+          "market_cap": 8490938208.75
         },
         {
           "date": "2026-12-17",
           "ticker": "BB",
           "name": "BlackBerry Limited",
           "session": "AMC",
-          "eps_act": null,
+          "eps_act": 0.09,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 92.84,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 6193190655.417521
-        },
-        {
-          "date": "2026-12-17",
-          "ticker": "DSITF",
-          "name": "Currys plc",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 1840544665.593915
-        },
-        {
-          "date": "2026-12-17",
-          "ticker": "SESPF",
-          "name": "SeSa S.p.A.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 1572564344.0
-        },
-        {
-          "date": "2026-12-17",
-          "ticker": "ASKLF",
-          "name": "ASKUL Corporation",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 1122750989.4645653
-        },
-        {
-          "date": "2026-12-17",
-          "ticker": "GSHD",
-          "name": "Goosehead Insurance, Inc.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 1021735386.464901
+          "market_cap": 7428759995.950699
         },
         {
           "date": "2026-12-17",
           "ticker": "AVO",
           "name": "Mission Produce, Inc.",
           "session": "AMC",
-          "eps_act": null,
+          "eps_act": 0.33,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 2.48,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 969723185.0313225
+          "market_cap": 1018197035.1599693
         },
         {
           "date": "2026-12-17",
           "ticker": "SCHL",
           "name": "Scholastic Corporation",
           "session": "AMC",
-          "eps_act": null,
+          "eps_act": 3.99,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 13.35,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 648564703.6928253
+          "market_cap": 607879849.3071747
         },
         {
           "date": "2026-12-17",
           "ticker": "FCEL",
           "name": "FuelCell Energy, Inc.",
           "session": "BMO",
-          "eps_act": null,
+          "eps_act": -0.58,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": -58.64,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 638834007.7399368
-        },
-        {
-          "date": "2026-12-17",
-          "ticker": "EGHSF",
-          "name": "Enghouse Systems Limited",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 630641210.019208
-        },
-        {
-          "date": "2026-12-17",
-          "ticker": "YB",
-          "name": "Yuanbao Inc.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 551580018.2747412
-        },
-        {
-          "date": "2026-12-17",
-          "ticker": "ISSC",
-          "name": "Innovative Solutions and Support Inc",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 443541519.23038673
+          "market_cap": 560959414.4544125
         },
         {
           "date": "2026-12-17",
           "ticker": "IA",
           "name": "Innovative Aerosystems, Inc.",
           "session": "BMO",
-          "eps_act": null,
+          "eps_act": 0.31,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 16.25,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 371944827.23038673
-        },
-        {
-          "date": "2026-12-17",
-          "ticker": "ARQQ",
-          "name": "Arqit Quantum Inc.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 282441122.56380844
+          "market_cap": 477496347.61595726
         },
         {
           "date": "2026-12-17",
           "ticker": "FWDI",
           "name": "Forward Industries, Inc.",
           "session": "AMC",
-          "eps_act": null,
+          "eps_act": -0.02,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": -221.75,
           "rev_act": null,
           "rev_est": null,
           "market_cap": 215814399.21666574
         },
         {
           "date": "2026-12-17",
-          "ticker": "TDGGF",
-          "name": "TDG Gold Corp.",
+          "ticker": "REE",
+          "name": "REE Automotive Ltd.",
           "session": "BMO",
           "eps_act": null,
           "eps_est": null,
           "surprise_pct": null,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 147557713.86452317
-        },
-        {
-          "date": "2026-12-17",
-          "ticker": "MGAFF",
-          "name": "Mega Uranium Ltd.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 115470196.28837317
-        },
-        {
-          "date": "2026-12-17",
-          "ticker": "SIDU",
-          "name": "Sidus Space, Inc.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 87610516.94999218
-        },
-        {
-          "date": "2026-12-17",
-          "ticker": "ZENA",
-          "name": "ZenaTech, Inc.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 75957219.47920269
-        },
-        {
-          "date": "2026-12-17",
-          "ticker": "RTMNF",
-          "name": "Reitmans (Canada) Limited",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 75506072.74312449
-        },
-        {
-          "date": "2026-12-17",
-          "ticker": "RTMAF",
-          "name": "Reitmans (Canada) Limited",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 72505834.28437757
-        },
-        {
-          "date": "2026-12-17",
-          "ticker": "OCC",
-          "name": "Optical Cable Corporation",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 68260423.42486954
+          "market_cap": null
         },
         {
           "date": "2026-12-18",
           "ticker": "CCL",
           "name": "Carnival Corporation Ltd.",
           "session": "BMO",
-          "eps_act": null,
+          "eps_act": 0.24,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": 8.21,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 39612213169.31266
+          "market_cap": 41718750000.0
         },
         {
           "date": "2026-12-18",
           "ticker": "DRI",
           "name": "Darden Restaurants, Inc.",
           "session": "BMO",
-          "eps_act": null,
+          "eps_act": 2.21,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": -1.97,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 26240176302.90857
+          "market_cap": 27761952320.42285
         },
         {
           "date": "2026-12-18",
-          "ticker": "MCRPF",
-          "name": "MicroPort Scientific Corporation",
+          "ticker": "NWCL",
+          "name": "newcleo plc",
           "session": "BMO",
-          "eps_act": null,
+          "eps_act": -0.22,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": -38.5,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 1578039892.5729373
+          "market_cap": 999449059.0753675
         },
         {
           "date": "2026-12-18",
-          "ticker": "TTCAF",
-          "name": "TS TECH Co., Ltd.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 1471582432.3527088
-        },
-        {
-          "date": "2026-12-18",
-          "ticker": "CYTOF",
-          "name": "Altamira Therapeutics Ltd",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 1285981200.0
-        },
-        {
-          "date": "2026-12-18",
-          "ticker": "WGO",
-          "name": "Winnebago Industries, Inc.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 793633445.8382301
-        },
-        {
-          "date": "2026-12-18",
-          "ticker": "UXIN",
-          "name": "Uxin Limited",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 169406798.45064723
-        },
-        {
-          "date": "2026-12-18",
-          "ticker": "MMRGF",
-          "name": "Minaurum Silver Inc.",
+          "ticker": "UROY",
+          "name": "Uranium Royalty Corp.",
           "session": "AMC",
           "eps_act": null,
           "eps_est": null,
           "surprise_pct": null,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 97056235.44907081
+          "market_cap": 872651826.6333075
         },
         {
           "date": "2026-12-18",
-          "ticker": "PDLMF",
-          "name": "Petra Diamonds Limited",
+          "ticker": "WGO",
+          "name": "Winnebago Industries, Inc.",
           "session": "BMO",
-          "eps_act": null,
+          "eps_act": 0.22,
           "eps_est": null,
-          "surprise_pct": null,
+          "surprise_pct": -33.25,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 95274242.0092122
-        },
-        {
-          "date": "2026-12-18",
-          "ticker": "OTLK",
-          "name": "Outlook Therapeutics, Inc.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 92388347.14929694
+          "market_cap": 615372039.200531
         }
       ],
       "macro": [
         {
           "date": "2026-12-14",
-          "time": "12:01am",
+          "time": "00:50",
+          "ccy": "JPY",
+          "event": "Tankan Manufacturing Index",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "26",
+          "previous": "24",
+          "event_cz": "Tankan Manufacturing Index"
+        },
+        {
+          "date": "2026-12-14",
+          "time": "00:50",
+          "ccy": "JPY",
+          "event": "Tankan Non-Manufacturing Index",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "35",
+          "previous": "35",
+          "event_cz": "Tankan Non-Manufacturing Index"
+        },
+        {
+          "date": "2026-12-14",
+          "time": "01:01",
           "ccy": "GBP",
           "event": "Rightmove HPI m/m",
           "impact": "LOW",
           "actual": "",
           "forecast": "",
-          "previous": "-1.8%"
+          "previous": "-1.8%",
+          "event_cz": "Rightmove HPI m/m"
         },
         {
           "date": "2026-12-14",
-          "time": "4:30am",
+          "time": "05:30",
           "ccy": "JPY",
           "event": "Revised Industrial Production m/m",
           "impact": "LOW",
           "actual": "",
           "forecast": "-1.6%",
-          "previous": "-1.6%"
+          "previous": "-1.6%",
+          "event_cz": "Revised Průmyslová produkce m/m"
         },
         {
           "date": "2026-12-14",
-          "time": "8:00am",
+          "time": "09:00",
           "ccy": "CHF",
           "event": "SECO Consumer Climate",
           "impact": "LOW",
           "actual": "",
           "forecast": "-40",
-          "previous": "-45"
+          "previous": "-45",
+          "event_cz": "SECO Consumer Climate"
         },
         {
           "date": "2026-12-14",
-          "time": "9:03am",
+          "time": "Tentative",
           "ccy": "CNY",
           "event": "M2 Money Supply y/y",
           "impact": "LOW",
           "actual": "",
           "forecast": "7.1%",
-          "previous": "7.1%"
+          "previous": "7.1%",
+          "event_cz": "M2 Peněžní zásoba y/y"
         },
         {
           "date": "2026-12-14",
-          "time": "9:03am",
+          "time": "Tentative",
           "ccy": "CNY",
           "event": "New Loans",
           "impact": "LOW",
           "actual": "",
           "forecast": "220B",
-          "previous": "-100B"
+          "previous": "-100B",
+          "event_cz": "Nové úvěry"
         },
         {
           "date": "2026-12-14",
-          "time": "1:30pm",
+          "time": "14:30",
           "ccy": "CAD",
           "event": "CPI m/m",
           "impact": "HIGH",
           "actual": "",
           "forecast": "-0.4%",
-          "previous": "0.2%"
+          "previous": "0.2%",
+          "event_cz": "CPI m/m"
         },
         {
           "date": "2026-12-14",
-          "time": "1:30pm",
+          "time": "14:30",
           "ccy": "CAD",
           "event": "Median CPI y/y",
           "impact": "HIGH",
           "actual": "",
           "forecast": "2.1%",
-          "previous": "2.0%"
+          "previous": "2.0%",
+          "event_cz": "Median CPI y/y"
         },
         {
           "date": "2026-12-14",
-          "time": "1:30pm",
+          "time": "14:30",
           "ccy": "CAD",
           "event": "Trimmed CPI y/y",
           "impact": "HIGH",
           "actual": "",
           "forecast": "1.9%",
-          "previous": "1.8%"
+          "previous": "1.8%",
+          "event_cz": "Trimmed CPI y/y"
         },
         {
           "date": "2026-12-14",
-          "time": "1:30pm",
+          "time": "14:30",
           "ccy": "CAD",
           "event": "Common CPI y/y",
           "impact": "MEDIUM",
           "actual": "",
           "forecast": "2.6%",
-          "previous": "2.5%"
+          "previous": "2.5%",
+          "event_cz": "Common CPI y/y"
         },
         {
           "date": "2026-12-14",
-          "time": "1:30pm",
+          "time": "14:30",
           "ccy": "CAD",
           "event": "Core CPI m/m",
           "impact": "LOW",
           "actual": "",
           "forecast": "",
-          "previous": "0.4%"
+          "previous": "0.4%",
+          "event_cz": "Core CPI m/m"
         },
         {
           "date": "2026-12-14",
-          "time": "1:30pm",
+          "time": "14:30",
           "ccy": "CAD",
           "event": "Manufacturing Sales m/m",
           "impact": "LOW",
           "actual": "",
           "forecast": "2.0%",
-          "previous": "0.0%"
+          "previous": "0.0%",
+          "event_cz": "Manufacturing Sales m/m"
         },
         {
           "date": "2026-12-14",
-          "time": "1:30pm",
+          "time": "14:30",
           "ccy": "USD",
           "event": "FOMC Member Musalem Speaks",
           "impact": "LOW",
           "actual": "",
           "forecast": "",
-          "previous": ""
+          "previous": "",
+          "event_cz": "FOMC Member Musalem – projev"
         },
         {
           "date": "2026-12-14",
-          "time": "2:30pm",
+          "time": "15:30",
           "ccy": "GBP",
           "event": "CB Leading Index m/m",
           "impact": "LOW",
           "actual": "",
           "forecast": "",
-          "previous": "-0.1%"
+          "previous": "-0.1%",
+          "event_cz": "CB Vůdčí ekonomický index m/m"
         },
         {
           "date": "2026-12-14",
-          "time": "4:15pm",
+          "time": "All Day",
           "ccy": "ALL",
           "event": "G20 Meetings",
           "impact": "LOW",
           "actual": "",
           "forecast": "",
-          "previous": ""
+          "previous": "",
+          "event_cz": "G20 Meetings"
         },
         {
-          "date": "2026-12-14",
-          "time": "10:30pm",
-          "ccy": "AUD",
-          "event": "RBA Assist Gov Kent Speaks",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": ""
-        },
-        {
-          "date": "2026-12-14",
-          "time": "11:30pm",
+          "date": "2026-12-15",
+          "time": "00:30",
           "ccy": "AUD",
           "event": "Westpac Consumer Sentiment",
           "impact": "LOW",
           "actual": "",
           "forecast": "",
-          "previous": "-2.7%"
+          "previous": "-2.7%",
+          "event_cz": "Westpac Spotřebitelský sentiment"
         },
         {
           "date": "2026-12-15",
-          "time": "1:30am",
+          "time": "02:30",
           "ccy": "CNY",
           "event": "New Home Prices m/m",
           "impact": "LOW",
           "actual": "",
           "forecast": "",
-          "previous": "-0.15%"
+          "previous": "-0.15%",
+          "event_cz": "Ceny nových domů m/m"
         },
         {
           "date": "2026-12-15",
-          "time": "2:00am",
+          "time": "03:00",
           "ccy": "CNY",
           "event": "Fixed Asset Investment ytd/y",
           "impact": "LOW",
           "actual": "",
           "forecast": "-8.3%",
-          "previous": "-8.1%"
+          "previous": "-8.1%",
+          "event_cz": "Fixed Asset Investment ytd/y"
         },
         {
           "date": "2026-12-15",
-          "time": "2:00am",
+          "time": "03:00",
           "ccy": "CNY",
           "event": "Industrial Production y/y",
           "impact": "LOW",
           "actual": "",
           "forecast": "4.9%",
-          "previous": "4.8%"
+          "previous": "4.8%",
+          "event_cz": "Průmyslová produkce y/y"
         },
         {
           "date": "2026-12-15",
-          "time": "2:00am",
-          "ccy": "CNY",
-          "event": "NBS Press Conference",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": ""
-        },
-        {
-          "date": "2026-12-15",
-          "time": "2:00am",
+          "time": "03:00",
           "ccy": "CNY",
           "event": "Retail Sales y/y",
           "impact": "LOW",
           "actual": "",
           "forecast": "0.8%",
-          "previous": "0.4%"
+          "previous": "0.4%",
+          "event_cz": "Maloobchodní tržby y/y"
         },
         {
           "date": "2026-12-15",
-          "time": "2:00am",
+          "time": "03:00",
           "ccy": "CNY",
           "event": "Unemployment Rate",
           "impact": "LOW",
           "actual": "",
           "forecast": "5.1%",
-          "previous": "5.1%"
+          "previous": "5.1%",
+          "event_cz": "Míra nezaměstnanosti"
         },
         {
           "date": "2026-12-15",
-          "time": "7:00am",
+          "time": "08:00",
           "ccy": "EUR",
           "event": "German WPI m/m",
           "impact": "LOW",
           "actual": "",
           "forecast": "0.5%",
-          "previous": "0.4%"
+          "previous": "0.4%",
+          "event_cz": "German WPI m/m"
         },
         {
           "date": "2026-12-15",
-          "time": "7:00am",
+          "time": "08:00",
           "ccy": "GBP",
           "event": "Unemployment Rate",
           "impact": "HIGH",
           "actual": "",
           "forecast": "4.6%",
-          "previous": "4.6%"
+          "previous": "4.6%",
+          "event_cz": "Míra nezaměstnanosti"
         },
         {
           "date": "2026-12-15",
-          "time": "7:00am",
+          "time": "08:00",
           "ccy": "GBP",
           "event": "Average Earnings Index 3m/y",
           "impact": "MEDIUM",
           "actual": "",
           "forecast": "3.4%",
-          "previous": "3.6%"
+          "previous": "3.6%",
+          "event_cz": "Average Earnings Index 3m/y"
         },
         {
           "date": "2026-12-15",
-          "time": "7:00am",
+          "time": "08:00",
           "ccy": "GBP",
           "event": "Claimant Count Change",
           "impact": "LOW",
           "actual": "",
           "forecast": "25.3K",
-          "previous": "33.2K"
+          "previous": "33.2K",
+          "event_cz": "Claimant Count Change"
         },
         {
           "date": "2026-12-15",
-          "time": "7:00am",
-          "ccy": "GBP",
-          "event": "HMRC Payrolls Change",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "-10K",
-          "previous": "-34K"
-        },
-        {
-          "date": "2026-12-15",
-          "time": "7:30am",
+          "time": "08:30",
           "ccy": "CHF",
           "event": "PPI m/m",
           "impact": "LOW",
           "actual": "",
           "forecast": "0.8%",
-          "previous": "0.9%"
+          "previous": "0.9%",
+          "event_cz": "PPI m/m"
         },
         {
           "date": "2026-12-15",
-          "time": "10:00am",
+          "time": "11:00",
           "ccy": "EUR",
           "event": "Industrial Production m/m",
           "impact": "LOW",
           "actual": "",
           "forecast": "-0.3%",
-          "previous": "0.2%"
+          "previous": "0.2%",
+          "event_cz": "Průmyslová produkce m/m"
         },
         {
           "date": "2026-12-15",
-          "time": "10:00am",
+          "time": "11:00",
           "ccy": "EUR",
           "event": "German ZEW Economic Sentiment",
           "impact": "LOW",
           "actual": "",
           "forecast": "31.2",
-          "previous": "35.6"
+          "previous": "35.6",
+          "event_cz": "German ZEW Economic Sentiment"
         },
         {
           "date": "2026-12-15",
-          "time": "10:00am",
+          "time": "11:00",
           "ccy": "EUR",
           "event": "ZEW Economic Sentiment",
           "impact": "LOW",
           "actual": "",
           "forecast": "23.5",
-          "previous": "26.5"
+          "previous": "26.5",
+          "event_cz": "ZEW Economic Sentiment"
         },
         {
           "date": "2026-12-15",
-          "time": "12:00pm",
-          "ccy": "USD",
-          "event": "FOMC Member Bowman Speaks",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": ""
-        },
-        {
-          "date": "2026-12-15",
-          "time": "1:15pm",
+          "time": "14:15",
           "ccy": "CAD",
           "event": "Housing Starts",
           "impact": "LOW",
           "actual": "",
           "forecast": "245K",
-          "previous": "245K"
+          "previous": "245K",
+          "event_cz": "Zahájená výstavba domů"
         },
         {
           "date": "2026-12-15",
-          "time": "1:15pm",
-          "ccy": "USD",
-          "event": "ADP Weekly Employment Change",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": "9.0K"
-        },
-        {
-          "date": "2026-12-15",
-          "time": "1:30pm",
-          "ccy": "CAD",
-          "event": "Wholesale Sales m/m",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "-1.8%",
-          "previous": "0.7%"
-        },
-        {
-          "date": "2026-12-15",
-          "time": "1:30pm",
+          "time": "14:30",
           "ccy": "USD",
           "event": "Core PPI m/m",
           "impact": "HIGH",
           "actual": "",
           "forecast": "0.2%",
-          "previous": "0.3%"
+          "previous": "0.3%",
+          "event_cz": "Core PPI m/m"
         },
         {
           "date": "2026-12-15",
-          "time": "1:30pm",
+          "time": "14:30",
           "ccy": "USD",
           "event": "PPI m/m",
-          "impact": "HIGH",
+          "impact": "LOW",
           "actual": "",
           "forecast": "-0.2%",
-          "previous": "0.3%"
+          "previous": "0.3%",
+          "event_cz": "PPI m/m"
         },
         {
           "date": "2026-12-15",
-          "time": "1:30pm",
+          "time": "14:30",
           "ccy": "USD",
           "event": "Empire State Manufacturing Index",
           "impact": "LOW",
           "actual": "",
           "forecast": "10.3",
-          "previous": "7.8"
-        },
-        {
-          "date": "2026-12-15",
-          "time": "3:00pm",
-          "ccy": "USD",
-          "event": "FOMC Member Bowman Speaks",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": ""
-        },
-        {
-          "date": "2026-12-15",
-          "time": "3:50pm",
-          "ccy": "NZD",
-          "event": "GDT Price Index",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": "-3.6%"
-        },
-        {
-          "date": "2026-12-15",
-          "time": "4:15pm",
-          "ccy": "ALL",
-          "event": "G20 Meetings",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": ""
-        },
-        {
-          "date": "2026-12-15",
-          "time": "6:15pm",
-          "ccy": "USD",
-          "event": "FOMC Member Williams Speaks",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": ""
-        },
-        {
-          "date": "2026-12-15",
-          "time": "7:20pm",
-          "ccy": "CAD",
-          "event": "BOC Gov Macklem Speaks",
-          "impact": "MEDIUM",
-          "actual": "",
-          "forecast": "",
-          "previous": ""
-        },
-        {
-          "date": "2026-12-15",
-          "time": "8:00pm",
-          "ccy": "NZD",
-          "event": "Westpac Consumer Sentiment",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": "89.5"
-        },
-        {
-          "date": "2026-12-15",
-          "time": "9:00pm",
-          "ccy": "USD",
-          "event": "TIC Long-Term Purchases",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": "155.3B"
-        },
-        {
-          "date": "2026-12-15",
-          "time": "9:30pm",
-          "ccy": "USD",
-          "event": "API Weekly Statistical Bulletin",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": ""
-        },
-        {
-          "date": "2026-12-15",
-          "time": "9:45pm",
-          "ccy": "NZD",
-          "event": "Current Account",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "-9.30B",
-          "previous": "-1.67B"
-        },
-        {
-          "date": "2026-12-15",
-          "time": "10:00pm",
-          "ccy": "AUD",
-          "event": "Flash Manufacturing PMI",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": "48.7"
-        },
-        {
-          "date": "2026-12-15",
-          "time": "10:00pm",
-          "ccy": "AUD",
-          "event": "Flash Services PMI",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": "46.2"
-        },
-        {
-          "date": "2026-12-15",
-          "time": "11:30pm",
-          "ccy": "AUD",
-          "event": "MI Leading Index m/m",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": "0.0%"
-        },
-        {
-          "date": "2026-12-15",
-          "time": "11:50pm",
-          "ccy": "JPY",
-          "event": "Core Machinery Orders m/m",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "1.6%",
-          "previous": "-0.3%"
-        },
-        {
-          "date": "2026-12-15",
-          "time": "11:50pm",
-          "ccy": "JPY",
-          "event": "Trade Balance",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "-0.81T",
-          "previous": "-0.77T"
+          "previous": "7.8",
+          "event_cz": "Empire State Manufacturing Index"
         },
         {
           "date": "2026-12-16",
-          "time": "12:30am",
-          "ccy": "JPY",
-          "event": "Flash Manufacturing PMI",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "53.5",
-          "previous": "53.7"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "4:30am",
-          "ccy": "JPY",
-          "event": "Tertiary Industry Activity m/m",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "0.7%",
-          "previous": "-0.5%"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "7:00am",
+          "time": "08:00",
           "ccy": "GBP",
           "event": "CPI y/y",
           "impact": "HIGH",
           "actual": "",
-          "forecast": "3.7%",
-          "previous": "3.6%"
+          "forecast": "2.5%",
+          "previous": "2.6%",
+          "event_cz": "CPI y/y"
         },
         {
           "date": "2026-12-16",
-          "time": "7:00am",
-          "ccy": "GBP",
-          "event": "Core CPI y/y",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "2.9%",
-          "previous": "2.8%"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "7:00am",
-          "ccy": "GBP",
-          "event": "PPI Input m/m",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "-0.5%",
-          "previous": "2.2%"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "7:00am",
-          "ccy": "GBP",
-          "event": "PPI Output m/m",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "-0.1%",
-          "previous": "0.4%"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "7:00am",
-          "ccy": "GBP",
-          "event": "RPI y/y",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "4.5%",
-          "previous": "4.2%"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "8:15am",
-          "ccy": "EUR",
-          "event": "French Flash Manufacturing PMI",
-          "impact": "MEDIUM",
-          "actual": "",
-          "forecast": "48.0",
-          "previous": "47.9"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "8:15am",
-          "ccy": "EUR",
-          "event": "French Flash Services PMI",
-          "impact": "MEDIUM",
-          "actual": "",
-          "forecast": "48.1",
-          "previous": "46.6"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "8:30am",
-          "ccy": "EUR",
-          "event": "German Flash Manufacturing PMI",
-          "impact": "MEDIUM",
-          "actual": "",
-          "forecast": "54.8",
-          "previous": "55.0"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "8:30am",
-          "ccy": "EUR",
-          "event": "German Flash Services PMI",
-          "impact": "MEDIUM",
-          "actual": "",
-          "forecast": "54.7",
-          "previous": "54.0"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "9:00am",
-          "ccy": "EUR",
-          "event": "Flash Manufacturing PMI",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "52.9",
-          "previous": "52.9"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "9:00am",
-          "ccy": "EUR",
-          "event": "Flash Services PMI",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "51.6",
-          "previous": "51.2"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "9:30am",
-          "ccy": "GBP",
-          "event": "Flash Manufacturing PMI",
-          "impact": "MEDIUM",
-          "actual": "",
-          "forecast": "52.9",
-          "previous": "52.7"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "9:30am",
-          "ccy": "GBP",
-          "event": "Flash Services PMI",
-          "impact": "MEDIUM",
-          "actual": "",
-          "forecast": "53.0",
-          "previous": "52.0"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "9:30am",
-          "ccy": "GBP",
-          "event": "HPI y/y",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "1.0%",
-          "previous": "1.2%"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "10:00am",
-          "ccy": "EUR",
-          "event": "Italian Trade Balance",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "3.22B",
-          "previous": "2.08B"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "10:00am",
-          "ccy": "EUR",
-          "event": "Trade Balance",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "-5.2B",
-          "previous": "-8.7B"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "1:30pm",
+          "time": "08:30",
           "ccy": "USD",
-          "event": "Core Retail Sales m/m",
+          "event": "CPI m/m",
           "impact": "HIGH",
           "actual": "",
-          "forecast": "-0.1%",
-          "previous": "0.6%"
+          "forecast": "0.2%",
+          "previous": "0.2%",
+          "event_cz": "CPI m/m"
         },
         {
           "date": "2026-12-16",
-          "time": "1:30pm",
+          "time": "08:30",
           "ccy": "USD",
-          "event": "Retail Sales m/m",
+          "event": "Core CPI m/m",
           "impact": "HIGH",
           "actual": "",
-          "forecast": "0.0%",
-          "previous": "0.2%"
+          "forecast": "0.2%",
+          "previous": "0.2%",
+          "event_cz": "Core CPI m/m"
         },
         {
           "date": "2026-12-16",
-          "time": "2:00pm",
-          "ccy": "CHF",
-          "event": "SNB Quarterly Bulletin",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": ""
-        },
-        {
-          "date": "2026-12-16",
-          "time": "2:00pm",
+          "time": "14:00",
           "ccy": "USD",
-          "event": "FOMC Member Bowman Speaks",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": ""
-        },
-        {
-          "date": "2026-12-16",
-          "time": "2:15pm",
-          "ccy": "USD",
-          "event": "Capacity Utilization Rate",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "76.8%",
-          "previous": "76.4%"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "2:15pm",
-          "ccy": "USD",
-          "event": "Industrial Production m/m",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "0.1%",
-          "previous": "-0.4%"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "2:45pm",
-          "ccy": "USD",
-          "event": "Flash Manufacturing PMI",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "54.0",
-          "previous": "54.5"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "2:45pm",
-          "ccy": "USD",
-          "event": "Flash Services PMI",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "54.4",
-          "previous": "54.7"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "3:00pm",
-          "ccy": "USD",
-          "event": "Business Inventories m/m",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "0.6%",
-          "previous": "0.5%"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "3:00pm",
-          "ccy": "USD",
-          "event": "NAHB Housing Market Index",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "25",
-          "previous": "25"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "3:30pm",
-          "ccy": "USD",
-          "event": "Crude Oil Inventories",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": "2.4M"
-        },
-        {
-          "date": "2026-12-16",
-          "time": "9:45pm",
-          "ccy": "NZD",
-          "event": "GDP q/q",
+          "event": "FOMC Economic Projections",
           "impact": "HIGH",
           "actual": "",
-          "forecast": "0.5%",
-          "previous": "0.2%"
-        },
-        {
-          "date": "2026-12-17",
-          "time": "12:00am",
-          "ccy": "AUD",
-          "event": "MI Inflation Expectations",
-          "impact": "LOW",
-          "actual": "",
           "forecast": "",
-          "previous": "5.3%"
+          "previous": "",
+          "event_cz": "FOMC Ekonomické projekce"
         },
         {
-          "date": "2026-12-17",
-          "time": "12:30am",
-          "ccy": "AUD",
-          "event": "Employment Change",
+          "date": "2026-12-16",
+          "time": "14:00",
+          "ccy": "USD",
+          "event": "Federal Funds Rate",
           "impact": "HIGH",
           "actual": "",
-          "forecast": "20.5K",
-          "previous": "-43.5K"
+          "forecast": "3.75%",
+          "previous": "3.75%",
+          "event_cz": "Základní sazba Fedu"
         },
         {
-          "date": "2026-12-17",
-          "time": "12:30am",
-          "ccy": "AUD",
-          "event": "Unemployment Rate",
+          "date": "2026-12-16",
+          "time": "14:30",
+          "ccy": "USD",
+          "event": "FOMC Press Conference",
           "impact": "HIGH",
           "actual": "",
-          "forecast": "4.9%",
-          "previous": "4.9%"
-        },
-        {
-          "date": "2026-12-17",
-          "time": "8:00am",
-          "ccy": "CHF",
-          "event": "SECO Economic Forecasts",
-          "impact": "LOW",
-          "actual": "",
           "forecast": "",
-          "previous": ""
+          "previous": "",
+          "event_cz": "FOMC Tisková konference"
         },
         {
           "date": "2026-12-17",
-          "time": "9:00am",
-          "ccy": "EUR",
-          "event": "German ifo Business Climate",
-          "impact": "LOW",
+          "time": "08:30",
+          "ccy": "USD",
+          "event": "Unemployment Claims",
+          "impact": "HIGH",
           "actual": "",
-          "forecast": "90.7",
-          "previous": "90.6"
+          "forecast": "215K",
+          "previous": "212K",
+          "event_cz": "Žádosti o podporu v nezaměstnanosti"
         },
         {
           "date": "2026-12-17",
-          "time": "10:00am",
-          "ccy": "EUR",
-          "event": "Final Core CPI y/y",
-          "impact": "LOW",
+          "time": "13:00",
+          "ccy": "GBP",
+          "event": "MPC Official Bank Rate Votes",
+          "impact": "HIGH",
           "actual": "",
-          "forecast": "2.4%",
-          "previous": "2.4%"
+          "forecast": "7-0-2",
+          "previous": "6-1-2",
+          "event_cz": "MPC Základní úroková sazba Votes"
         },
         {
           "date": "2026-12-17",
-          "time": "10:00am",
-          "ccy": "EUR",
-          "event": "Final CPI y/y",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "3.7%",
-          "previous": "3.7%"
-        },
-        {
-          "date": "2026-12-17",
-          "time": "11:15am",
-          "ccy": "EUR",
-          "event": "EU Economic Summit",
-          "impact": "MEDIUM",
-          "actual": "",
-          "forecast": "",
-          "previous": ""
-        },
-        {
-          "date": "2026-12-17",
-          "time": "12:00pm",
+          "time": "13:00",
           "ccy": "GBP",
           "event": "Monetary Policy Summary",
           "impact": "HIGH",
           "actual": "",
           "forecast": "",
-          "previous": ""
+          "previous": "",
+          "event_cz": "Monetary Policy Summary"
         },
         {
           "date": "2026-12-17",
-          "time": "12:00pm",
-          "ccy": "GBP",
-          "event": "MPC Official Bank Rate Votes",
-          "impact": "HIGH",
-          "actual": "",
-          "forecast": "6-0-3",
-          "previous": "9-0-0"
-        },
-        {
-          "date": "2026-12-17",
-          "time": "12:00pm",
+          "time": "13:00",
           "ccy": "GBP",
           "event": "Official Bank Rate",
           "impact": "HIGH",
           "actual": "",
-          "forecast": "4.25%",
-          "previous": "4.00%"
+          "forecast": "4.00%",
+          "previous": "4.00%",
+          "event_cz": "Základní úroková sazba"
         },
         {
           "date": "2026-12-17",
-          "time": "1:15pm",
+          "time": "13:15",
           "ccy": "EUR",
           "event": "Main Refinancing Rate",
           "impact": "HIGH",
           "actual": "",
-          "forecast": "2.90%",
-          "previous": "2.65%"
+          "forecast": "2.15%",
+          "previous": "2.15%",
+          "event_cz": "Hlavní refinanční sazba"
         },
         {
           "date": "2026-12-17",
-          "time": "1:15pm",
-          "ccy": "EUR",
-          "event": "Monetary Policy Statement",
-          "impact": "HIGH",
-          "actual": "",
-          "forecast": "",
-          "previous": ""
-        },
-        {
-          "date": "2026-12-17",
-          "time": "1:30pm",
-          "ccy": "CAD",
-          "event": "Foreign Securities Purchases",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": "19.46B"
-        },
-        {
-          "date": "2026-12-17",
-          "time": "1:30pm",
-          "ccy": "CAD",
-          "event": "IPPI m/m",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "-0.2%",
-          "previous": "0.3%"
-        },
-        {
-          "date": "2026-12-17",
-          "time": "1:30pm",
-          "ccy": "CAD",
-          "event": "NHPI m/m",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": "-0.2%"
-        },
-        {
-          "date": "2026-12-17",
-          "time": "1:30pm",
-          "ccy": "CAD",
-          "event": "RMPI m/m",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "-2.2%",
-          "previous": "-1.0%"
-        },
-        {
-          "date": "2026-12-17",
-          "time": "1:30pm",
-          "ccy": "USD",
-          "event": "Philly Fed Manufacturing Index",
-          "impact": "MEDIUM",
-          "actual": "",
-          "forecast": "11.8",
-          "previous": "6.3"
-        },
-        {
-          "date": "2026-12-17",
-          "time": "1:30pm",
-          "ccy": "USD",
-          "event": "Building Permits",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "1.31M",
-          "previous": "1.30M"
-        },
-        {
-          "date": "2026-12-17",
-          "time": "1:30pm",
-          "ccy": "USD",
-          "event": "Housing Starts",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "1.26M",
-          "previous": "1.31M"
-        },
-        {
-          "date": "2026-12-17",
-          "time": "1:30pm",
-          "ccy": "USD",
-          "event": "Import Prices m/m",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "-0.4%",
-          "previous": "1.1%"
-        },
-        {
-          "date": "2026-12-17",
-          "time": "1:30pm",
-          "ccy": "USD",
-          "event": "Unemployment Claims",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "195K",
-          "previous": "193K"
-        },
-        {
-          "date": "2026-12-17",
-          "time": "1:45pm",
+          "time": "13:45",
           "ccy": "EUR",
           "event": "ECB Press Conference",
           "impact": "HIGH",
           "actual": "",
           "forecast": "",
-          "previous": ""
+          "previous": "",
+          "event_cz": "Tisková konference ECB"
         },
         {
-          "date": "2026-12-17",
-          "time": "3:00pm",
+          "date": "2026-12-18",
+          "time": "08:30",
           "ccy": "USD",
-          "event": "Pending Home Sales m/m",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "1.0%",
-          "previous": "-4.7%"
-        },
-        {
-          "date": "2026-12-17",
-          "time": "3:30pm",
-          "ccy": "USD",
-          "event": "Natural Gas Storage",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": "-23B"
-        },
-        {
-          "date": "2026-12-17",
-          "time": "7:00pm",
-          "ccy": "GBP",
-          "event": "MPC Member Mann Speaks",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": ""
-        },
-        {
-          "date": "2026-12-17",
-          "time": "9:45pm",
-          "ccy": "NZD",
-          "event": "FPI m/m",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": "-0.4%"
-        },
-        {
-          "date": "2026-12-17",
-          "time": "9:45pm",
-          "ccy": "NZD",
-          "event": "Trade Balance",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "-1630M",
-          "previous": "-2772M"
-        },
-        {
-          "date": "2026-12-17",
-          "time": "11:30pm",
-          "ccy": "JPY",
-          "event": "National Core CPI y/y",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "2.6%",
-          "previous": "2.2%"
-        },
-        {
-          "date": "2026-12-18",
-          "time": "12:00am",
-          "ccy": "NZD",
-          "event": "ANZ Business Confidence",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "",
-          "previous": "57.0"
-        },
-        {
-          "date": "2026-12-18",
-          "time": "12:01am",
-          "ccy": "GBP",
-          "event": "GfK Consumer Confidence",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "-21",
-          "previous": "-22"
-        },
-        {
-          "date": "2026-12-18",
-          "time": "3:30am",
-          "ccy": "JPY",
-          "event": "BOJ Policy Rate",
-          "impact": "HIGH",
-          "actual": "",
-          "forecast": "<1.50%",
-          "previous": "<1.25%"
-        },
-        {
-          "date": "2026-12-18",
-          "time": "3:30am",
-          "ccy": "JPY",
-          "event": "Monetary Policy Statement",
-          "impact": "HIGH",
-          "actual": "",
-          "forecast": "",
-          "previous": ""
-        },
-        {
-          "date": "2026-12-18",
-          "time": "6:30am",
-          "ccy": "JPY",
-          "event": "BOJ Press Conference",
-          "impact": "HIGH",
-          "actual": "",
-          "forecast": "",
-          "previous": ""
-        },
-        {
-          "date": "2026-12-18",
-          "time": "7:00am",
-          "ccy": "EUR",
-          "event": "German GfK Consumer Climate",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "-29.7",
-          "previous": "-30.2"
-        },
-        {
-          "date": "2026-12-18",
-          "time": "7:00am",
-          "ccy": "EUR",
-          "event": "German PPI m/m",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "-0.1%",
-          "previous": "1.4%"
-        },
-        {
-          "date": "2026-12-18",
-          "time": "7:00am",
-          "ccy": "GBP",
-          "event": "Retail Sales m/m",
-          "impact": "MEDIUM",
-          "actual": "",
-          "forecast": "-0.2%",
-          "previous": "0.7%"
-        },
-        {
-          "date": "2026-12-18",
-          "time": "9:00am",
-          "ccy": "EUR",
-          "event": "Current Account",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "10.2B",
-          "previous": "12.5B"
-        },
-        {
-          "date": "2026-12-18",
-          "time": "11:00am",
-          "ccy": "GBP",
-          "event": "CBI Industrial Order Expectations",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "-13",
-          "previous": "-12"
-        },
-        {
-          "date": "2026-12-18",
-          "time": "11:15am",
-          "ccy": "EUR",
-          "event": "EU Economic Summit",
-          "impact": "MEDIUM",
-          "actual": "",
-          "forecast": "",
-          "previous": ""
-        },
-        {
-          "date": "2026-12-18",
-          "time": "1:30pm",
-          "ccy": "CAD",
           "event": "Core Retail Sales m/m",
-          "impact": "LOW",
+          "impact": "MEDIUM",
           "actual": "",
-          "forecast": "-1.1%",
-          "previous": "1.0%"
+          "forecast": "0.4%",
+          "previous": "0.3%",
+          "event_cz": "Jádrové maloobchodní tržby m/m"
         },
         {
           "date": "2026-12-18",
-          "time": "1:30pm",
-          "ccy": "CAD",
+          "time": "08:30",
+          "ccy": "USD",
           "event": "Retail Sales m/m",
-          "impact": "LOW",
+          "impact": "HIGH",
           "actual": "",
-          "forecast": "-1.2%",
-          "previous": "0.8%"
+          "forecast": "0.4%",
+          "previous": "0.2%",
+          "event_cz": "Maloobchodní tržby m/m"
         },
         {
           "date": "2026-12-18",
-          "time": "1:30pm",
+          "time": "09:45",
           "ccy": "USD",
-          "event": "Current Account",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "-324B",
-          "previous": "-246B"
-        },
-        {
-          "date": "2026-12-18",
-          "time": "2:00pm",
-          "ccy": "EUR",
-          "event": "Belgian NBB Business Climate",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "-14.1",
-          "previous": "-14.7"
-        },
-        {
-          "date": "2026-12-18",
-          "time": "3:00pm",
-          "ccy": "USD",
-          "event": "Revised UoM Consumer Sentiment",
+          "event": "Flash Manufacturing PMI",
           "impact": "MEDIUM",
           "actual": "",
-          "forecast": "55.8",
-          "previous": "55.7"
+          "forecast": "49.5",
+          "previous": "49.2",
+          "event_cz": "Flash index PMI pro zpracovatelský průmysl"
         },
         {
           "date": "2026-12-18",
-          "time": "3:00pm",
+          "time": "09:45",
           "ccy": "USD",
-          "event": "Revised UoM Inflation Expectations",
+          "event": "Flash Services PMI",
           "impact": "MEDIUM",
           "actual": "",
-          "forecast": "",
-          "previous": "3.5%"
-        },
-        {
-          "date": "2026-12-18",
-          "time": "3:00pm",
-          "ccy": "USD",
-          "event": "CB Leading Index m/m",
-          "impact": "LOW",
-          "actual": "",
-          "forecast": "-0.1%",
-          "previous": "-0.3%"
+          "forecast": "54.0",
+          "previous": "53.8",
+          "event_cz": "Flash index PMI pro služby"
         }
       ],
       "ipos": [
@@ -3920,6 +2616,150 @@
           "deal_size": "—"
         },
         {
+          "date": "2026-12-15",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "Nasdaq",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-16",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-16",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "NYSE",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-16",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-16",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "Nasdaq",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-16",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-16",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-16",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-17",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "NYSE American",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-17",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "NYSE",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-17",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "NYSE",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-17",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "Nasdaq",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-17",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "NYSE American",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-18",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "Nasdaq",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-18",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "Nasdaq",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-18",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "Nasdaq",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-18",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "NYSE",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-18",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "Nasdaq",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
           "date": "2026-12-18",
           "ticker": "TBD",
           "name": "",
@@ -3928,133 +2768,96 @@
           "deal_size": "—"
         }
       ],
-      "splits": [
-        {
-          "date": "2026-12-14",
-          "ticker": "CENN",
-          "name": "Cenntro Inc.",
-          "ratio": "1:25"
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "DGNX",
-          "name": "Diginex Limited",
-          "ratio": "1:10"
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "GMHS",
-          "name": "Gamehaus Holdings Inc.",
-          "ratio": "1:10"
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "OPTT",
-          "name": "Ocean Power Technologies, Inc.",
-          "ratio": "5 : 33"
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "PCSA",
-          "name": "Processa Pharmaceuticals, Inc.",
-          "ratio": "1:9"
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "RYET",
-          "name": "Ruanyun Edai Technology Inc.",
-          "ratio": "1:30"
-        },
-        {
-          "date": "2026-12-14",
-          "ticker": "ZCMD",
-          "name": "ZHONGCHAO INC.",
-          "ratio": "1:83"
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "ARCX",
-          "name": "Tradr 2X Long ACHR Daily ETF",
-          "ratio": "1 : 4"
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "COHX",
-          "name": "Investment Managers Series Trust II Tradr 2X Long COHR Daily E",
-          "ratio": "1 : 4"
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "IGC",
-          "name": "IGC Pharma, Inc.",
-          "ratio": "1 : 10"
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "LWLX",
-          "name": "Tradr 2X Long CIEN Daily ETF Tradr 2X Long LWLG Daily ETF",
-          "ratio": "1 : 4"
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "NEBX",
-          "name": "Tradr 2X Long NBIS Daily ETF",
-          "ratio": "1 : 4"
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "NVTX",
-          "name": "Tradr 2X Long NVTS Daily ETF",
-          "ratio": "1 : 4"
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "ONDU",
-          "name": "Investment Managers Series Trust II Tradr 2X Long ONDS Daily E",
-          "ratio": "1 : 4"
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "PATX",
-          "name": "Investment Managers Series Trust II Tradr 2X Long PATH Daily E",
-          "ratio": "1 : 4"
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "QBTX",
-          "name": "Tradr 2X Long QBTS Daily ETF",
-          "ratio": "1 : 4"
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "RMBX",
-          "name": "Tradr 2X Long CIEN Daily ETF Tradr 2X Long RMBS Daily ETF",
-          "ratio": "1 : 4"
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "UPSX",
-          "name": "Tradr 2X Long UPST Daily ETF",
-          "ratio": "1 : 4"
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "WDCX",
-          "name": "Investment Managers Series Trust II Tradr 2X Long WDC Daily ET",
-          "ratio": "1 : 4"
-        },
-        {
-          "date": "2026-12-15",
-          "ticker": "WULX",
-          "name": "Investment Managers Series Trust II Tradr 2X Long WULF Daily E",
-          "ratio": "1 : 4"
-        }
-      ]
+      "splits": []
     },
     "2026-12-21_2026-12-27": {
-      "cycle_id": "2026-12-13",
-      "updated_at": "13.12.2026 21:43",
+      "cycle_id": "2026-12-19",
+      "updated_at": "19.12.2026 21:53",
       "earnings": [
+        {
+          "date": "2026-12-21",
+          "ticker": "TTBKF",
+          "name": "AHTS Group Ltd.",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 1841824206.0
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "DRVN",
+          "name": "Driven Brands Holdings Inc.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 1793330581.0395584
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "GRRMF",
+          "name": "Gerresheimer AG",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 1446880578.918457
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "CYTOF",
+          "name": "Altamira Therapeutics Ltd",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 1285981200.0
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "VZLA",
+          "name": "Vizsla Silver Corp.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 1147593030.7565527
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "GSHD",
+          "name": "Goosehead Insurance, Inc.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 965441803.4881783
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "GDRZF",
+          "name": "Gold Reserve Ltd.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 475298776.7783518
+        },
         {
           "date": "2026-12-21",
           "ticker": "EBF",
@@ -4065,7 +2868,127 @@
           "surprise_pct": null,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 476480724.7936249
+          "market_cap": 467619490.035656
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "UURAF",
+          "name": "Ucore Rare Metals Inc.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 200197678.47541714
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "UXIN",
+          "name": "Uxin Limited",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 176688147.06176877
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "MLPNF",
+          "name": "Millennial Potash Corp.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 172473067.9983679
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "MOGMF",
+          "name": "Mogotes Metals Inc.",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 141544201.26883045
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "TDRRF",
+          "name": "Tudor Gold Corp.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 136475322.86304188
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "UCPLF",
+          "name": "United Corporations Limited",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 130051009.79175568
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "MKNGF",
+          "name": "Mkango Magnetic Materials Limited",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 124598590.35110295
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "SIDU",
+          "name": "Sidus Space, Inc.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 113372365.60267997
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "SCTSF",
+          "name": "Scottie Resources Corp.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 111595283.39439797
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "OTLK",
+          "name": "Outlook Therapeutics, Inc.",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 101030732.8785153
         },
         {
           "date": "2026-12-21",
@@ -4077,7 +3000,307 @@
           "surprise_pct": null,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 77127582.15833235
+          "market_cap": 95351818.77619076
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "PDLMF",
+          "name": "Petra Diamonds Limited",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 95274242.0092122
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "ZENA",
+          "name": "ZenaTech, Inc.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 78451571.4924134
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "MDSQF",
+          "name": "Minsud Resources Corp.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 72531086.76250905
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "EXNRF",
+          "name": "Excellon Resources Inc.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 70757111.37845528
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "AZASF",
+          "name": "Arizona Gold & Silver Inc.",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 67247526.33882117
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "CURR",
+          "name": "CURRENC Group Inc.",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 60856781.188138425
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "DAVA",
+          "name": "Endava plc",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 60614689.79333317
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "AVXL",
+          "name": "Anavex Life Sciences Corp.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 57518393.068876624
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "HPLHF",
+          "name": "HPLHF",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 54475997.79627031
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "SCDCF",
+          "name": "Scandium Canada Ltd.",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 53947159.330689
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "NOMNF",
+          "name": "CANEX Metals Inc.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 52788325.79254988
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "GIPIF",
+          "name": "Green Impact Partners Inc.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 50042918.25
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "ADXDF",
+          "name": "Adex Mining Inc.",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 49097828.05972684
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "PNDDF",
+          "name": "Pender Growth Fund Inc.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 45944153.454600334
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "TGRGF",
+          "name": "Tiger Gold Corp.",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 42014352.880630255
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "VCCTF",
+          "name": "Victoria PLC",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 41695146.21681619
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "ANKOF",
+          "name": "Angkor Resources Corp.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 41067697.27113506
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "DMGGF",
+          "name": "DMG Blockchain Solutions Inc.",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 40080283.74744147
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "RDUFF",
+          "name": "Radius Gold Inc.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 39356445.75396946
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "CGXEF",
+          "name": "CGX Energy Inc.",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 37240389.79820907
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "ELBM",
+          "name": "Electra Battery Materials Corporation",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 36613191.351209074
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "BZAI",
+          "name": "Blaize Holdings, Inc.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 35890821.05323893
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "NWCCF",
+          "name": "NorthWest Copper Corp.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 35801589.03977211
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "CTMCF",
+          "name": "Canterra Minerals Corporation",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 29458925.503925085
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "DGNX",
+          "name": "Diginex Limited",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 28636878.841745377
         },
         {
           "date": "2026-12-21",
@@ -4093,6 +3316,426 @@
         },
         {
           "date": "2026-12-21",
+          "ticker": "STUVF",
+          "name": "Stuve Gold Corp.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 28367576.28433019
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "DAUGF",
+          "name": "Desert Gold Ventures Inc.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 27913465.944477916
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "YRD",
+          "name": "Yiren Digital Ltd.",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 27558865.006411254
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "HPYCF",
+          "name": "Fox Tungsten Ltd.",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 27488650.409612805
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "FUVCF",
+          "name": "Illumisoft Lighting Corp.",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 26606324.292672873
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "FOXTF",
+          "name": "Fox Tungsten Ltd.",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 26279129.82564047
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "WEXPF",
+          "name": "Western Exploration Inc.",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 26192206.017387092
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "CGLCF",
+          "name": "Cassiar Gold Corp.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 25678919.65012707
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "AZMTF",
+          "name": "Azimut Exploration Inc.",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 25194827.5
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "ROBIF",
+          "name": "Robinson Energy Limited",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 24993393.0
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "ASHXF",
+          "name": "Progressive Planet Solutions Inc.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 24976436.00293991
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "BCMRF",
+          "name": "BCM Resources Corporation",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 24311211.86226528
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "AUIAF",
+          "name": "Aurania Resources Ltd.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 23277779.552029118
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "KNGRF",
+          "name": "Kingsmen Resources Ltd.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 21271463.861046553
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "RMETF",
+          "name": "Rackla Metals Inc.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 20616843.65212948
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "JOB",
+          "name": "GEE Group Inc.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 19923216.84956169
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "SYNTF",
+          "name": "Syntholene Energy Corp.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 19042202.894068956
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "CLMPF",
+          "name": "Canadian Premium Sand Inc.",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 18488379.986463845
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "CYBHF",
+          "name": "CyberCatch Holdings, Inc.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 18201063.111447275
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "ECLMF",
+          "name": "Ecolomondo Corporation",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 17554295.37026301
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "QZMRF",
+          "name": "Quartz Mountain Resources Ltd.",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 17010400.35446444
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "MHUBF",
+          "name": "Minehub Technologies Inc.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 15659417.122249305
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "SAHRF",
+          "name": "Capitan Investment Ltd.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 15488474.653805606
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "TARSF",
+          "name": "Silver North Resources Ltd.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 15442334.210203841
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "OPHI",
+          "name": "OptiPhi Computing Ltd.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 15329596.438585281
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "LODFF",
+          "name": "Lode Gold Resources Inc.",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 14896839.01699008
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "PJXRF",
+          "name": "PJX Resources Inc.",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 14842385.87665163
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "CNTY",
+          "name": "Century Casinos, Inc.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 14426195.28680253
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "CLGN",
+          "name": "CollPlant Biotechnologies Ltd",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 14270602.629368305
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "GFKRF",
+          "name": "Opus One Gold Corporation",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 14145041.260777537
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "CATPF",
+          "name": "Giyani Metals Corp.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 13353480.70152644
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "PCQRF",
+          "name": "Petrolympic Ltd.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 13237643.95601669
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "BGAVF",
+          "name": "Bravada Gold Corporation",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 12942346.12989235
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "VRRCF",
+          "name": "VR Resources Ltd.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 12323458.98648797
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "TRGXF",
+          "name": "Terra Rossa Gold Ltd.",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 12244892.954076543
+        },
+        {
+          "date": "2026-12-21",
           "ticker": "TWOSF",
           "name": "T2 Metals Corp.",
           "session": "AMC",
@@ -4101,79 +3744,19 @@
           "surprise_pct": null,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 10912695.239081502
+          "market_cap": 11320821.914735794
         },
         {
           "date": "2026-12-21",
-          "ticker": "TTTMF",
-          "name": "Total Metals Corp.",
+          "ticker": "VIPRF",
+          "name": "Silver Viper Minerals Corp.",
           "session": "AMC",
           "eps_act": null,
           "eps_est": null,
           "surprise_pct": null,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 7886164.8966418505
-        },
-        {
-          "date": "2026-12-21",
-          "ticker": "TBRIF",
-          "name": "Therma Bright Inc.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 4564473.940398153
-        },
-        {
-          "date": "2026-12-21",
-          "ticker": "KPIFF",
-          "name": "Edgewater Wireless Systems Inc.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 4458822.864057481
-        },
-        {
-          "date": "2026-12-21",
-          "ticker": "GELEF",
-          "name": "Graphano Energy Ltd.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 1386874.813049689
-        },
-        {
-          "date": "2026-12-21",
-          "ticker": "BGADD",
-          "name": "BGADD",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": null
-        },
-        {
-          "date": "2026-12-21",
-          "ticker": "BGADF",
-          "name": "BGADF",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": null
+          "market_cap": 11299100.195623264
         },
         {
           "date": "2026-12-22",
@@ -4185,7 +3768,7 @@
           "surprise_pct": null,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 39378560900.98957
+          "market_cap": 39090214871.03705
         },
         {
           "date": "2026-12-22",
@@ -4197,7 +3780,7 @@
           "surprise_pct": null,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 7698844260.0
+          "market_cap": 8404571650.5
         },
         {
           "date": "2026-12-22",
@@ -4209,7 +3792,7 @@
           "surprise_pct": null,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 2666876445.953369
+          "market_cap": 2401343354.534973
         },
         {
           "date": "2026-12-22",
@@ -4225,6 +3808,18 @@
         },
         {
           "date": "2026-12-22",
+          "ticker": "MCRPF",
+          "name": "MicroPort Scientific Corporation",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "surprise_pct": null,
+          "rev_act": null,
+          "rev_est": null,
+          "market_cap": 1465186099.741297
+        },
+        {
+          "date": "2026-12-22",
           "ticker": "DRUG",
           "name": "Bright Minds Biosciences Inc.",
           "session": "AMC",
@@ -4233,19 +3828,7 @@
           "surprise_pct": null,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 325514013.0
-        },
-        {
-          "date": "2026-12-22",
-          "ticker": "KRYXF",
-          "name": "Koryx Copper S.A.",
-          "session": "",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 264996190.8748641
+          "market_cap": 364378399.79377365
         },
         {
           "date": "2026-12-22",
@@ -4257,19 +3840,7 @@
           "surprise_pct": null,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 133362469.4791174
-        },
-        {
-          "date": "2026-12-22",
-          "ticker": "SRCGF",
-          "name": "Homeland Nickel Inc.",
-          "session": "",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 47509075.51799059
+          "market_cap": 134032632.0
         },
         {
           "date": "2026-12-22",
@@ -4281,19 +3852,19 @@
           "surprise_pct": null,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 45153403.04153329
+          "market_cap": 46127355.41459787
         },
         {
           "date": "2026-12-22",
-          "ticker": "NPPTF",
-          "name": "Neptune Digital Assets Corp.",
-          "session": "BMO",
+          "ticker": "SRCGF",
+          "name": "Homeland Nickel Inc.",
+          "session": "",
           "eps_act": null,
           "eps_est": null,
           "surprise_pct": null,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 27323873.386830807
+          "market_cap": 44897133.19079454
         },
         {
           "date": "2026-12-22",
@@ -4305,127 +3876,7 @@
           "surprise_pct": null,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 13965122.72029519
-        },
-        {
-          "date": "2026-12-22",
-          "ticker": "NLPXF",
-          "name": "Noble Mineral Exploration Inc.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 9908755.406238548
-        },
-        {
-          "date": "2026-12-22",
-          "ticker": "NHAWF",
-          "name": "North Arrow Minerals Inc.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 8827677.59548825
-        },
-        {
-          "date": "2026-12-22",
-          "ticker": "IMITF",
-          "name": "Ironman International Ltd.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 7343402.875862151
-        },
-        {
-          "date": "2026-12-22",
-          "ticker": "BELDF",
-          "name": "Batero Gold Corp.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 5759119.235817563
-        },
-        {
-          "date": "2026-12-22",
-          "ticker": "SXLXF",
-          "name": "Slam Exploration Ltd.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 4397025.777197648
-        },
-        {
-          "date": "2026-12-22",
-          "ticker": "TOGOF",
-          "name": "TomaGold Corporation",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 4309728.813606259
-        },
-        {
-          "date": "2026-12-22",
-          "ticker": "ATMMF",
-          "name": "Atomic Minerals Corp",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 3670518.634514056
-        },
-        {
-          "date": "2026-12-22",
-          "ticker": "CRICF",
-          "name": "Churchill Resources Inc.",
-          "session": "",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 962045.8283624332
-        },
-        {
-          "date": "2026-12-22",
-          "ticker": "ATMMD",
-          "name": "ATMMD",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 734103.7101028115
-        },
-        {
-          "date": "2026-12-22",
-          "ticker": "VCUFD",
-          "name": "VCUFD",
-          "session": "",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": null
+          "market_cap": 14585550.668773055
         },
         {
           "date": "2026-12-23",
@@ -4437,7 +3888,7 @@
           "surprise_pct": null,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 169534272.36681175
+          "market_cap": 169715579.29486942
         },
         {
           "date": "2026-12-23",
@@ -4449,7 +3900,7 @@
           "surprise_pct": null,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 56179414.597957134
+          "market_cap": 54941983.7280643
         },
         {
           "date": "2026-12-23",
@@ -4461,43 +3912,7 @@
           "surprise_pct": null,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 48463978.42538497
-        },
-        {
-          "date": "2026-12-23",
-          "ticker": "LPSIF",
-          "name": "Legend Power Systems Inc.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 8163798.965458699
-        },
-        {
-          "date": "2026-12-23",
-          "ticker": "MRIRF",
-          "name": "Route 109 Resources Inc.",
-          "session": "",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 688831.4228155948
-        },
-        {
-          "date": "2026-12-23",
-          "ticker": "MMMRF",
-          "name": "Mammoth Resources Corp.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 117212.62566487119
+          "market_cap": 45807162.05980325
         },
         {
           "date": "2026-12-24",
@@ -4524,28 +3939,16 @@
           "market_cap": 31142310.471096933
         },
         {
-          "date": "2026-12-24",
-          "ticker": "MAUUF",
-          "name": "Manhattan Uranium Discovery Corp.",
-          "session": "AMC",
+          "date": "2026-12-25",
+          "ticker": "JFROF",
+          "name": "J. Front Retailing Co., Ltd.",
+          "session": "BMO",
           "eps_act": null,
           "eps_est": null,
           "surprise_pct": null,
           "rev_act": null,
           "rev_est": null,
-          "market_cap": 3797255.259402752
-        },
-        {
-          "date": "2026-12-24",
-          "ticker": "ESIFF",
-          "name": "AI Artificial Intelligence Ventures Inc.",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 2049629.0893521532
+          "market_cap": 4529868819.970322
         },
         {
           "date": "2026-12-25",
@@ -4561,18 +3964,6 @@
         },
         {
           "date": "2026-12-25",
-          "ticker": "JFROF",
-          "name": "J. Front Retailing Co., Ltd.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 3633461369.055254
-        },
-        {
-          "date": "2026-12-25",
           "ticker": "ZOJIF",
           "name": "Zojirushi Corporation",
           "session": "BMO",
@@ -4582,130 +3973,558 @@
           "rev_act": null,
           "rev_est": null,
           "market_cap": 591141353.433692
-        },
-        {
-          "date": "2026-12-25",
-          "ticker": "IBYAF",
-          "name": "Ichibanya Co., Ltd.",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "surprise_pct": null,
-          "rev_act": null,
-          "rev_est": null,
-          "market_cap": 0.0
         }
       ],
       "macro": [
         {
           "date": "2026-12-21",
-          "time": "10:00 EST",
-          "country": "United States",
-          "event": "NY Fed 1-Year Consumer Inflation Expectations",
+          "time": "00:50",
+          "ccy": "JPY",
+          "event": "Tankan Manufacturing Index",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "26",
+          "previous": "24",
+          "event_cz": "Index Tankan pro výrobu"
+        },
+        {
+          "date": "2026-12-21",
+          "time": "00:50",
+          "ccy": "JPY",
+          "event": "Tankan Non-Manufacturing Index",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "35",
+          "previous": "35",
+          "event_cz": "Index Tankan pro nevyrobní sektor"
+        },
+        {
+          "date": "2026-12-21",
+          "time": "01:01",
+          "ccy": "GBP",
+          "event": "Rightmove HPI m/m",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "",
+          "previous": "-1.8%",
+          "event_cz": "Rightmove HPI m/m"
+        },
+        {
+          "date": "2026-12-21",
+          "time": "05:30",
+          "ccy": "JPY",
+          "event": "Revised Industrial Production m/m",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "-1.6%",
+          "previous": "-1.6%",
+          "event_cz": "Revizní průmyslová produkce m/m"
+        },
+        {
+          "date": "2026-12-21",
+          "time": "09:00",
+          "ccy": "CHF",
+          "event": "SECO Consumer Climate",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "-40",
+          "previous": "-45",
+          "event_cz": "SECO spotřebitelská nálada"
+        },
+        {
+          "date": "2026-12-21",
+          "time": "Tentative",
+          "ccy": "CNY",
+          "event": "M2 Money Supply y/y",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "7.1%",
+          "previous": "7.1%",
+          "event_cz": "Peněžní zásoba M2 y/y"
+        },
+        {
+          "date": "2026-12-21",
+          "time": "Tentative",
+          "ccy": "CNY",
+          "event": "New Loans",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "220B",
+          "previous": "-100B",
+          "event_cz": "Nové úvěry"
+        },
+        {
+          "date": "2026-12-21",
+          "time": "14:30",
+          "ccy": "CAD",
+          "event": "CPI m/m",
+          "impact": "HIGH",
+          "actual": "",
+          "forecast": "-0.4%",
+          "previous": "0.2%",
+          "event_cz": "CPI m/m"
+        },
+        {
+          "date": "2026-12-21",
+          "time": "14:30",
+          "ccy": "CAD",
+          "event": "Median CPI y/y",
+          "impact": "HIGH",
+          "actual": "",
+          "forecast": "2.1%",
+          "previous": "2.0%",
+          "event_cz": "Mediánová inflace (CPI) y/y"
+        },
+        {
+          "date": "2026-12-21",
+          "time": "14:30",
+          "ccy": "CAD",
+          "event": "Trimmed CPI y/y",
+          "impact": "HIGH",
+          "actual": "",
+          "forecast": "1.9%",
+          "previous": "1.8%",
+          "event_cz": "Inflace bez potravin a energie (Trimmed) y/y"
+        },
+        {
+          "date": "2026-12-21",
+          "time": "14:30",
+          "ccy": "CAD",
+          "event": "Common CPI y/y",
           "impact": "MEDIUM",
-          "actual": "—",
-          "consensus": "—",
-          "previous": "—"
+          "actual": "",
+          "forecast": "2.6%",
+          "previous": "2.5%",
+          "event_cz": "Běžná inflace (CPI) y/y"
+        },
+        {
+          "date": "2026-12-21",
+          "time": "14:30",
+          "ccy": "CAD",
+          "event": "Core CPI m/m",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "",
+          "previous": "0.4%",
+          "event_cz": "Jádrová inflace (Core) m/m"
+        },
+        {
+          "date": "2026-12-21",
+          "time": "14:30",
+          "ccy": "CAD",
+          "event": "Manufacturing Sales m/m",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "2.0%",
+          "previous": "0.0%",
+          "event_cz": "Tržby ve výrobě m/m"
+        },
+        {
+          "date": "2026-12-21",
+          "time": "14:30",
+          "ccy": "USD",
+          "event": "FOMC Member Musalem Speaks",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "",
+          "previous": "",
+          "event_cz": "Člen FOMC Musalem mluví"
+        },
+        {
+          "date": "2026-12-21",
+          "time": "15:30",
+          "ccy": "GBP",
+          "event": "CB Leading Index m/m",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "",
+          "previous": "-0.1%",
+          "event_cz": "Vedoucí index CB m/m"
+        },
+        {
+          "date": "2026-12-21",
+          "time": "All Day",
+          "ccy": "ALL",
+          "event": "G20 Meetings",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "",
+          "previous": "",
+          "event_cz": "Schůzky G20"
         },
         {
           "date": "2026-12-22",
-          "time": "06:00 EST",
-          "country": "United States",
-          "event": "NFIB Small Business Optimism Index",
-          "impact": "MEDIUM",
-          "actual": "—",
-          "consensus": "—",
-          "previous": "—"
+          "time": "00:30",
+          "ccy": "AUD",
+          "event": "Westpac Consumer Sentiment",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "",
+          "previous": "-2.7%",
+          "event_cz": "Westpac spotřebitelská nálada"
         },
         {
           "date": "2026-12-22",
-          "time": "08:30 EST",
-          "country": "United States",
-          "event": "Import & Export Price Indexes (MoM / YoY)",
+          "time": "02:30",
+          "ccy": "CNY",
+          "event": "New Home Prices m/m",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "",
+          "previous": "-0.15%",
+          "event_cz": "Ceny nových domů m/m"
+        },
+        {
+          "date": "2026-12-22",
+          "time": "03:00",
+          "ccy": "CNY",
+          "event": "Fixed Asset Investment ytd/y",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "-8.3%",
+          "previous": "-8.1%",
+          "event_cz": "Investice do dlouhodobého majetku ytd/y"
+        },
+        {
+          "date": "2026-12-22",
+          "time": "03:00",
+          "ccy": "CNY",
+          "event": "Industrial Production y/y",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "4.9%",
+          "previous": "4.8%",
+          "event_cz": "Průmyslová produkce y/y"
+        },
+        {
+          "date": "2026-12-22",
+          "time": "03:00",
+          "ccy": "CNY",
+          "event": "Retail Sales y/y",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "0.8%",
+          "previous": "0.4%",
+          "event_cz": "Tržby v maloobchodu y/y"
+        },
+        {
+          "date": "2026-12-22",
+          "time": "03:00",
+          "ccy": "CNY",
+          "event": "Unemployment Rate",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "5.1%",
+          "previous": "5.1%",
+          "event_cz": "Míra nezaměstnanost"
+        },
+        {
+          "date": "2026-12-22",
+          "time": "08:00",
+          "ccy": "EUR",
+          "event": "German WPI m/m",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "0.5%",
+          "previous": "0.4%",
+          "event_cz": "Německý WPI m/m"
+        },
+        {
+          "date": "2026-12-22",
+          "time": "08:00",
+          "ccy": "GBP",
+          "event": "Unemployment Rate",
+          "impact": "HIGH",
+          "actual": "",
+          "forecast": "4.6%",
+          "previous": "4.6%",
+          "event_cz": "Míra nezaměstnanost"
+        },
+        {
+          "date": "2026-12-22",
+          "time": "08:00",
+          "ccy": "GBP",
+          "event": "Average Earnings Index 3m/y",
           "impact": "MEDIUM",
-          "actual": "—",
-          "consensus": "—",
-          "previous": "—"
+          "actual": "",
+          "forecast": "3.4%",
+          "previous": "3.6%",
+          "event_cz": "Index průměrné mzdy 3m/y"
+        },
+        {
+          "date": "2026-12-22",
+          "time": "08:00",
+          "ccy": "GBP",
+          "event": "Claimant Count Change",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "25.3K",
+          "previous": "33.2K",
+          "event_cz": "Změna počku žadelských"
+        },
+        {
+          "date": "2026-12-22",
+          "time": "08:30",
+          "ccy": "CHF",
+          "event": "PPI m/m",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "0.8%",
+          "previous": "0.9%",
+          "event_cz": "PPI m/m"
+        },
+        {
+          "date": "2026-12-22",
+          "time": "11:00",
+          "ccy": "EUR",
+          "event": "Industrial Production m/m",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "-0.3%",
+          "previous": "0.2%",
+          "event_cz": "Průmyslová produkce m/m"
+        },
+        {
+          "date": "2026-12-22",
+          "time": "11:00",
+          "ccy": "EUR",
+          "event": "German ZEW Economic Sentiment",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "31.2",
+          "previous": "35.6",
+          "event_cz": "Německý ZEW index ekonomické nálady"
+        },
+        {
+          "date": "2026-12-22",
+          "time": "11:00",
+          "ccy": "EUR",
+          "event": "ZEW Economic Sentiment",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "23.5",
+          "previous": "26.5",
+          "event_cz": "ZEW index ekonomické nálady"
+        },
+        {
+          "date": "2026-12-22",
+          "time": "14:15",
+          "ccy": "CAD",
+          "event": "Housing Starts",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "245K",
+          "previous": "245K",
+          "event_cz": "Stavební povolení"
+        },
+        {
+          "date": "2026-12-22",
+          "time": "14:30",
+          "ccy": "USD",
+          "event": "Core PPI m/m",
+          "impact": "HIGH",
+          "actual": "",
+          "forecast": "0.2%",
+          "previous": "0.3%",
+          "event_cz": "Jádrový PPI m/m"
+        },
+        {
+          "date": "2026-12-22",
+          "time": "14:30",
+          "ccy": "USD",
+          "event": "PPI m/m",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "-0.2%",
+          "previous": "0.3%",
+          "event_cz": "PPI m/m"
+        },
+        {
+          "date": "2026-12-22",
+          "time": "14:30",
+          "ccy": "USD",
+          "event": "Empire State Manufacturing Index",
+          "impact": "LOW",
+          "actual": "",
+          "forecast": "10.3",
+          "previous": "7.8",
+          "event_cz": "Index Empire State pro výrobu"
         },
         {
           "date": "2026-12-23",
-          "time": "08:30 EST",
-          "country": "United States",
-          "event": "Consumer Price Index (CPI & Core CPI)",
+          "time": "08:00",
+          "ccy": "GBP",
+          "event": "CPI y/y",
           "impact": "HIGH",
-          "actual": "—",
-          "consensus": "—",
-          "previous": "—"
+          "actual": "",
+          "forecast": "2.5%",
+          "previous": "2.6%",
+          "event_cz": "CPI y/y"
         },
         {
           "date": "2026-12-23",
-          "time": "14:00 EST",
-          "country": "United States",
-          "event": "FOMC / Federal Reserve Policy & Liquidity Watch",
+          "time": "08:30",
+          "ccy": "USD",
+          "event": "CPI m/m",
           "impact": "HIGH",
-          "actual": "—",
-          "consensus": "—",
-          "previous": "—"
+          "actual": "",
+          "forecast": "0.2%",
+          "previous": "0.2%",
+          "event_cz": "CPI m/m"
+        },
+        {
+          "date": "2026-12-23",
+          "time": "08:30",
+          "ccy": "USD",
+          "event": "Core CPI m/m",
+          "impact": "HIGH",
+          "actual": "",
+          "forecast": "0.2%",
+          "previous": "0.2%",
+          "event_cz": "Jádrová inflace (Core) m/m"
+        },
+        {
+          "date": "2026-12-23",
+          "time": "14:00",
+          "ccy": "USD",
+          "event": "FOMC Economic Projections",
+          "impact": "HIGH",
+          "actual": "",
+          "forecast": "",
+          "previous": "",
+          "event_cz": "Ekonomické projekce FOMC"
+        },
+        {
+          "date": "2026-12-23",
+          "time": "14:00",
+          "ccy": "USD",
+          "event": "Federal Funds Rate",
+          "impact": "HIGH",
+          "actual": "",
+          "forecast": "3.75%",
+          "previous": "3.75%",
+          "event_cz": "Sazeba Federal Reserve"
+        },
+        {
+          "date": "2026-12-23",
+          "time": "14:30",
+          "ccy": "USD",
+          "event": "FOMC Press Conference",
+          "impact": "HIGH",
+          "actual": "",
+          "forecast": "",
+          "previous": "",
+          "event_cz": "Tisková konference FOMC"
         },
         {
           "date": "2026-12-24",
-          "time": "08:30 EST",
-          "country": "United States",
-          "event": "Initial Jobless Claims & Continuing Claims",
+          "time": "08:30",
+          "ccy": "USD",
+          "event": "Unemployment Claims",
           "impact": "HIGH",
-          "actual": "—",
-          "consensus": "—",
-          "previous": "—"
+          "actual": "",
+          "forecast": "215K",
+          "previous": "212K",
+          "event_cz": "Žádost o podporu v nezaměstnanost"
         },
         {
           "date": "2026-12-24",
-          "time": "08:30 EST",
-          "country": "United States",
-          "event": "Producer Price Index (PPI & Core PPI)",
+          "time": "13:00",
+          "ccy": "GBP",
+          "event": "MPC Official Bank Rate Votes",
           "impact": "HIGH",
-          "actual": "—",
-          "consensus": "—",
-          "previous": "—"
+          "actual": "",
+          "forecast": "7-0-2",
+          "previous": "6-1-2",
+          "event_cz": "Hlasy k oficiální sazbě MPC"
         },
         {
           "date": "2026-12-24",
-          "time": "08:30 EST",
-          "country": "United States",
-          "event": "Housing Starts & Building Permits",
+          "time": "13:00",
+          "ccy": "GBP",
+          "event": "Monetary Policy Summary",
+          "impact": "HIGH",
+          "actual": "",
+          "forecast": "",
+          "previous": "",
+          "event_cz": "Souhrn měnové politiky"
+        },
+        {
+          "date": "2026-12-24",
+          "time": "13:00",
+          "ccy": "GBP",
+          "event": "Official Bank Rate",
+          "impact": "HIGH",
+          "actual": "",
+          "forecast": "4.00%",
+          "previous": "4.00%",
+          "event_cz": "Oficiální sazba"
+        },
+        {
+          "date": "2026-12-24",
+          "time": "13:15",
+          "ccy": "EUR",
+          "event": "Main Refinancing Rate",
+          "impact": "HIGH",
+          "actual": "",
+          "forecast": "2.15%",
+          "previous": "2.15%",
+          "event_cz": "Hlavní refinanční sazba ECB"
+        },
+        {
+          "date": "2026-12-24",
+          "time": "13:45",
+          "ccy": "EUR",
+          "event": "ECB Press Conference",
+          "impact": "HIGH",
+          "actual": "",
+          "forecast": "",
+          "previous": "",
+          "event_cz": "ECB Tisková konference"
+        },
+        {
+          "date": "2026-12-25",
+          "time": "08:30",
+          "ccy": "USD",
+          "event": "Core Retail Sales m/m",
           "impact": "MEDIUM",
-          "actual": "—",
-          "consensus": "—",
-          "previous": "—"
+          "actual": "",
+          "forecast": "0.4%",
+          "previous": "0.3%",
+          "event_cz": "Core Maloobchodní tržby m/m"
         },
         {
           "date": "2026-12-25",
-          "time": "08:30 EST",
-          "country": "United States",
-          "event": "Retail Sales & Control Group (MoM)",
+          "time": "08:30",
+          "ccy": "USD",
+          "event": "Retail Sales m/m",
           "impact": "HIGH",
-          "actual": "—",
-          "consensus": "—",
-          "previous": "—"
+          "actual": "",
+          "forecast": "0.4%",
+          "previous": "0.2%",
+          "event_cz": "Maloobchodní tržby m/m"
         },
         {
           "date": "2026-12-25",
-          "time": "10:00 EST",
-          "country": "United States",
-          "event": "University of Michigan Consumer Sentiment & Inflation Exp.",
-          "impact": "HIGH",
-          "actual": "—",
-          "consensus": "—",
-          "previous": "—"
-        },
-        {
-          "date": "2026-12-25",
-          "time": "09:15 EST",
-          "country": "United States",
-          "event": "Industrial Production & Capacity Utilization",
+          "time": "09:45",
+          "ccy": "USD",
+          "event": "Flash Manufacturing PMI",
           "impact": "MEDIUM",
-          "actual": "—",
-          "consensus": "—",
-          "previous": "—"
+          "actual": "",
+          "forecast": "49.5",
+          "previous": "49.2",
+          "event_cz": "Flash PMI v průmyslu"
+        },
+        {
+          "date": "2026-12-25",
+          "time": "09:45",
+          "ccy": "USD",
+          "event": "Flash Services PMI",
+          "impact": "MEDIUM",
+          "actual": "",
+          "forecast": "54.0",
+          "previous": "53.8",
+          "event_cz": "Flash PMI ve službách"
         }
       ],
       "ipos": [
@@ -4713,25 +4532,52 @@
           "date": "2026-12-21",
           "ticker": "TBD",
           "name": "",
+          "exchange": "Nasdaq",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "Nasdaq",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "TBD",
+          "name": "",
           "exchange": "NYSEArca",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "NYSEArca",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-22",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "",
+          "price_range": "—",
+          "deal_size": "—"
+        },
+        {
+          "date": "2026-12-22",
+          "ticker": "TBD",
+          "name": "",
+          "exchange": "",
           "price_range": "—",
           "deal_size": "—"
         }
       ],
-      "splits": [
-        {
-          "date": "2026-12-21",
-          "ticker": "GLTR",
-          "name": "abrdn Physical Precious Metals Basket Shares ETF",
-          "ratio": "10 : 1"
-        },
-        {
-          "date": "2026-12-21",
-          "ticker": "QNME",
-          "name": "Quanome Technologies, Inc.",
-          "ratio": "1:50"
-        }
-      ]
+      "splits": []
     }
   }
 }
