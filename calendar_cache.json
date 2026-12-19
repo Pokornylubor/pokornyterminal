@@ -2772,246 +2772,329 @@
     },
     "2026-12-21_2026-12-27": {
       "cycle_id": "2026-12-19",
-      "updated_at": "19.12.2026 22:17",
+      "updated_at": "19.12.2026 22:28",
       "earnings": [
         {
           "date": "2026-12-21",
-          "ticker": "DRVN",
-          "name": "DRVN",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "market_cap": 1793330581.0395584
-        },
-        {
-          "date": "2026-12-21",
-          "ticker": "VZLA",
-          "name": "VZLA",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "market_cap": 1147593030.7565527
-        },
-        {
-          "date": "2026-12-21",
-          "ticker": "GSHD",
-          "name": "GSHD",
-          "session": "AMC",
-          "eps_act": null,
-          "eps_est": null,
-          "market_cap": 965441803.4881783
-        },
-        {
-          "date": "2026-12-21",
           "ticker": "EBF",
-          "name": "EBF",
-          "session": "BMO",
+          "session": "AMC",
           "eps_act": null,
-          "eps_est": null,
-          "market_cap": 467619490.035656
+          "eps_est": 0.404,
+          "rev_act": null,
+          "rev_est": 101909000,
+          "sort_rev": 101909000.0
         },
         {
           "date": "2026-12-21",
-          "ticker": "UXIN",
-          "name": "UXIN",
-          "session": "BMO",
+          "ticker": "MSS",
+          "session": "AMC",
           "eps_act": null,
-          "eps_est": null,
-          "market_cap": 176688147.06176877
+          "eps_est": 0.5757,
+          "rev_act": null,
+          "rev_est": 26314035,
+          "sort_rev": 26314035.0
         },
         {
           "date": "2026-12-21",
-          "ticker": "SIDU",
-          "name": "SIDU",
+          "ticker": "OCC",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": 0.2222,
+          "rev_act": null,
+          "rev_est": 25755000,
+          "sort_rev": 25755000.0
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "MSS",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": 0.202,
+          "rev_act": null,
+          "rev_est": 22013960,
+          "sort_rev": 22013960.0
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "OPXS",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": 0.2754,
+          "rev_act": null,
+          "rev_est": 14586000,
+          "sort_rev": 14586000.0
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "CTXR",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": -0.4182,
+          "rev_act": null,
+          "rev_est": 3003900,
+          "sort_rev": 3003900.0
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "ARKR",
           "session": "AMC",
           "eps_act": null,
           "eps_est": null,
-          "market_cap": 113372365.60267997
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
         },
         {
           "date": "2026-12-21",
-          "ticker": "OTLK",
-          "name": "OTLK",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "market_cap": 101030732.8785153
-        },
-        {
-          "date": "2026-12-21",
-          "ticker": "RFIL",
-          "name": "RFIL",
+          "ticker": "BNBX",
           "session": "AMC",
           "eps_act": null,
           "eps_est": null,
-          "market_cap": 95351818.77619076
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
         },
         {
           "date": "2026-12-21",
-          "ticker": "ZENA",
-          "name": "ZENA",
+          "ticker": "CCTG",
           "session": "AMC",
           "eps_act": null,
           "eps_est": null,
-          "market_cap": 78451571.4924134
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
         },
         {
           "date": "2026-12-21",
-          "ticker": "CURR",
-          "name": "CURR",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "market_cap": 60856781.188138425
-        },
-        {
-          "date": "2026-12-21",
-          "ticker": "DAVA",
-          "name": "DAVA",
+          "ticker": "DPG",
           "session": "AMC",
           "eps_act": null,
           "eps_est": null,
-          "market_cap": 60614689.79333317
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
         },
         {
           "date": "2026-12-21",
-          "ticker": "AVXL",
-          "name": "AVXL",
+          "ticker": "DTF",
           "session": "AMC",
           "eps_act": null,
           "eps_est": null,
-          "market_cap": 57518393.068876624
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
         },
         {
           "date": "2026-12-21",
-          "ticker": "ELBM",
-          "name": "ELBM",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "market_cap": 36613191.351209074
-        },
-        {
-          "date": "2026-12-21",
-          "ticker": "BZAI",
-          "name": "BZAI",
+          "ticker": "DTGI",
           "session": "AMC",
           "eps_act": null,
           "eps_est": null,
-          "market_cap": 35890821.05323893
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
         },
         {
           "date": "2026-12-21",
-          "ticker": "DGNX",
-          "name": "DGNX",
+          "ticker": "HTD",
           "session": "AMC",
           "eps_act": null,
           "eps_est": null,
-          "market_cap": 28636878.841745377
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
         },
         {
           "date": "2026-12-21",
-          "ticker": "YRD",
-          "name": "YRD",
-          "session": "BMO",
-          "eps_act": null,
-          "eps_est": null,
-          "market_cap": 27558865.006411254
-        },
-        {
-          "date": "2026-12-21",
-          "ticker": "JOB",
-          "name": "JOB",
+          "ticker": "JHI",
           "session": "AMC",
           "eps_act": null,
           "eps_est": null,
-          "market_cap": 19923216.84956169
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
         },
         {
           "date": "2026-12-21",
-          "ticker": "OPHI",
-          "name": "OPHI",
+          "ticker": "JOCM",
           "session": "AMC",
           "eps_act": null,
           "eps_est": null,
-          "market_cap": 15329596.438585281
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
         },
         {
           "date": "2026-12-21",
-          "ticker": "CNTY",
-          "name": "CNTY",
+          "ticker": "KCRD",
           "session": "AMC",
           "eps_act": null,
           "eps_est": null,
-          "market_cap": 14426195.28680253
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
         },
         {
           "date": "2026-12-21",
-          "ticker": "CLGN",
-          "name": "CLGN",
+          "ticker": "MWG",
           "session": "AMC",
           "eps_act": null,
           "eps_est": null,
-          "market_cap": 14270602.629368305
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "PDT",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "RTEZ",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "RTEZ",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "TCCO",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
+        },
+        {
+          "date": "2026-12-21",
+          "ticker": "VPLM",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
         },
         {
           "date": "2026-12-22",
-          "ticker": "PAYX",
-          "name": "PAYX",
-          "session": "BMO",
+          "ticker": "EPAC",
+          "session": "AMC",
           "eps_act": null,
-          "eps_est": null,
-          "market_cap": 39090214871.03705
+          "eps_est": 0.3502,
+          "rev_act": null,
+          "rev_est": 170217600,
+          "sort_rev": 170217600.0
         },
         {
           "date": "2026-12-22",
-          "ticker": "KBH",
-          "name": "KBH",
+          "ticker": "CRZY",
           "session": "AMC",
           "eps_act": null,
           "eps_est": null,
-          "market_cap": 2401343354.534973
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
         },
         {
           "date": "2026-12-22",
-          "ticker": "DRUG",
-          "name": "DRUG",
+          "ticker": "EFR",
           "session": "AMC",
           "eps_act": null,
           "eps_est": null,
-          "market_cap": 364378399.79377365
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
         },
         {
           "date": "2026-12-22",
           "ticker": "ENGN",
-          "name": "ENGN",
-          "session": "BMO",
+          "session": "AMC",
           "eps_act": null,
-          "eps_est": null,
-          "market_cap": 134032632.0
+          "eps_est": -0.472,
+          "rev_act": null,
+          "rev_est": 0,
+          "sort_rev": 0.0
         },
         {
           "date": "2026-12-22",
-          "ticker": "CTXR",
-          "name": "CTXR",
+          "ticker": "JHS",
           "session": "AMC",
           "eps_act": null,
           "eps_est": null,
-          "market_cap": 14585550.668773055
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
+        },
+        {
+          "date": "2026-12-22",
+          "ticker": "MBAI",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
         },
         {
           "date": "2026-12-23",
-          "ticker": "LMNR",
-          "name": "LMNR",
+          "ticker": "WS",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": 1.0197,
+          "rev_act": null,
+          "rev_est": 3030414500,
+          "sort_rev": 3030414500.0
+        },
+        {
+          "date": "2026-12-23",
+          "ticker": "MLEC",
+          "session": "BMO",
+          "eps_act": null,
+          "eps_est": null,
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
+        },
+        {
+          "date": "2026-12-23",
+          "ticker": "TRCK",
           "session": "AMC",
           "eps_act": null,
           "eps_est": null,
-          "market_cap": 169715579.29486942
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
+        },
+        {
+          "date": "2026-12-24",
+          "ticker": "AFB",
+          "session": "AMC",
+          "eps_act": null,
+          "eps_est": null,
+          "rev_act": null,
+          "rev_est": null,
+          "sort_rev": 0.0
         }
-      ],
-      "macro": [],
-      "splits": [],
-      "diag": "E:26 | M:0 | S:0"
+      ]
     }
   }
 }
