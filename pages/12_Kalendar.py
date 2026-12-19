@@ -1,40 +1,52 @@
-import streamlit as st
-import pandas as pd
-import yfinance as yf
-import requests
 import json
 import os
-import sys
-import re
 import random
+import re
 import subprocess
+import sys
 import urllib.request
 import xml.etree.ElementTree as ET
-from bs4 import BeautifulSoup
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
+import pandas as pd
+import requests
+import streamlit as st
+import yfinance as yf
+
 # --- INITIAL SETUP ---
-st.set_page_config(page_title="POKORNY TERMINAL | KALENDÁŘ", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(
+    page_title="POKORNY TERMINAL | KALENDÁŘ",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
 
 aktualni_slozka = os.path.dirname(os.path.abspath(__file__))
-hlavni_slozka = os.path.dirname(aktualni_slozka) if os.path.basename(aktualni_slozka) == "pages" else aktualni_slozka
-sys.path.append(hlavni_slozka)
+hlavni_slozka = (
+    os.path.dirname(aktualni_slozka)
+    if os.path.basename(aktualni_slozka) == "pages"
+    else aktualni_slozka
+)
+if hlavni_slozka not in sys.path:
+    sys.path.append(hlavni_slozka)
+
 WATCHLIST_FILE = os.path.join(hlavni_slozka, "watchlist.json")
 CALENDAR_CACHE_FILE = os.path.join(hlavni_slozka, "calendar_cache.json")
 
 import menu
+
 menu.vykresli_menu()
 
 USER_AGENTS = [
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:127.0) Gecko/20100101 Firefox/127.0"
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:127.0) Gecko/20100101 Firefox/127.0",
 ]
 
 # --- CSS (EARNINGS WHISPERS GRID + FOREX FACTORY MACRO) ---
-st.markdown("""
+st.markdown(
+    """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
@@ -166,15 +178,6 @@ st.markdown("""
     min-width: 0;
     flex: 1;
 }
-.cal-logo {
-    width: 24px;
-    height: 24px;
-    border-radius: 5px;
-    object-fit: contain;
-    background-color: #181B20;
-    border: 1px solid #272A30;
-    flex-shrink: 0;
-}
 .cal-logo-fallback {
     width: 24px;
     height: 24px;
@@ -203,6 +206,27 @@ st.markdown("""
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+.cal-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background-color: #181B20;
+    border: 1px solid #272A30;
+    color: #A1A1AA;
+    flex-shrink: 0;
+}
+.cal-badge-bmo {
+    color: #38BDF8;
+    border-color: rgba(56,189,248,0.35);
+    background-color: rgba(56,189,248,0.10);
+}
+.cal-badge-amc {
+    color: #C084FC;
+    border-color: rgba(192,132,252,0.35);
+    background-color: rgba(192,132,252,0.10);
 }
 .cal-right {
     display: flex;
@@ -248,7 +272,9 @@ st.markdown("""
 .cal-week-sub   { text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #71717A; }
 .cal-cache-meta { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: #71717A; text-align: right; margin-top: 4px; }
 </style>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 current_lang = st.session_state.get("lang", "CZ")
 
@@ -287,7 +313,7 @@ t = {
         "leg_low": "<b>Žlutá (Low):</b> Menší nebo lokální události a projevy.",
         "ai_btn": "AI souhrn týdne (jen ověřená data)",
         "ai_spin": "AI vyhodnocuje týden...",
-        "ai_no_key": "Chybí GROQ_API_KEY nebo vybraný model v Nastavení."
+        "ai_no_key": "Chybí GROQ_API_KEY nebo vybraný model v Nastavení.",
     },
     "EN": {
         "title": "CALENDAR",
@@ -323,17 +349,19 @@ t = {
         "leg_low": "<b>Yellow (Low):</b> Minor or local releases and speeches.",
         "ai_btn": "AI Week Summary (verified data only)",
         "ai_spin": "AI is summarizing the week...",
-        "ai_no_key": "Missing GROQ_API_KEY or model in Settings."
-    }
+        "ai_no_key": "Missing GROQ_API_KEY or model in Settings.",
+    },
 }
 _ = t.get(current_lang, t["CZ"])
 
+
 # --- PERSISTENT NIGHTLY MEMORY ---
-def get_nightly_cycle_id():
+def get_nightly_cycle_id() -> str:
     now_prg = datetime.now(ZoneInfo("Europe/Prague"))
     return (now_prg - timedelta(hours=2)).strftime("%Y-%m-%d")
 
-def load_calendar_memory():
+
+def load_calendar_memory() -> dict:
     if os.path.exists(CALENDAR_CACHE_FILE):
         try:
             with open(CALENDAR_CACHE_FILE, "r", encoding="utf-8") as f:
@@ -344,7 +372,8 @@ def load_calendar_memory():
             pass
     return {"weeks": {}}
 
-def save_calendar_memory(mem_dict, sync_git=False):
+
+def save_calendar_memory(mem_dict: dict, sync_git: bool = False) -> None:
     weeks = mem_dict.get("weeks", {})
     if len(weeks) > 8:
         keys = sorted(weeks.keys(), key=lambda k: weeks[k].get("updated_at", ""), reverse=True)
@@ -367,7 +396,8 @@ def save_calendar_memory(mem_dict, sync_git=False):
         except Exception:
             pass
 
-def load_watchlist_data():
+
+def load_watchlist_data() -> dict:
     if os.path.exists(WATCHLIST_FILE):
         try:
             with open(WATCHLIST_FILE, "r", encoding="utf-8") as f:
@@ -375,6 +405,7 @@ def load_watchlist_data():
         except Exception:
             pass
     return {"portfolio": [], "watchlist": [], "settings": {}}
+
 
 app_data = load_watchlist_data()
 portfolio_tickers = [str(x).upper().strip() for x in app_data.get("portfolio", []) if x]
@@ -399,10 +430,12 @@ EN_WD = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SU
 CZ_M = ["", "LED", "ÚNO", "BŘE", "DUB", "KVĚ", "ČVN", "ČVC", "SRP", "ZÁŘ", "ŘÍJ", "LIS", "PRO"]
 EN_M = ["", "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 
-def fmt_day(d_obj):
+
+def fmt_day(d_obj) -> str:
     if current_lang == "CZ":
         return f"{CZ_WD[d_obj.weekday()]}, {d_obj.day}. {CZ_M[d_obj.month]}"
     return f"{EN_WD[d_obj.weekday()]}, {EN_M[d_obj.month]} {d_obj.day}"
+
 
 def to_float(v):
     if v is None or pd.isna(v):
@@ -415,7 +448,8 @@ def to_float(v):
     except Exception:
         return None
 
-def find_col(df, names):
+
+def find_col(df: pd.DataFrame, names: list[str]):
     low_map = {str(c).lower().strip(): c for c in df.columns}
     for n in names:
         if n in low_map:
@@ -425,11 +459,12 @@ def find_col(df, names):
             return orig
     return None
 
-def detect_session(raw_dt, raw_timing=""):
-    t = str(raw_timing or "").lower()
-    if any(k in t for k in ("bmo", "pre", "before")):
+
+def detect_session(raw_dt, raw_timing: str = "") -> str:
+    t_str = str(raw_timing or "").lower()
+    if any(k in t_str for k in ("bmo", "pre", "before")):
         return "BMO"
-    if any(k in t for k in ("amc", "after")):
+    if any(k in t_str for k in ("amc", "after")):
         return "AMC"
     try:
         if isinstance(raw_dt, (int, float)) and not isinstance(raw_dt, bool):
@@ -447,7 +482,8 @@ def detect_session(raw_dt, raw_timing=""):
     except Exception:
         return "AMC"
 
-def extract_date_in_week(val, mon_str, sun_str):
+
+def extract_date_in_week(val, mon_str: str, sun_str: str):
     if val is None or pd.isna(val):
         return None
     try:
@@ -467,25 +503,36 @@ def extract_date_in_week(val, mon_str, sun_str):
     except Exception:
         return None
 
-def nasdaq_headers():
+
+def nasdaq_headers() -> dict:
     return {
         "User-Agent": random.choice(USER_AGENTS),
         "Accept": "application/json, text/plain, */*",
         "Origin": "https://www.nasdaq.com",
-        "Referer": "https://www.nasdaq.com/"
+        "Referer": "https://www.nasdaq.com/",
     }
 
-# --- STRICT DATA FETCHERS (NO FAKE FALLBACKS) ---
-def fetch_earnings_week(mon_str, sun_str, user_tickers):
+
+def _is_otc_junk(tkr: str, user_set: set[str]) -> bool:
+    if tkr in user_set:
+        return False
+    if len(tkr) == 5 and tkr.isalpha() and tkr[-1] in ("F", "Y"):
+        return True
+    return False
+
+
+# --- STRICT DATA FETCHERS ---
+def fetch_earnings_week(mon_str: str, sun_str: str, user_tickers: list[str]) -> list[dict]:
     mon_dt = datetime.strptime(mon_str, "%Y-%m-%d").date()
     days = [(mon_dt + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7)]
-    by_tkr = {}
+    user_set = set(user_tickers or [])
+    by_tkr: dict[str, dict] = {}
 
-    # 1. yfinance Calendars
+    # 1. yfinance Calendars (jen nejaktivnější tituly)
     try:
         if hasattr(yf, "Calendars"):
             cal = yf.Calendars(start=mon_str, end=sun_str)
-            df = cal.get_earnings_calendar(limit=500, filter_most_active=False)
+            df = cal.get_earnings_calendar(limit=250, filter_most_active=True)
             if df is not None and not df.empty:
                 c_sym = find_col(df, ["symbol", "ticker"])
                 c_name = find_col(df, ["companyshortname", "shortname", "longname"])
@@ -500,7 +547,7 @@ def fetch_earnings_week(mon_str, sun_str, user_tickers):
                     if not d_iso:
                         continue
                     tkr = str(row[c_sym] if c_sym else idx_r).strip().upper()
-                    if not re.fullmatch(r"[A-Z0-9.\-]{1,8}", tkr):
+                    if not re.fullmatch(r"[A-Z0-9.\-]{1,8}", tkr) or _is_otc_junk(tkr, user_set):
                         continue
                     by_tkr[tkr] = {
                         "date": d_iso,
@@ -509,31 +556,37 @@ def fetch_earnings_week(mon_str, sun_str, user_tickers):
                         "session": detect_session(raw_dt, row[c_tim] if c_tim else ""),
                         "eps_act": to_float(row[c_eps_a]) if c_eps_a else None,
                         "eps_est": to_float(row[c_eps_e]) if c_eps_e else None,
-                        "market_cap": to_float(row[c_mcap]) if c_mcap else 0.0
+                        "market_cap": to_float(row[c_mcap]) if c_mcap else 0.0,
                     }
     except Exception:
         pass
 
     # 2. Nasdaq Earnings API
-    def _one_nasdaq_day(d_s):
+    def _one_nasdaq_day(d_s: str) -> list[dict]:
         res = []
         try:
-            r = requests.get(f"https://api.nasdaq.com/api/calendar/earnings?date={d_s}", headers=nasdaq_headers(), timeout=7)
+            r = requests.get(
+                f"https://api.nasdaq.com/api/calendar/earnings?date={d_s}",
+                headers=nasdaq_headers(),
+                timeout=7,
+            )
             if r.status_code == 200:
                 rows = (r.json().get("data") or {}).get("rows") or []
                 for row in rows:
                     tkr = str(row.get("symbol") or "").strip().upper()
-                    if not re.fullmatch(r"[A-Z0-9.\-]{1,8}", tkr):
+                    if not re.fullmatch(r"[A-Z0-9.\-]{1,8}", tkr) or _is_otc_junk(tkr, user_set):
                         continue
-                    res.append({
-                        "date": d_s,
-                        "ticker": tkr,
-                        "name": str(row.get("name") or tkr).strip(),
-                        "session": detect_session(d_s, row.get("time") or ""),
-                        "eps_act": to_float(row.get("eps")),
-                        "eps_est": to_float(row.get("epsForecast")),
-                        "market_cap": to_float(row.get("marketCap")) or 0.0
-                    })
+                    res.append(
+                        {
+                            "date": d_s,
+                            "ticker": tkr,
+                            "name": str(row.get("name") or tkr).strip(),
+                            "session": detect_session(d_s, row.get("time") or ""),
+                            "eps_act": to_float(row.get("eps")),
+                            "eps_est": to_float(row.get("epsForecast")),
+                            "market_cap": to_float(row.get("marketCap")) or 0.0,
+                        }
+                    )
         except Exception:
             pass
         return res
@@ -545,8 +598,8 @@ def fetch_earnings_week(mon_str, sun_str, user_tickers):
                 if tkr not in by_tkr:
                     by_tkr[tkr] = item
 
-    # 3. User Portfolio & Watchlist exact dates
-    def _one_user_tkr(tkr):
+    # 3. User Portfolio & Watchlist (nejvyšší priorita)
+    def _one_user_tkr(tkr: str) -> list[dict]:
         out = []
         try:
             ed = yf.Ticker(tkr).get_earnings_dates(limit=6)
@@ -556,15 +609,17 @@ def fetch_earnings_week(mon_str, sun_str, user_tickers):
                 for dt_i, r_i in ed.iterrows():
                     d_s = dt_i.strftime("%Y-%m-%d")
                     if mon_str <= d_s <= sun_str:
-                        out.append({
-                            "date": d_s,
-                            "ticker": tkr,
-                            "name": tkr,
-                            "session": detect_session(dt_i, ""),
-                            "eps_act": to_float(r_i.get("Reported EPS")),
-                            "eps_est": to_float(r_i.get("EPS Estimate")),
-                            "market_cap": 1e12
-                        })
+                        out.append(
+                            {
+                                "date": d_s,
+                                "ticker": tkr,
+                                "name": tkr,
+                                "session": detect_session(dt_i, ""),
+                                "eps_act": to_float(r_i.get("Reported EPS")),
+                                "eps_est": to_float(r_i.get("EPS Estimate")),
+                                "market_cap": 1e13,
+                            }
+                        )
         except Exception:
             pass
         return out
@@ -579,12 +634,12 @@ def fetch_earnings_week(mon_str, sun_str, user_tickers):
     items.sort(key=lambda x: (x["date"], -(x.get("market_cap") or 0.0), x["ticker"]))
     return items
 
-def fetch_macro_week(mon_str, sun_str):
+
+def fetch_macro_week(mon_str: str, sun_str: str) -> list[dict]:
     events = []
-    # Forex Factory XML (thisweek / nextweek)
     urls = [
         "https://nfs.faireconomy.media/ff_calendar_thisweek.xml",
-        "https://nfs.faireconomy.media/ff_calendar_nextweek.xml"
+        "https://nfs.faireconomy.media/ff_calendar_nextweek.xml",
     ]
     for u in urls:
         try:
@@ -607,20 +662,21 @@ def fetch_macro_week(mon_str, sun_str):
                 act = (ev.findtext("actual") or "").strip()
                 fcst = (ev.findtext("forecast") or "").strip()
                 prev = (ev.findtext("previous") or "").strip()
-                events.append({
-                    "date": d_iso,
-                    "time": (ev.findtext("time") or "").strip(),
-                    "ccy": (ev.findtext("country") or "").strip().upper(),
-                    "event": title,
-                    "impact": imp,
-                    "actual": "" if act in ("", "N/A", "-") else act,
-                    "forecast": "" if fcst in ("", "N/A", "-") else fcst,
-                    "previous": "" if prev in ("", "N/A", "-") else prev
-                })
+                events.append(
+                    {
+                        "date": d_iso,
+                        "time": (ev.findtext("time") or "").strip(),
+                        "ccy": (ev.findtext("country") or "").strip().upper(),
+                        "event": title,
+                        "impact": imp,
+                        "actual": "" if act in ("", "N/A", "-") else act,
+                        "forecast": "" if fcst in ("", "N/A", "-") else fcst,
+                        "previous": "" if prev in ("", "N/A", "-") else prev,
+                    }
+                )
         except Exception:
             pass
 
-    # Deduplicate
     seen = set()
     uniq = []
     for e in events:
@@ -630,28 +686,36 @@ def fetch_macro_week(mon_str, sun_str):
             uniq.append(e)
     return uniq
 
-def fetch_splits_week(mon_str, sun_str):
+
+def fetch_splits_week(mon_str: str, sun_str: str) -> list[dict]:
     out = []
     try:
-        r = requests.get("https://api.nasdaq.com/api/calendar/splits", headers=nasdaq_headers(), timeout=7)
+        r = requests.get(
+            "https://api.nasdaq.com/api/calendar/splits",
+            headers=nasdaq_headers(),
+            timeout=7,
+        )
         if r.status_code == 200:
             rows = (r.json().get("data") or {}).get("rows") or []
             for row in rows:
                 d_iso = extract_date_in_week(row.get("executionDate") or row.get("payableDate"), mon_str, sun_str)
                 if not d_iso:
                     continue
-                out.append({
-                    "date": d_iso,
-                    "ticker": str(row.get("symbol") or "").strip().upper(),
-                    "name": str(row.get("name") or "").strip(),
-                    "ratio": str(row.get("ratio") or "—").strip()
-                })
+                out.append(
+                    {
+                        "date": d_iso,
+                        "ticker": str(row.get("symbol") or "").strip().upper(),
+                        "name": str(row.get("name") or "").strip(),
+                        "ratio": str(row.get("ratio") or "—").strip(),
+                    }
+                )
     except Exception:
         pass
     out.sort(key=lambda x: (x["date"], x["ticker"]))
     return out
 
-def get_week_bundle(mon_str, sun_str, user_tickers, force_refresh=False):
+
+def get_week_bundle(mon_str: str, sun_str: str, user_tickers: list[str], force_refresh: bool = False) -> dict:
     week_key = f"{mon_str}_{sun_str}"
     cycle_id = get_nightly_cycle_id()
     mem = load_calendar_memory()
@@ -669,29 +733,42 @@ def get_week_bundle(mon_str, sun_str, user_tickers, force_refresh=False):
             "updated_at": datetime.now(ZoneInfo("Europe/Prague")).strftime("%d.%m.%Y %H:%M"),
             "earnings": fe.result(),
             "macro": fm.result(),
-            "splits": fs.result()
+            "splits": fs.result(),
         }
     mem.setdefault("weeks", {})[week_key] = bundle
     save_calendar_memory(mem, sync_git=force_refresh)
     return bundle
 
-def call_llm_simple(prompt_txt):
+
+def call_llm_simple(prompt_txt: str):
     if not api_key or not selected_model:
         return None
-    url = "https://api.groq.com/openai/v1/chat/completions" if model_provider == "Groq" else "https://api.openai.com/v1/chat/completions"
-    payload = json.dumps({
-        "model": selected_model,
-        "messages": [{"role": "user", "content": prompt_txt}],
-        "temperature": 0.15,
-        "max_tokens": 800
-    }).encode("utf-8")
+    url = (
+        "https://api.groq.com/openai/v1/chat/completions"
+        if model_provider == "Groq"
+        else "https://api.openai.com/v1/chat/completions"
+    )
+    payload = json.dumps(
+        {
+            "model": selected_model,
+            "messages": [{"role": "user", "content": prompt_txt}],
+            "temperature": 0.15,
+            "max_tokens": 800,
+        }
+    ).encode("utf-8")
     req = urllib.request.Request(
-        url, data=payload,
-        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json", "User-Agent": random.choice(USER_AGENTS)},
-        method="POST"
+        url,
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "User-Agent": random.choice(USER_AGENTS),
+        },
+        method="POST",
     )
     with urllib.request.urlopen(req, timeout=25) as resp:
         return json.loads(resp.read().decode("utf-8"))["choices"][0]["message"]["content"]
+
 
 force_reload = False
 with c_top_r:
@@ -707,7 +784,14 @@ sel_sun = sel_mon + timedelta(days=6)
 mon_str = sel_mon.strftime("%Y-%m-%d")
 sun_str = sel_sun.strftime("%Y-%m-%d")
 
-week_title = _["this_w"] if st.session_state.cal_week_offset == 0 else (_["prev_w_lbl"] if st.session_state.cal_week_offset == -1 else (_["next_w_lbl"] if st.session_state.cal_week_offset == 1 else f"{sel_mon.day}.{sel_mon.month}. – {sel_sun.day}.{sel_sun.month}.{sel_sun.year}"))
+if st.session_state.cal_week_offset == 0:
+    week_title = _["this_w"]
+elif st.session_state.cal_week_offset == -1:
+    week_title = _["prev_w_lbl"]
+elif st.session_state.cal_week_offset == 1:
+    week_title = _["next_w_lbl"]
+else:
+    week_title = f"{sel_mon.day}.{sel_mon.month}. – {sel_sun.day}.{sel_sun.month}.{sel_sun.year}"
 
 n1, n2, n3, n4 = st.columns([1.2, 2.4, 1.2, 0.8])
 with n1:
@@ -715,7 +799,11 @@ with n1:
         st.session_state.cal_week_offset -= 1
         st.rerun()
 with n2:
-    st.markdown(f'<div class="cal-week-title">{week_title}</div><div class="cal-week-sub">{sel_mon.strftime("%d.%m.%Y")} – {sel_sun.strftime("%d.%m.%Y")}</div>', unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="cal-week-title">{week_title}</div>'
+        f'<div class="cal-week-sub">{sel_mon.strftime("%d.%m.%Y")} – {sel_sun.strftime("%d.%m.%Y")}</div>',
+        unsafe_allow_html=True,
+    )
 with n3:
     if st.button(_["next_w"], use_container_width=True):
         st.session_state.cal_week_offset += 1
@@ -728,17 +816,30 @@ with n4:
 with st.spinner(_["loading"]):
     week_data = get_week_bundle(mon_str, sun_str, all_user_tickers, force_refresh=force_reload)
 
-st.markdown(f'<div class="cal-cache-meta">{_["cache_lbl"].format(ts=week_data.get("updated_at", ""))}</div>', unsafe_allow_html=True)
+st.markdown(
+    f'<div class="cal-cache-meta">{_["cache_lbl"].format(ts=week_data.get("updated_at", ""))}</div>',
+    unsafe_allow_html=True,
+)
 st.markdown("---")
 
 # --- TABS (NO IPO) ---
 tab_earn, tab_macro, tab_splits = st.tabs([_["tab_earn"], _["tab_macro"], _["tab_splits"]])
 
-# --- TAB 1: EARNINGS (WHISPERS GRID + LIST) ---
+# --- TAB 1: EARNINGS ---
 with tab_earn:
     fc1, fc2, fc3 = st.columns([1.8, 1.2, 1.5])
-    scope = fc1.radio("SCOPE", [_["scope_all"], _["scope_port"], _["scope_wl"]], horizontal=True, label_visibility="collapsed")
-    view_mode = fc2.radio("VIEW", [_["view_grid"], _["view_list"]], horizontal=True, label_visibility="collapsed")
+    scope = fc1.radio(
+        "SCOPE",
+        [_["scope_all"], _["scope_port"], _["scope_wl"]],
+        horizontal=True,
+        label_visibility="collapsed",
+    )
+    view_mode = fc2.radio(
+        "VIEW",
+        [_["view_grid"], _["view_list"]],
+        horizontal=True,
+        label_visibility="collapsed",
+    )
     q_e = fc3.text_input("QE", placeholder=_["search_ph"], label_visibility="collapsed").strip().lower()
 
     earn_rows = []
@@ -763,7 +864,7 @@ with tab_earn:
             bmo_items = [x for x in day_items if x.get("session") == "BMO"][:10]
             amc_items = [x for x in day_items if x.get("session") != "BMO"][:10]
 
-            def _cards_html(lst):
+            def _cards_html(lst: list[dict]) -> str:
                 out_h = []
                 for x in lst:
                     tk = x["ticker"]
@@ -780,7 +881,7 @@ with tab_earn:
                         f'<div class="ew-tkr">{tk}</div>'
                         f'<div class="ew-nm">{x["name"]}</div>'
                         f'{f"<div class=\'ew-eps\'>{eps_txt}</div>" if eps_txt else ""}'
-                        f'</div>'
+                        f"</div>"
                     )
                 return "".join(out_h)
 
@@ -790,12 +891,12 @@ with tab_earn:
                 f'<div class="ew-sessions">'
                 f'<div class="ew-sess"><div class="ew-sess-lbl">{_["bmo"]}</div>{_cards_html(bmo_items)}</div>'
                 f'<div class="ew-sess"><div class="ew-sess-lbl">{_["amc"]}</div>{_cards_html(amc_items)}</div>'
-                f'</div></div>'
+                f"</div></div>"
             )
-        cols_html.append('</div>')
+        cols_html.append("</div>")
         st.markdown("".join(cols_html), unsafe_allow_html=True)
     else:
-        by_d = {}
+        by_d: dict[str, list[dict]] = {}
         for x in earn_rows:
             by_d.setdefault(x["date"], []).append(x)
         for d_iso in sorted(by_d.keys()):
@@ -806,13 +907,17 @@ with tab_earn:
                 tk = x["ticker"]
                 sess_lbl = _["bmo"] if x.get("session") == "BMO" else _["amc"]
                 s_cls = "cal-badge-bmo" if x.get("session") == "BMO" else "cal-badge-amc"
-                eps_s = f'EPS {x["eps_act"]:.2f}' if x.get("eps_act") is not None else (f'Est {x["eps_est"]:.2f}' if x.get("eps_est") is not None else "")
+                eps_s = (
+                    f'EPS {x["eps_act"]:.2f}'
+                    if x.get("eps_act") is not None
+                    else (f'Est {x["eps_est"]:.2f}' if x.get("eps_est") is not None else "")
+                )
                 rows.append(
                     f'<div class="cal-row">'
                     f'<div class="cal-left"><span class="cal-ticker">{tk}</span><span class="cal-name">{x["name"]}</span><span class="cal-badge {s_cls}">{sess_lbl}</span></div>'
                     f'<div class="cal-right"><span>{eps_s}</span></div></div>'
                 )
-            rows.append('</div>')
+            rows.append("</div>")
             st.markdown("".join(rows), unsafe_allow_html=True)
 
 # --- TAB 2: MACRO ---
@@ -822,11 +927,16 @@ with tab_macro:
         f'<div class="cal-legend-item"><span class="cal-dot-high"></span><span>{_["leg_high"]}</span></div>'
         f'<div class="cal-legend-item"><span class="cal-dot-med"></span><span>{_["leg_med"]}</span></div>'
         f'<div class="cal-legend-item"><span class="cal-dot-low"></span><span>{_["leg_low"]}</span></div>'
-        f'</div>',
-        unsafe_allow_html=True
+        f"</div>",
+        unsafe_allow_html=True,
     )
     mc1, mc2 = st.columns([2.2, 1.6])
-    imp_f = mc1.radio("IMP", [_["imp_all"], _["imp_med"], _["imp_high"]], horizontal=True, label_visibility="collapsed")
+    imp_f = mc1.radio(
+        "IMP",
+        [_["imp_all"], _["imp_med"], _["imp_high"]],
+        horizontal=True,
+        label_visibility="collapsed",
+    )
     q_m = mc2.text_input("QM", placeholder=_["search_ph"], label_visibility="collapsed").strip().lower()
 
     mac_rows = []
@@ -843,7 +953,7 @@ with tab_macro:
     if not mac_rows:
         st.info(_["empty_macro"])
     else:
-        by_d = {}
+        by_d: dict[str, list[dict]] = {}
         for ev in mac_rows:
             by_d.setdefault(ev["date"], []).append(ev)
         for d_iso in sorted(by_d.keys()):
@@ -851,16 +961,20 @@ with tab_macro:
             st.markdown(f'<div class="cal-day-hdr">{fmt_day(d_obj)}</div>', unsafe_allow_html=True)
             rows = ['<div class="cal-group-box">']
             for ev in by_d[d_iso]:
-                dot = "cal-dot-high" if ev["impact"] == "HIGH" else ("cal-dot-med" if ev["impact"] == "MEDIUM" else "cal-dot-low")
+                dot = (
+                    "cal-dot-high"
+                    if ev["impact"] == "HIGH"
+                    else ("cal-dot-med" if ev["impact"] == "MEDIUM" else "cal-dot-low")
+                )
                 fcst = f'Fcst {ev["forecast"]}' if ev.get("forecast") else ""
                 prev = f'Prev {ev["previous"]}' if ev.get("previous") else ""
                 rows.append(
                     f'<div class="cal-row">'
                     f'<div class="cal-left"><span class="{dot}"></span><span class="cal-ccy">{ev.get("ccy","")}</span><span class="cal-name">{ev["event"]}</span></div>'
                     f'<div class="cal-right"><span class="cal-mac-time">{ev.get("time","")}</span><span class="cal-mac-act">{ev.get("actual","")}</span><span class="cal-mac-fcst">{fcst}</span><span class="cal-mac-prev">{prev}</span></div>'
-                    f'</div>'
+                    f"</div>"
                 )
-            rows.append('</div>')
+            rows.append("</div>")
             st.markdown("".join(rows), unsafe_allow_html=True)
 
 # --- TAB 3: SPLITS ---
@@ -869,7 +983,7 @@ with tab_splits:
     if not sp_rows:
         st.info(_["empty_splits"])
     else:
-        by_d = {}
+        by_d: dict[str, list[dict]] = {}
         for sp in sp_rows:
             by_d.setdefault(sp["date"], []).append(sp)
         for d_iso in sorted(by_d.keys()):
@@ -882,7 +996,7 @@ with tab_splits:
                     f'<div class="cal-left"><div class="cal-logo-fallback">{sp["ticker"][:3]}</div><span class="cal-ticker">{sp["ticker"]}</span><span class="cal-name">{sp["name"]}</span></div>'
                     f'<div class="cal-right"><span>{sp["ratio"]}</span></div></div>'
                 )
-            rows.append('</div>')
+            rows.append("</div>")
             st.markdown("".join(rows), unsafe_allow_html=True)
 
 # --- AI SUMMARY ---
@@ -892,12 +1006,17 @@ if st.button(_["ai_btn"], use_container_width=True):
         st.warning(_["ai_no_key"])
     else:
         with st.spinner(_["ai_spin"]):
-            ctx = json.dumps({
-                "week": f"{mon_str}..{sun_str}",
-                "earnings_watchlist": [e for e in week_data.get("earnings", []) if e["ticker"] in all_user_tickers],
-                "earnings_top": week_data.get("earnings", [])[:20],
-                "macro_high": [m for m in week_data.get("macro", []) if m["impact"] == "HIGH"][:20]
-            }, ensure_ascii=False)
+            ctx = json.dumps(
+                {
+                    "week": f"{mon_str}..{sun_str}",
+                    "earnings_watchlist": [
+                        e for e in week_data.get("earnings", []) if e["ticker"] in all_user_tickers
+                    ],
+                    "earnings_top": week_data.get("earnings", [])[:20],
+                    "macro_high": [m for m in week_data.get("macro", []) if m["impact"] == "HIGH"][:20],
+                },
+                ensure_ascii=False,
+            )
             prompt = f"Shrň POUZE ověřená data z JSONu pro týden {mon_str}..{sun_str}. Nic si nevymýšlej.\n{ctx}"
             try:
                 res = call_llm_simple(prompt)
