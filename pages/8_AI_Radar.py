@@ -45,7 +45,7 @@ def get_headers(is_html=False):
 # --- EDITORIAL DARK CSS ---
 st.markdown("""
 <style>
-@import url('[https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap)');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 .stApp { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
 
@@ -455,7 +455,7 @@ def save_archive(archive_list, commit_msg="AI Radar: Aktualizace archivu"):
             token = st.secrets["GITHUB_TOKEN"]
             owner = st.secrets["GITHUB_OWNER"]
             repo = st.secrets["GITHUB_REPO"]
-            remote_url = f"https://{owner}:{token}@[github.com/](https://github.com/){owner}/{repo}.git"
+            remote_url = f"https://{owner}:{token}@github.com/{owner}/{repo}.git"
             subprocess.run(["git", "config", "--global", "user.email", "bot@pokornyterminal.cz"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             subprocess.run(["git", "config", "--global", "user.name", "Terminal Bot"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             subprocess.run(["git", "pull", "--rebase", remote_url, "main"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -503,7 +503,7 @@ for key, default in [
 def get_groq_available_models(api_klic):
     try:
         req = urllib.request.Request(
-            "[https://api.groq.com/openai/v1/models](https://api.groq.com/openai/v1/models)",
+            "https://api.groq.com/openai/v1/models",
             headers={"Authorization": f"Bearer {api_klic}", "User-Agent": random.choice(USER_AGENTS)}
         )
         with urllib.request.urlopen(req, timeout=10) as resp:
@@ -559,7 +559,6 @@ def parse_llm_json(raw_text):
         except Exception:
             pass
 
-    # Fallback pro uříznutý JSON (doplnění uzavření posledního stringu a objektu)
     for cand in candidates:
         for suffix in ['"', '"}', '"\n}', '"}}']:
             try:
@@ -569,7 +568,6 @@ def parse_llm_json(raw_text):
             except Exception:
                 continue
 
-    # Poslední záchrana: regex extrakce klíčových polí, pokud model rozbil uvozovky
     fallback = {}
     for key in ("titulek", "hlavni_nadpis", "preklad_shrnuti", "kategorie", "rezim", "hlavni_ticker", "co_se_stalo", "proc_to_hybe_trhem", "na_co_se_zamerit"):
         m = re.search(rf'"{key}"\s*:\s*"([^"]*)', cleaned)
@@ -588,7 +586,7 @@ def parse_llm_json(raw_text):
     raise ValueError(f"Neplatný JSON z AI enginu: {cleaned[:260]}")
 
 def call_llm_api(messages, api_klic, provider, model_name, temperature=0.15, timeout=30, max_tokens=1400, json_mode=False):
-    url = "[https://api.groq.com/openai/v1/chat/completions](https://api.groq.com/openai/v1/chat/completions)" if provider == "Groq" else "[https://api.openai.com/v1/chat/completions](https://api.openai.com/v1/chat/completions)"
+    url = "https://api.groq.com/openai/v1/chat/completions" if provider == "Groq" else "https://api.openai.com/v1/chat/completions"
     models_to_try = [model_name]
     if provider == "Groq":
         for m in get_groq_available_models(api_klic):
@@ -648,24 +646,24 @@ def call_llm_api(messages, api_klic, provider, model_name, temperature=0.15, tim
 
 # --- MULTI-SOURCE REAL-TIME NEWS ENGINE (STRICT MARKET FILTERING) ---
 WIRE_FEEDS = [
-    ("CNBC Top News", "[https://www.cnbc.com/id/100003114/device/rss/rss.html](https://www.cnbc.com/id/100003114/device/rss/rss.html)", "MARKET"),
-    ("CNBC Finance", "[https://www.cnbc.com/id/10000664/device/rss/rss.html](https://www.cnbc.com/id/10000664/device/rss/rss.html)", "EQUITIES"),
-    ("CNBC Economy", "[https://www.cnbc.com/id/20910258/device/rss/rss.html](https://www.cnbc.com/id/20910258/device/rss/rss.html)", "MACRO"),
-    ("CNBC Earnings", "[https://www.cnbc.com/id/15839135/device/rss/rss.html](https://www.cnbc.com/id/15839135/device/rss/rss.html)", "EQUITIES"),
-    ("CNBC Investing", "[https://www.cnbc.com/id/15839069/device/rss/rss.html](https://www.cnbc.com/id/15839069/device/rss/rss.html)", "MARKET"),
-    ("CNBC Tech", "[https://www.cnbc.com/id/19854910/device/rss/rss.html](https://www.cnbc.com/id/19854910/device/rss/rss.html)", "EQUITIES"),
-    ("CNBC World", "[https://www.cnbc.com/id/100727362/device/rss/rss.html](https://www.cnbc.com/id/100727362/device/rss/rss.html)", "TRADE"),
-    ("CNBC Energy", "[https://www.cnbc.com/id/19836768/device/rss/rss.html](https://www.cnbc.com/id/19836768/device/rss/rss.html)", "COMMODITIES"),
-    ("WSJ Markets", "[https://feeds.a.dj.com/rss/RSSMarketsMain.xml](https://feeds.a.dj.com/rss/RSSMarketsMain.xml)", "MARKET"),
-    ("WSJ Business", "[https://feeds.a.dj.com/rss/WSJcomUSBusiness.xml](https://feeds.a.dj.com/rss/WSJcomUSBusiness.xml)", "EQUITIES"),
-    ("MarketWatch", "[https://feeds.marketwatch.com/marketwatch/topstories/](https://feeds.marketwatch.com/marketwatch/topstories/)", "MARKET"),
-    ("MarketWatch Bulletins", "[https://feeds.marketwatch.com/marketwatch/realtimeheadlines/](https://feeds.marketwatch.com/marketwatch/realtimeheadlines/)", "MARKET"),
-    ("Seeking Alpha", "[https://seekingalpha.com/market_currents.xml](https://seekingalpha.com/market_currents.xml)", "EQUITIES"),
-    ("Investing.com Stocks", "[https://www.investing.com/rss/news_25.rss](https://www.investing.com/rss/news_25.rss)", "EQUITIES"),
-    ("Investing.com Economy", "[https://www.investing.com/rss/news_14.rss](https://www.investing.com/rss/news_14.rss)", "MACRO"),
-    ("Investing.com Commodities", "[https://www.investing.com/rss/news_11.rss](https://www.investing.com/rss/news_11.rss)", "COMMODITIES"),
-    ("Yahoo Finance", "[https://finance.yahoo.com/news/rssindex](https://finance.yahoo.com/news/rssindex)", "MARKET"),
-    ("Reuters / Bloomberg Wire", "[https://news.google.com/rss/search?q=(site:reuters.com+OR+site:bloomberg.com)+(stocks+OR+Fed+OR+tariffs+OR+oil+OR+gold)+when:2d&hl=en-US&gl=US&ceid=US:en](https://news.google.com/rss/search?q=(site:reuters.com+OR+site:bloomberg.com)+(stocks+OR+Fed+OR+tariffs+OR+oil+OR+gold)+when:2d&hl=en-US&gl=US&ceid=US:en)", "MARKET")
+    ("CNBC Top News", "https://www.cnbc.com/id/100003114/device/rss/rss.html", "MARKET"),
+    ("CNBC Finance", "https://www.cnbc.com/id/10000664/device/rss/rss.html", "EQUITIES"),
+    ("CNBC Economy", "https://www.cnbc.com/id/20910258/device/rss/rss.html", "MACRO"),
+    ("CNBC Earnings", "https://www.cnbc.com/id/15839135/device/rss/rss.html", "EQUITIES"),
+    ("CNBC Investing", "https://www.cnbc.com/id/15839069/device/rss/rss.html", "MARKET"),
+    ("CNBC Tech", "https://www.cnbc.com/id/19854910/device/rss/rss.html", "EQUITIES"),
+    ("CNBC World", "https://www.cnbc.com/id/100727362/device/rss/rss.html", "TRADE"),
+    ("CNBC Energy", "https://www.cnbc.com/id/19836768/device/rss/rss.html", "COMMODITIES"),
+    ("WSJ Markets", "https://feeds.a.dj.com/rss/RSSMarketsMain.xml", "MARKET"),
+    ("WSJ Business", "https://feeds.a.dj.com/rss/WSJcomUSBusiness.xml", "EQUITIES"),
+    ("MarketWatch", "https://feeds.marketwatch.com/marketwatch/topstories/", "MARKET"),
+    ("MarketWatch Bulletins", "https://feeds.marketwatch.com/marketwatch/realtimeheadlines/", "MARKET"),
+    ("Seeking Alpha", "https://seekingalpha.com/market_currents.xml", "EQUITIES"),
+    ("Investing.com Stocks", "https://www.investing.com/rss/news_25.rss", "EQUITIES"),
+    ("Investing.com Economy", "https://www.investing.com/rss/news_14.rss", "MACRO"),
+    ("Investing.com Commodities", "https://www.investing.com/rss/news_11.rss", "COMMODITIES"),
+    ("Yahoo Finance", "https://finance.yahoo.com/news/rssindex", "MARKET"),
+    ("Reuters / Bloomberg Wire", "https://news.google.com/rss/search?q=(site:reuters.com+OR+site:bloomberg.com)+(stocks+OR+Fed+OR+tariffs+OR+oil+OR+gold)+when:2d&hl=en-US&gl=US&ceid=US:en", "MARKET")
 ]
 
 BLOCKED_URL_SECTIONS = (
@@ -731,7 +729,7 @@ def format_timestamp(dt_utc, lang="CZ"):
 def clean_html_text(raw_html):
     if not raw_html:
         return ""
-    soup = BeautifulSoup(raw_html, "lxml")
+    soup = BeautifulSoup(raw_html, "html.parser")
     return re.sub(r"\s+", " ", soup.get_text(" ", strip=True)).strip()
 
 def is_market_relevant_article(title, summary, link, matched_ticker=None):
@@ -767,8 +765,8 @@ def classify_topic_key(title_lower, default_key):
 def parse_single_rss(source_name, url, default_key, matched_ticker=None, max_items=25):
     items_out = []
     try:
-        resp = requests.get(url, headers=get_headers(is_html=False), timeout=7)
-        if resp.status_code != 200:
+        resp = requests.get(url, headers=get_headers(is_html=False), timeout=10)
+        if resp.status_code != 200 or not resp.content:
             return []
         root = ET.fromstring(resp.content)
         for item in root.findall(".//item")[:max_items]:
@@ -849,13 +847,13 @@ def resolve_ticker_company_name(sym):
 @st.cache_data(ttl=300, show_spinner=False)
 def fetch_ticker_specific_news(sym, company_name=None):
     tasks = [
-        (f"Yahoo ({sym})", f"[https://feeds.finance.yahoo.com/rss/2.0/headline?s=](https://feeds.finance.yahoo.com/rss/2.0/headline?s=){sym}®ion=US&lang=en-US", "EQUITIES", sym)
+        (f"Yahoo ({sym})", f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={sym}®ion=US&lang=en-US", "EQUITIES", sym)
     ]
     if company_name and company_name.upper() != sym.upper():
         q_gn = requests.utils.quote(f'("{company_name}" OR "{sym} stock") when:7d')
     else:
         q_gn = requests.utils.quote(f'"{sym}" (stock OR shares OR earnings) when:7d')
-    tasks.append((f"News ({sym})", f"[https://news.google.com/rss/search?q=](https://news.google.com/rss/search?q=){q_gn}&hl=en-US&gl=US&ceid=US:en", "EQUITIES", sym))
+    tasks.append((f"News ({sym})", f"https://news.google.com/rss/search?q={q_gn}&hl=en-US&gl=US&ceid=US:en", "EQUITIES", sym))
 
     raw_tkr = []
     with ThreadPoolExecutor(max_workers=4) as ex:
@@ -872,14 +870,23 @@ def fetch_live_wire_feed(user_tickers_tuple):
         tasks.append((src_name, url, tkey, None))
 
     for tkr in list(user_tickers_tuple):
-        yf_url = f"[https://feeds.finance.yahoo.com/rss/2.0/headline?s=](https://feeds.finance.yahoo.com/rss/2.0/headline?s=){tkr}®ion=US&lang=en-US"
+        yf_url = f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={tkr}®ion=US&lang=en-US"
         tasks.append((f"Watchlist ({tkr})", yf_url, "EQUITIES", tkr))
 
     raw_all = []
-    with ThreadPoolExecutor(max_workers=16) as ex:
+    with ThreadPoolExecutor(max_workers=12) as ex:
         futures = [ex.submit(parse_single_rss, s, u, tg, tk, 25) for (s, u, tg, tk) in tasks]
         for fut in as_completed(futures):
             raw_all.extend(fut.result())
+
+    if len(raw_all) < 10:
+        fallback_urls = [
+            ("Google News Markets", "https://news.google.com/rss/search?q=(stocks+OR+S%26P+500+OR+Nasdaq+OR+Wall+Street)+when:3d&hl=en-US&gl=US&ceid=US:en", "MARKET"),
+            ("Google News Macro", "https://news.google.com/rss/search?q=(Fed+OR+inflation+OR+CPI+OR+interest+rates+OR+treasury)+when:3d&hl=en-US&gl=US&ceid=US:en", "MACRO"),
+            ("Google News Equities", "https://news.google.com/rss/search?q=(earnings+OR+guidance+OR+Nvidia+OR+Apple+OR+Amazon)+when:3d&hl=en-US&gl=US&ceid=US:en", "EQUITIES"),
+        ]
+        for src_name, url, tkey in fallback_urls:
+            raw_all.extend(parse_single_rss(src_name, url, tkey, None, max_items=30))
 
     return deduplicate_news_items(raw_all)[:350]
 
@@ -891,7 +898,7 @@ def scrape_article_body(url, fallback_summary):
         resp = requests.get(url, headers=get_headers(is_html=True), timeout=7)
         if resp.status_code != 200:
             return fallback_summary
-        soup = BeautifulSoup(resp.text, "lxml")
+        soup = BeautifulSoup(resp.text, "html.parser")
         for tag in soup(["script", "style", "nav", "footer", "header", "aside"]):
             tag.decompose()
         paragraphs = [p.get_text(" ", strip=True) for p in soup.find_all("p")]
@@ -1170,7 +1177,7 @@ def fetch_brief_news(query_str, is_ticker=True, user_tickers_tuple=()):
         if len(collected) < 5:
             try:
                 q_encoded = requests.utils.quote(f"{query_str} when:7d")
-                url = f"[https://news.google.com/rss/search?q=](https://news.google.com/rss/search?q=){q_encoded}&hl=en-US&gl=US&ceid=US:en"
+                url = f"https://news.google.com/rss/search?q={q_encoded}&hl=en-US&gl=US&ceid=US:en"
                 resp = requests.get(url, headers=get_headers(), timeout=7)
                 if resp.status_code == 200:
                     root = ET.fromstring(resp.content)
