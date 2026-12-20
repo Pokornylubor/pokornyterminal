@@ -45,7 +45,7 @@ def get_headers(is_html=False):
 # --- EDITORIAL DARK CSS ---
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('[https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap)');
 
 .stApp { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
 
@@ -455,7 +455,7 @@ def save_archive(archive_list, commit_msg="AI Radar: Aktualizace archivu"):
             token = st.secrets["GITHUB_TOKEN"]
             owner = st.secrets["GITHUB_OWNER"]
             repo = st.secrets["GITHUB_REPO"]
-            remote_url = f"https://{owner}:{token}@github.com/{owner}/{repo}.git"
+            remote_url = f"https://{owner}:{token}@[github.com/](https://github.com/){owner}/{repo}.git"
             subprocess.run(["git", "config", "--global", "user.email", "bot@pokornyterminal.cz"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             subprocess.run(["git", "config", "--global", "user.name", "Terminal Bot"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             subprocess.run(["git", "pull", "--rebase", remote_url, "main"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -503,7 +503,7 @@ for key, default in [
 def get_groq_available_models(api_klic):
     try:
         req = urllib.request.Request(
-            "https://api.groq.com/openai/v1/models",
+            "[https://api.groq.com/openai/v1/models](https://api.groq.com/openai/v1/models)",
             headers={"Authorization": f"Bearer {api_klic}", "User-Agent": random.choice(USER_AGENTS)}
         )
         with urllib.request.urlopen(req, timeout=10) as resp:
@@ -513,8 +513,82 @@ def get_groq_available_models(api_klic):
     except Exception:
         return []
 
-def call_llm_api(messages, api_klic, provider, model_name, temperature=0.15, timeout=30, max_tokens=1400):
-    url = "https://api.groq.com/openai/v1/chat/completions" if provider == "Groq" else "https://api.openai.com/v1/chat/completions"
+def strip_code_fences(raw_text):
+    txt = (raw_text or "").strip()
+    txt = re.sub(r"^```(?:json)?\s*", "", txt, flags=re.IGNORECASE)
+    txt = re.sub(r"\s*```$", "", txt)
+    return txt.strip()
+
+def escape_control_chars_in_strings(txt):
+    out = []
+    in_str = False
+    escape = False
+    for ch in txt:
+        if escape:
+            out.append(ch)
+            escape = False
+            continue
+        if ch == "\\":
+            out.append(ch)
+            escape = True
+            continue
+        if ch == '"':
+            in_str = not in_str
+            out.append(ch)
+            continue
+        if in_str and ch in ("\n", "\r", "\t"):
+            out.append("\\n" if ch == "\n" else ("\\r" if ch == "\r" else "\\t"))
+            continue
+        out.append(ch)
+    return "".join(out)
+
+def parse_llm_json(raw_text):
+    cleaned = strip_code_fences(raw_text)
+    start_idx = cleaned.find("{")
+    if start_idx != -1:
+        cleaned = cleaned[start_idx:]
+
+    decoder = json.JSONDecoder()
+    candidates = [cleaned, escape_control_chars_in_strings(cleaned)]
+
+    for cand in candidates:
+        try:
+            obj, _ = decoder.raw_decode(cand)
+            if isinstance(obj, dict):
+                return obj
+        except Exception:
+            pass
+
+    # Fallback pro uříznutý JSON (doplnění uzavření posledního stringu a objektu)
+    for cand in candidates:
+        for suffix in ['"', '"}', '"\n}', '"}}']:
+            try:
+                obj, _ = decoder.raw_decode(cand + suffix)
+                if isinstance(obj, dict):
+                    return obj
+            except Exception:
+                continue
+
+    # Poslední záchrana: regex extrakce klíčových polí, pokud model rozbil uvozovky
+    fallback = {}
+    for key in ("titulek", "hlavni_nadpis", "preklad_shrnuti", "kategorie", "rezim", "hlavni_ticker", "co_se_stalo", "proc_to_hybe_trhem", "na_co_se_zamerit"):
+        m = re.search(rf'"{key}"\s*:\s*"([^"]*)', cleaned)
+        if m:
+            fallback[key] = m.group(1)
+    for key in ("sentiment_score", "sentiment_skore"):
+        m = re.search(rf'"{key}"\s*:\s*([+-]?\d+(?:\.\d+)?)', cleaned)
+        if m:
+            try:
+                fallback[key] = float(m.group(1))
+            except Exception:
+                pass
+    if fallback:
+        return fallback
+
+    raise ValueError(f"Neplatný JSON z AI enginu: {cleaned[:260]}")
+
+def call_llm_api(messages, api_klic, provider, model_name, temperature=0.15, timeout=30, max_tokens=1400, json_mode=False):
+    url = "[https://api.groq.com/openai/v1/chat/completions](https://api.groq.com/openai/v1/chat/completions)" if provider == "Groq" else "[https://api.openai.com/v1/chat/completions](https://api.openai.com/v1/chat/completions)"
     models_to_try = [model_name]
     if provider == "Groq":
         for m in get_groq_available_models(api_klic):
@@ -523,12 +597,15 @@ def call_llm_api(messages, api_klic, provider, model_name, temperature=0.15, tim
 
     last_err = ""
     for mdl in models_to_try:
-        payload = json.dumps({
+        payload_dict = {
             "model": mdl,
             "messages": messages,
             "temperature": temperature,
             "max_tokens": max_tokens
-        }).encode("utf-8")
+        }
+        if json_mode:
+            payload_dict["response_format"] = {"type": "json_object"}
+        payload = json.dumps(payload_dict).encode("utf-8")
         req = urllib.request.Request(
             url,
             data=payload,
@@ -546,6 +623,24 @@ def call_llm_api(messages, api_klic, provider, model_name, temperature=0.15, tim
         except urllib.error.HTTPError as e:
             err_body = e.read().decode("utf-8", errors="ignore")[:250]
             last_err = f"HTTP {e.code}: {err_body}"
+            if json_mode and e.code in (400, 422):
+                payload_dict.pop("response_format", None)
+                try:
+                    req2 = urllib.request.Request(
+                        url,
+                        data=json.dumps(payload_dict).encode("utf-8"),
+                        headers={
+                            "Authorization": f"Bearer {api_klic}",
+                            "Content-Type": "application/json",
+                            "User-Agent": random.choice(USER_AGENTS)
+                        },
+                        method="POST"
+                    )
+                    with urllib.request.urlopen(req2, timeout=timeout) as resp2:
+                        data2 = json.loads(resp2.read().decode("utf-8"))
+                        return data2["choices"][0]["message"]["content"]
+                except Exception:
+                    pass
             if e.code in (400, 404, 413, 429) and mdl != models_to_try[-1]:
                 continue
             raise RuntimeError(last_err)
@@ -553,24 +648,24 @@ def call_llm_api(messages, api_klic, provider, model_name, temperature=0.15, tim
 
 # --- MULTI-SOURCE REAL-TIME NEWS ENGINE (STRICT MARKET FILTERING) ---
 WIRE_FEEDS = [
-    ("CNBC Top News", "https://www.cnbc.com/id/100003114/device/rss/rss.html", "MARKET"),
-    ("CNBC Finance", "https://www.cnbc.com/id/10000664/device/rss/rss.html", "EQUITIES"),
-    ("CNBC Economy", "https://www.cnbc.com/id/20910258/device/rss/rss.html", "MACRO"),
-    ("CNBC Earnings", "https://www.cnbc.com/id/15839135/device/rss/rss.html", "EQUITIES"),
-    ("CNBC Investing", "https://www.cnbc.com/id/15839069/device/rss/rss.html", "MARKET"),
-    ("CNBC Tech", "https://www.cnbc.com/id/19854910/device/rss/rss.html", "EQUITIES"),
-    ("CNBC World", "https://www.cnbc.com/id/100727362/device/rss/rss.html", "TRADE"),
-    ("CNBC Energy", "https://www.cnbc.com/id/19836768/device/rss/rss.html", "COMMODITIES"),
-    ("WSJ Markets", "https://feeds.a.dj.com/rss/RSSMarketsMain.xml", "MARKET"),
-    ("WSJ Business", "https://feeds.a.dj.com/rss/WSJcomUSBusiness.xml", "EQUITIES"),
-    ("MarketWatch", "https://feeds.marketwatch.com/marketwatch/topstories/", "MARKET"),
-    ("MarketWatch Bulletins", "https://feeds.marketwatch.com/marketwatch/realtimeheadlines/", "MARKET"),
-    ("Seeking Alpha", "https://seekingalpha.com/market_currents.xml", "EQUITIES"),
-    ("Investing.com Stocks", "https://www.investing.com/rss/news_25.rss", "EQUITIES"),
-    ("Investing.com Economy", "https://www.investing.com/rss/news_14.rss", "MACRO"),
-    ("Investing.com Commodities", "https://www.investing.com/rss/news_11.rss", "COMMODITIES"),
-    ("Yahoo Finance", "https://finance.yahoo.com/news/rssindex", "MARKET"),
-    ("Reuters / Bloomberg Wire", "https://news.google.com/rss/search?q=(site:reuters.com+OR+site:bloomberg.com)+(stocks+OR+Fed+OR+tariffs+OR+oil+OR+gold)+when:2d&hl=en-US&gl=US&ceid=US:en", "MARKET")
+    ("CNBC Top News", "[https://www.cnbc.com/id/100003114/device/rss/rss.html](https://www.cnbc.com/id/100003114/device/rss/rss.html)", "MARKET"),
+    ("CNBC Finance", "[https://www.cnbc.com/id/10000664/device/rss/rss.html](https://www.cnbc.com/id/10000664/device/rss/rss.html)", "EQUITIES"),
+    ("CNBC Economy", "[https://www.cnbc.com/id/20910258/device/rss/rss.html](https://www.cnbc.com/id/20910258/device/rss/rss.html)", "MACRO"),
+    ("CNBC Earnings", "[https://www.cnbc.com/id/15839135/device/rss/rss.html](https://www.cnbc.com/id/15839135/device/rss/rss.html)", "EQUITIES"),
+    ("CNBC Investing", "[https://www.cnbc.com/id/15839069/device/rss/rss.html](https://www.cnbc.com/id/15839069/device/rss/rss.html)", "MARKET"),
+    ("CNBC Tech", "[https://www.cnbc.com/id/19854910/device/rss/rss.html](https://www.cnbc.com/id/19854910/device/rss/rss.html)", "EQUITIES"),
+    ("CNBC World", "[https://www.cnbc.com/id/100727362/device/rss/rss.html](https://www.cnbc.com/id/100727362/device/rss/rss.html)", "TRADE"),
+    ("CNBC Energy", "[https://www.cnbc.com/id/19836768/device/rss/rss.html](https://www.cnbc.com/id/19836768/device/rss/rss.html)", "COMMODITIES"),
+    ("WSJ Markets", "[https://feeds.a.dj.com/rss/RSSMarketsMain.xml](https://feeds.a.dj.com/rss/RSSMarketsMain.xml)", "MARKET"),
+    ("WSJ Business", "[https://feeds.a.dj.com/rss/WSJcomUSBusiness.xml](https://feeds.a.dj.com/rss/WSJcomUSBusiness.xml)", "EQUITIES"),
+    ("MarketWatch", "[https://feeds.marketwatch.com/marketwatch/topstories/](https://feeds.marketwatch.com/marketwatch/topstories/)", "MARKET"),
+    ("MarketWatch Bulletins", "[https://feeds.marketwatch.com/marketwatch/realtimeheadlines/](https://feeds.marketwatch.com/marketwatch/realtimeheadlines/)", "MARKET"),
+    ("Seeking Alpha", "[https://seekingalpha.com/market_currents.xml](https://seekingalpha.com/market_currents.xml)", "EQUITIES"),
+    ("Investing.com Stocks", "[https://www.investing.com/rss/news_25.rss](https://www.investing.com/rss/news_25.rss)", "EQUITIES"),
+    ("Investing.com Economy", "[https://www.investing.com/rss/news_14.rss](https://www.investing.com/rss/news_14.rss)", "MACRO"),
+    ("Investing.com Commodities", "[https://www.investing.com/rss/news_11.rss](https://www.investing.com/rss/news_11.rss)", "COMMODITIES"),
+    ("Yahoo Finance", "[https://finance.yahoo.com/news/rssindex](https://finance.yahoo.com/news/rssindex)", "MARKET"),
+    ("Reuters / Bloomberg Wire", "[https://news.google.com/rss/search?q=(site:reuters.com+OR+site:bloomberg.com)+(stocks+OR+Fed+OR+tariffs+OR+oil+OR+gold)+when:2d&hl=en-US&gl=US&ceid=US:en](https://news.google.com/rss/search?q=(site:reuters.com+OR+site:bloomberg.com)+(stocks+OR+Fed+OR+tariffs+OR+oil+OR+gold)+when:2d&hl=en-US&gl=US&ceid=US:en)", "MARKET")
 ]
 
 BLOCKED_URL_SECTIONS = (
@@ -754,13 +849,13 @@ def resolve_ticker_company_name(sym):
 @st.cache_data(ttl=300, show_spinner=False)
 def fetch_ticker_specific_news(sym, company_name=None):
     tasks = [
-        (f"Yahoo ({sym})", f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={sym}®ion=US&lang=en-US", "EQUITIES", sym)
+        (f"Yahoo ({sym})", f"[https://feeds.finance.yahoo.com/rss/2.0/headline?s=](https://feeds.finance.yahoo.com/rss/2.0/headline?s=){sym}®ion=US&lang=en-US", "EQUITIES", sym)
     ]
     if company_name and company_name.upper() != sym.upper():
         q_gn = requests.utils.quote(f'("{company_name}" OR "{sym} stock") when:7d')
     else:
         q_gn = requests.utils.quote(f'"{sym}" (stock OR shares OR earnings) when:7d')
-    tasks.append((f"News ({sym})", f"https://news.google.com/rss/search?q={q_gn}&hl=en-US&gl=US&ceid=US:en", "EQUITIES", sym))
+    tasks.append((f"News ({sym})", f"[https://news.google.com/rss/search?q=](https://news.google.com/rss/search?q=){q_gn}&hl=en-US&gl=US&ceid=US:en", "EQUITIES", sym))
 
     raw_tkr = []
     with ThreadPoolExecutor(max_workers=4) as ex:
@@ -777,7 +872,7 @@ def fetch_live_wire_feed(user_tickers_tuple):
         tasks.append((src_name, url, tkey, None))
 
     for tkr in list(user_tickers_tuple):
-        yf_url = f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={tkr}®ion=US&lang=en-US"
+        yf_url = f"[https://feeds.finance.yahoo.com/rss/2.0/headline?s=](https://feeds.finance.yahoo.com/rss/2.0/headline?s=){tkr}®ion=US&lang=en-US"
         tasks.append((f"Watchlist ({tkr})", yf_url, "EQUITIES", tkr))
 
     raw_all = []
@@ -885,7 +980,7 @@ SCORING RULES (`sentiment_score`):
 - Macro / Fed / Inflation / Tariffs / Trade Wars / Geopolitics: -0.8000 to +0.8000 (e.g. broad tariffs = -0.4400).
 
 STRICT RULES:
-- Return ONLY valid JSON with no extra text.
+- Return ONLY valid JSON with no extra text. Avoid unescaped double quotes inside string values.
 - `titulek`: Headline in target language.
 - `preklad_shrnuti`: Concise summary of the article in target language with all hard numbers.
 - `co_se_stalo`: 3-4 factual sentences on what happened in target language.
@@ -894,7 +989,7 @@ STRICT RULES:
 Original headline: {item['title']}
 Source: {item['source']}
 Article text:
-{full_text or item['summary']}
+{(full_text or item['summary'])[:2800]}
 
 JSON structure:
 {{
@@ -907,10 +1002,12 @@ JSON structure:
     "proc_to_hybe_trhem": "..."
 }}"""
     try:
-        raw_out = call_llm_api([{"role": "user", "content": prompt}], api_klic, provider, model_name, temperature=0.1, timeout=30, max_tokens=1200).strip()
-        if raw_out.startswith("```"):
-            raw_out = raw_out.strip("`").replace("json\n", "", 1).strip()
-        return json.loads(raw_out)
+        raw_out = call_llm_api(
+            [{"role": "user", "content": prompt}],
+            api_klic, provider, model_name,
+            temperature=0.1, timeout=35, max_tokens=2000, json_mode=True
+        )
+        return parse_llm_json(raw_out)
     except Exception as e:
         return {"error": str(e)}
 
@@ -934,7 +1031,11 @@ def get_or_create_card(raw_item, target_lang):
     now_dt = datetime.now(ZoneInfo("Europe/Prague"))
     t_loc = t.get(target_lang, t["CZ"])
     pub_disp = raw_item.get("pub_en" if target_lang == "EN" else "pub_cz", raw_item.get("pub_cz", ""))
-    score_val = float(ai_res.get("sentiment_score", 0.0))
+    raw_score = ai_res.get("sentiment_score", ai_res.get("sentiment_skore", 0.0))
+    try:
+        score_val = float(raw_score)
+    except Exception:
+        score_val = 0.0
 
     card_data = {
         "id": f"{now_dt.strftime('%Y%m%d_%H%M%S')}_NEWS_{raw_item['id']}_{target_lang}",
@@ -950,10 +1051,10 @@ def get_or_create_card(raw_item, target_lang):
         "title": raw_item["title"],
         "summary": raw_item["summary"],
         "full_text": full_body,
-        "hlavni_nadpis": ai_res.get("titulek", raw_item["title"]),
-        "titulek_cz": ai_res.get("titulek", raw_item["title"]),
-        "preklad_shrnuti": ai_res.get("preklad_shrnuti", raw_item["summary"]),
-        "kategorie": ai_res.get("kategorie", t_loc["filter_map"].get(raw_item["topic_key"], t_loc["filter_map"]["MARKET"])),
+        "hlavni_nadpis": ai_res.get("titulek") or raw_item["title"],
+        "titulek_cz": ai_res.get("titulek") or raw_item["title"],
+        "preklad_shrnuti": ai_res.get("preklad_shrnuti") or raw_item["summary"],
+        "kategorie": ai_res.get("kategorie") or t_loc["filter_map"].get(raw_item["topic_key"], t_loc["filter_map"]["MARKET"]),
         "hlavni_ticker": det_tkr,
         "sentiment_score": score_val,
         "sentiment_skore": score_val,
@@ -1018,7 +1119,6 @@ def fetch_brief_news(query_str, is_ticker=True, user_tickers_tuple=()):
     if is_ticker:
         sym = query_str.strip().upper()
         comp_name = resolve_ticker_company_name(sym)
-        # 1. Přímé RSS z Yahoo Finance + Google News pro daný ticker
         tkr_items = fetch_ticker_specific_news(sym, comp_name)
         for it in tkr_items:
             collected.append({
@@ -1028,7 +1128,6 @@ def fetch_brief_news(query_str, is_ticker=True, user_tickers_tuple=()):
                 "pub_time_str": it["pub_cz"] if current_lang == "CZ" else it["pub_en"],
                 "_ts": it.get("_ts", 0.0)
             })
-        # 2. Doplnění z živého wire feedu, pokud tam ticker figuruje
         wire_all = fetch_live_wire_feed(user_tickers_tuple)
         rx_tkr = re.compile(r"\b" + re.escape(sym) + r"\b", re.IGNORECASE)
         for it in wire_all:
@@ -1041,7 +1140,6 @@ def fetch_brief_news(query_str, is_ticker=True, user_tickers_tuple=()):
                     "_ts": it.get("_ts", 0.0)
                 })
     else:
-        # 1. Filtrování přímo ze stažených institucionálních zdrojů (CNBC, WSJ, MarketWatch, Seeking Alpha, Investing.com)
         wire_all = fetch_live_wire_feed(user_tickers_tuple)
         q_low = query_str.lower()
 
@@ -1069,7 +1167,6 @@ def fetch_brief_news(query_str, is_ticker=True, user_tickers_tuple=()):
                     "_ts": it.get("_ts", 0.0)
                 })
 
-        # Pokud byl vlastní dotaz velmi specifický a v hlavních feedech bylo méně než 5 článků, doplníme z Google News
         if len(collected) < 5:
             try:
                 q_encoded = requests.utils.quote(f"{query_str} when:7d")
@@ -1092,7 +1189,6 @@ def fetch_brief_news(query_str, is_ticker=True, user_tickers_tuple=()):
             except Exception:
                 pass
 
-    # Deduplikace a seřazení od nejnovějších
     collected.sort(key=lambda x: x.get("_ts", 0.0), reverse=True)
     final_list = []
     for row in collected:
@@ -1114,7 +1210,7 @@ def generuj_ai_report(tema, typ, zpravy_text, api_klic, provider, model_name, la
     kontext_role = "souhrnný makro a tržní přehled" if typ == "MARKET BRIEF" else f"analýzu akcie {tema}"
     prompt = f"""Jsi analytik akciového trhu a makra připravující přehled pro {kontext_role} ({tema}).
 {lang_rules}
-Syntetizuj níže uvedené nejnovější zprávy do jasného, věcného reportu. Vrať VÝHRADNĚ platný JSON.
+Syntetizuj níže uvedené nejnovější zprávy do jasného, věcného reportu. Vrať VÝHRADNĚ platný JSON bez neescapovaných uvozovek uvnitř řetězců.
 Zprávy:
 {zpravy_text}
 
@@ -1128,10 +1224,12 @@ Struktura JSON:
     "na_co_se_zamerit": "2–3 konkrétní faktory nebo úrovně ke sledování jako prostý text."
 }}"""
     try:
-        vysledek = call_llm_api([{"role": "user", "content": prompt}], api_klic, provider, model_name, temperature=0.1, timeout=30, max_tokens=1400).strip()
-        if vysledek.startswith("```"):
-            vysledek = vysledek.strip("`").replace("json\n", "", 1).strip()
-        return json.loads(vysledek)
+        vysledek = call_llm_api(
+            [{"role": "user", "content": prompt}],
+            api_klic, provider, model_name,
+            temperature=0.1, timeout=35, max_tokens=2200, json_mode=True
+        )
+        return parse_llm_json(vysledek)
     except Exception as e:
         return {"error": str(e)}
 
@@ -1142,7 +1240,7 @@ def chat_s_ai(otazka, context_str, historie, api_klic, provider, model_name, lan
         messages.append({"role": msg["role"], "content": msg["content"]})
     messages.append({"role": "user", "content": otazka})
     try:
-        return call_llm_api(messages, api_klic, provider, model_name, temperature=0.25, timeout=25, max_tokens=900)
+        return call_llm_api(messages, api_klic, provider, model_name, temperature=0.25, timeout=25, max_tokens=1100)
     except Exception as e:
         return f"AI Error ({e})."
 
