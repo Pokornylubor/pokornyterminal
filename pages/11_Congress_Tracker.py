@@ -82,8 +82,8 @@ t = {
         "help_text": """
 - **STOCK Act (45denní lhůta):** Američtí senátoři a kongresmani mají zákonnou povinnost nahlásit své akciové obchody nad $1,000 do 45 dnů (někteří hlásí i opožděně). Sleduj vždy sloupec **Prodleva**.
 - **Odhad objemu (Midpoint $):** Hlášení uvádějí pouze dolarové pásmo (např. `$15,001 – $50,000`). Pro výpočet grafů a čistého toku používá terminál střed tohoto pásma.
-- **Hromadné dávky:** Pokud politik podá najednou desítky/stovky starých obchodů (typicky audit nebo oprava), můžeš je volitelně skrýt přes checkbox.
-- **Rozsah dat:** Základní přehled stahuje až 800 posledních hlášení napříč Sněmovnou i Senátem. Ve výchozím stavu jsou odfiltrovány dluhopisy bez tickeru.
+- **Hromadné dávky:** Pokud politik podá najednou desítky/stovky starých obchodů (typicky audit nebo oprava), terminál je ve výchozím stavu odfiltruje, aby ti nerozbily grafy.
+- **Rozsah dat:** Základní přehled stahuje až 3 000 posledních hlášení napříč Sněmovnou i Senátem. Ve výchozím stavu jsou odfiltrovány dluhopisy bez tickeru.
         """,
         "loading": "STAHOVÁNÍ HLÁŠENÍ KONGRESU (STOCK ACT)...",
         "err_api_load": "Nepodařilo se načíst data z Capitol Trades ani ze záložního Bargo API. Zkuste obnovit za chvíli.",
@@ -156,8 +156,8 @@ t = {
         "help_text": """
 - **STOCK Act (45-Day Window):** U.S. Senators and Representatives must disclose stock trades over $1,000 within 45 days (late filings happen often). Always check the **Lag** column.
 - **Estimated Volume (Midpoint $):** Disclosures report dollar ranges (e.g. `$15,001 – $50,000`). The terminal uses range midpoints to aggregate net flows and charts.
-- **Bulk Dumps:** When a politician files dozens/hundreds of old trades at once (typically audits or amendments), you can optionally hide them via the checkbox.
-- **Dataset Scope:** The main feed loads up to 800 latest disclosures across House and Senate. Non-ticker bonds are filtered out by default.
+- **Bulk Dumps:** When a politician files dozens/hundreds of old trades at once (typically audits or amendments), the terminal filters them out by default so charts stay readable.
+- **Dataset Scope:** The main feed loads up to 3,000 latest disclosures across House and Senate. Non-ticker bonds are filtered out by default.
         """,
         "loading": "DOWNLOADING CONGRESSIONAL DISCLOSURES (STOCK ACT)...",
         "err_api_load": "Could not load data from Capitol Trades or Bargo API fallback. Try refreshing shortly.",
@@ -567,7 +567,7 @@ def _fetch_capitol_page(page_num):
     headers = {"User-Agent": random.choice(USER_AGENTS), "Accept": "application/json"}
     try:
         url = f"https://bff.capitoltrades.com/trades?page={page_num}&pageSize=100"
-        r = requests.get(url, headers=headers, timeout=10)
+        r = requests.get(url, headers=headers, timeout=12)
         if r.status_code == 200:
             data_list = r.json().get("data", [])
             if data_list:
@@ -612,8 +612,8 @@ def fetch_congress_trades(bargo_key="", ticker_query=None):
             pass
 
     all_rows = []
-    with ThreadPoolExecutor(max_workers=5) as ex:
-        futures = [ex.submit(_fetch_capitol_page, p) for p in range(1, 9)]
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        futures = [ex.submit(_fetch_capitol_page, p) for p in range(1, 31)]
         for fut in as_completed(futures):
             all_rows.extend(fut.result())
 
@@ -621,7 +621,7 @@ def fetch_congress_trades(bargo_key="", ticker_query=None):
         df_cap = deduplicate_trades(pd.DataFrame(all_rows)).sort_values("DiscDate", ascending=False).reset_index(drop=True)
         if ticker_query:
             df_cap = df_cap[df_cap["Ticker"] == ticker_query.upper()]
-        return df_cap, "Capitol Trades Feed (800)"
+        return df_cap, "Capitol Trades Feed (3000)"
 
     try:
         b_headers = dict(headers)
@@ -682,7 +682,7 @@ f8, f9, f10, f11, f12 = st.columns([1.3, 1.3, 1.3, 1.4, 1.4])
 sel_type = f8.radio(_["f_type"], [_["all"], _["buy"], _["sell"]], horizontal=True, label_visibility="collapsed")
 only_with_tkr = f9.checkbox(_["f_only_tkr"], value=True)
 only_my_wl = f10.checkbox(_["f_only_wl"], value=False)
-hide_bulk_dumps = f11.checkbox(_["f_hide_bulk"], value=False)
+hide_bulk_dumps = f11.checkbox(_["f_hide_bulk"], value=True)
 
 deep_ticker_df = pd.DataFrame()
 with f12:
