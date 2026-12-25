@@ -82,7 +82,7 @@ t = {
         "help_text": """
 - **STOCK Act (45denní lhůta):** Američtí senátoři a kongresmani mají zákonnou povinnost nahlásit své akciové obchody nad $1,000 do 45 dnů (někteří hlásí i opožděně). Sleduj vždy sloupec **Prodleva**.
 - **Odhad objemu (Midpoint $):** Hlášení uvádějí pouze dolarové pásmo (např. `$15,001 – $50,000`). Pro výpočet grafů a čistého toku používá terminál střed tohoto pásma.
-- **Hromadné dávky:** Pokud politik podá najednou desítky/stovky starých obchodů (typicky audit nebo oprava), terminál to umí odfiltrovat, aby ti nerozbilo grafy.
+- **Hromadné dávky:** Pokud politik podá najednou desítky/stovky starých obchodů (typicky audit nebo oprava), můžeš je volitelně skrýt přes checkbox.
 - **Rozsah dat:** Základní přehled stahuje až 800 posledních hlášení napříč Sněmovnou i Senátem. Ve výchozím stavu jsou odfiltrovány dluhopisy bez tickeru.
         """,
         "loading": "STAHOVÁNÍ HLÁŠENÍ KONGRESU (STOCK ACT)...",
@@ -156,7 +156,7 @@ t = {
         "help_text": """
 - **STOCK Act (45-Day Window):** U.S. Senators and Representatives must disclose stock trades over $1,000 within 45 days (late filings happen often). Always check the **Lag** column.
 - **Estimated Volume (Midpoint $):** Disclosures report dollar ranges (e.g. `$15,001 – $50,000`). The terminal uses range midpoints to aggregate net flows and charts.
-- **Bulk Dumps:** When a politician files dozens/hundreds of old trades at once (typically audits or amendments), the terminal can filter them out so charts stay readable.
+- **Bulk Dumps:** When a politician files dozens/hundreds of old trades at once (typically audits or amendments), you can optionally hide them via the checkbox.
 - **Dataset Scope:** The main feed loads up to 800 latest disclosures across House and Senate. Non-ticker bonds are filtered out by default.
         """,
         "loading": "DOWNLOADING CONGRESSIONAL DISCLOSURES (STOCK ACT)...",
@@ -682,7 +682,7 @@ f8, f9, f10, f11, f12 = st.columns([1.3, 1.3, 1.3, 1.4, 1.4])
 sel_type = f8.radio(_["f_type"], [_["all"], _["buy"], _["sell"]], horizontal=True, label_visibility="collapsed")
 only_with_tkr = f9.checkbox(_["f_only_tkr"], value=True)
 only_my_wl = f10.checkbox(_["f_only_wl"], value=False)
-hide_bulk_dumps = f11.checkbox(_["f_hide_bulk"], value=True)
+hide_bulk_dumps = f11.checkbox(_["f_hide_bulk"], value=False)
 
 deep_ticker_df = pd.DataFrame()
 with f12:
