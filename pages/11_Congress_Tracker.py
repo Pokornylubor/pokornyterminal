@@ -10,8 +10,6 @@ import subprocess
 import urllib.request
 import urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime
-from zoneinfo import ZoneInfo
 import plotly.graph_objects as go
 
 # --- INITIAL SETUP ---
@@ -82,10 +80,10 @@ t = {
         "desc": "SLEDOVÁNÍ HLÁŠENÝCH OBCHODŮ ČLENŮ KONGRESU USA (SNĚMOVNA & SENÁT), PRODLEVA HLÁŠENÍ, PRŮNIK S PORTFOLIEM A AI ROZBOR.",
         "help_title": "NÁPOVĚDA & VYSVĚTLIVKY (JAK ČÍST STOCK ACT)",
         "help_text": """
-* **STOCK Act (45denní lhůta):** Američtí senátoři a kongresmani mají zákonnou povinnost nahlásit své akciové obchody nad $1,000 do 45 dnů (někteří hlásí i opožděně). Sleduj vždy sloupec **Prodleva**.
-* **Odhad objemu (Midpoint $):** Hlášení uvádějí pouze dolarové pásmo (např. `$15,001 – $50,000`). Pro výpočet grafů a čistého toku používá terminál střed tohoto pásma.
-* **Shoda obou stran (Bipartisan Buying):** Nejsilnější signál nastává, když stejný titul nebo sektor současně nakupují demokraté i republikáni, případně členové příslušných výborů.
-* **Rozsah dat:** Základní přehled stahuje 800 posledních hlášení napříč Sněmovnou i Senátem. Ve výchozím stavu jsou odfiltrovány dluhopisy bez tickeru.
+- **STOCK Act (45denní lhůta):** Američtí senátoři a kongresmani mají zákonnou povinnost nahlásit své akciové obchody nad $1,000 do 45 dnů (někteří hlásí i opožděně). Sleduj vždy sloupec **Prodleva**.
+- **Odhad objemu (Midpoint $):** Hlášení uvádějí pouze dolarové pásmo (např. `$15,001 – $50,000`). Pro výpočet grafů a čistého toku používá terminál střed tohoto pásma.
+- **Hromadné dávky:** Pokud politik podá najednou desítky/stovky starých obchodů (typicky audit nebo oprava), terminál to umí odfiltrovat, aby ti nerozbilo grafy.
+- **Rozsah dat:** Základní přehled stahuje až 800 posledních hlášení napříč Sněmovnou i Senátem. Ve výchozím stavu jsou odfiltrovány dluhopisy bez tickeru.
         """,
         "loading": "STAHOVÁNÍ HLÁŠENÍ KONGRESU (STOCK ACT)...",
         "err_api_load": "Nepodařilo se načíst data z Capitol Trades ani ze záložního Bargo API. Zkuste obnovit za chvíli.",
@@ -104,9 +102,12 @@ t = {
         "sort_disc": "Podle nahlášení",
         "sort_tx": "Podle data obchodu",
         "sort_vol": "Podle objemu ($)",
+        "f_max_lag": "MAX. PRODLEVA",
+        "f_hide_bulk": "Skrýt hromadné dávky (>50/den)",
         "f_only_wl": "Pouze Portfolio & Watchlist",
         "f_only_tkr": "Pouze akcie & ETF (s tickerem)",
         "f_deep_btn": "Stáhnout historii tickeru",
+        "bulk_warn": "Detekovány hromadné dávky ({cnt} řádků nad limitem >50 obchodů/politik/den). Pro zobrazení celého výpisu vypni „Skrýt hromadné dávky“.",
         "all": "Vše",
         "buy": "NÁKUP",
         "sell": "PRODEJ",
@@ -129,7 +130,7 @@ t = {
         "chart_party": "TOK KAPITÁLU PODLE STRANY & KOMORY (USD)",
         "tbl_h": "DETAILNÍ HLÁŠENÍ STOCK ACT",
         "no_matches": "Žádné obchody neodpovídají zadaným filtrům.",
-        "no_matches_tip": "Tip: Klikněte na '{btn}: {tkr}' výše pro vyhledání starších hlášení.",
+        "no_matches_tip": "Tip: Klikněte na '{btn}: {tkr}' výše pro vyhledání starších hlášení nebo uvolněte filtr prodlevy/dávek.",
         "wl_overlap_h": "PRŮNIK S TVÝM PORTFOLIEM A WATCHLISTEM",
         "wl_overlap_empty": "V aktuálně stažených datech nebyl nalezen žádný obchod na tickerech z tvého portfolia/watchlistu.",
         "top_pol_h": "NEJAKTIVNĚJŠÍ POLITICI (PODLE POČTU A ODHADU OBJEMU)",
@@ -153,10 +154,10 @@ t = {
         "desc": "TRACKING U.S. HOUSE & SENATE STOCK ACT DISCLOSURES, REPORTING LAG, PORTFOLIO OVERLAP & AI BRIEF.",
         "help_title": "GUIDE & GLOSSARY (HOW TO READ STOCK ACT)",
         "help_text": """
-* **STOCK Act (45-Day Window):** U.S. Senators and Representatives must disclose stock trades over $1,000 within 45 days (late filings happen often). Always check the **Lag** column.
-* **Estimated Volume (Midpoint $):** Disclosures report dollar ranges (e.g. `$15,001 – $50,000`). The terminal uses range midpoints to aggregate net flows and charts.
-* **Bipartisan Buying:** One of the strongest signals occurs when both Democrats and Republicans accumulate the same ticker or sector simultaneously.
-* **Dataset Scope:** The main feed loads the latest 800 disclosures across House and Senate. Non-ticker bonds are filtered out by default.
+- **STOCK Act (45-Day Window):** U.S. Senators and Representatives must disclose stock trades over $1,000 within 45 days (late filings happen often). Always check the **Lag** column.
+- **Estimated Volume (Midpoint $):** Disclosures report dollar ranges (e.g. `$15,001 – $50,000`). The terminal uses range midpoints to aggregate net flows and charts.
+- **Bulk Dumps:** When a politician files dozens/hundreds of old trades at once (typically audits or amendments), the terminal can filter them out so charts stay readable.
+- **Dataset Scope:** The main feed loads up to 800 latest disclosures across House and Senate. Non-ticker bonds are filtered out by default.
         """,
         "loading": "DOWNLOADING CONGRESSIONAL DISCLOSURES (STOCK ACT)...",
         "err_api_load": "Could not load data from Capitol Trades or Bargo API fallback. Try refreshing shortly.",
@@ -175,9 +176,12 @@ t = {
         "sort_disc": "Disclosed Date",
         "sort_tx": "Trade Date",
         "sort_vol": "Est. Volume ($)",
+        "f_max_lag": "MAX LAG",
+        "f_hide_bulk": "Hide bulk dumps (>50/day)",
         "f_only_wl": "Portfolio & Watchlist only",
         "f_only_tkr": "Stocks & ETFs only (with ticker)",
         "f_deep_btn": "Fetch ticker history",
+        "bulk_warn": "Bulk dumps detected ({cnt} rows above >50 trades/politician/day). Uncheck 'Hide bulk dumps' to view all rows.",
         "all": "All",
         "buy": "BUY",
         "sell": "SELL",
@@ -200,7 +204,7 @@ t = {
         "chart_party": "CAPITAL FLOW BY PARTY & CHAMBER (USD)",
         "tbl_h": "DETAILED STOCK ACT DISCLOSURES",
         "no_matches": "No trades match the selected filters.",
-        "no_matches_tip": "Tip: Click '{btn}: {tkr}' above to search older disclosures.",
+        "no_matches_tip": "Tip: Click '{btn}: {tkr}' above to search older disclosures or relax lag/bulk filters.",
         "wl_overlap_h": "OVERLAP WITH YOUR PORTFOLIO & WATCHLIST",
         "wl_overlap_empty": "No trades found in the current dataset for tickers in your portfolio/watchlist.",
         "top_pol_h": "MOST ACTIVE POLITICIANS (BY COUNT & ESTIMATED VOLUME)",
@@ -331,6 +335,9 @@ def call_llm_api(messages, api_klic, provider, model_name, temperature=0.2, time
     raise RuntimeError(last_err)
 
 # --- NORMALIZATION HELPERS ---
+def normalize_name(val):
+    return re.sub(r"\s+", " ", str(val or "").strip())
+
 def value_to_stock_act_bracket(val):
     try:
         v = float(val)
@@ -419,7 +426,6 @@ def clean_ticker(val):
     if ":" in s:
         s = s.split(":")[0]
     s = re.sub(r"[^A-Z0-9.\-]", "", s)
-    # Vyřadíme čistě číselné CUSIP/ID kódy dluhopisů (např. 83769232) a neplatné hodnoty
     if not s or s in ("NONE", "N/A", "NULL", "--") or not re.search(r"[A-Z]", s) or len(s) > 6:
         return ""
     return s
@@ -448,9 +454,10 @@ def parse_bargo_records(raw_list):
         member = item.get("member") or item.get("politician") or item.get("representative") or "Unknown"
         if isinstance(member, dict):
             member = member.get("name") or f"{member.get('first_name', '')} {member.get('last_name', '')}".strip()
+        member = normalize_name(member) or "Unknown"
         chamber = norm_chamber(item.get("chamber"))
         party = norm_party(item.get("party"))
-        state = str(item.get("state") or "").upper()
+        state = str(item.get("state") or "").upper().strip()
         tx_type = norm_trade_type(item.get("type") or item.get("transaction_type"))
         amt_range = item.get("amount_range") or item.get("amount") or "N/A"
         est_usd = estimate_midpoint_usd(amt_range, item.get("amount_midpoint") or item.get("value"))
@@ -463,11 +470,13 @@ def parse_bargo_records(raw_list):
             perf_val = float(perf) if perf is not None else None
         except Exception:
             perf_val = None
+        tx_id = str(item.get("id") or item.get("tx_id") or "")
 
         rows.append({
+            "TxId": tx_id,
             "Ticker": tkr,
             "Asset": str(asset_desc)[:55],
-            "Politician": str(member).strip(),
+            "Politician": member,
             "Party": party,
             "Chamber": chamber,
             "State": state,
@@ -514,10 +523,10 @@ def parse_capitol_records(raw_list):
 
         fname = pol.get("firstName", "")
         lname = pol.get("lastName", "")
-        member = f"{fname} {lname}".strip() or pol.get("name") or "Unknown"
+        member = normalize_name(f"{fname} {lname}".strip() or pol.get("name") or "Unknown")
         party = norm_party(pol.get("party") or item.get("party"))
         chamber = norm_chamber(item.get("chamber") or pol.get("chamber"))
-        state = str(pol.get("_stateId") or pol.get("state") or "").upper()
+        state = str(pol.get("_stateId") or pol.get("state") or "").upper().strip()
         tx_type = norm_trade_type(item.get("txType"))
 
         raw_val = item.get("value")
@@ -534,8 +543,10 @@ def parse_capitol_records(raw_list):
         tx_date = str(item.get("txDate") or "")[:10]
         disc_date = str(item.get("pubDate") or "")[:10]
         lag = compute_lag_days(tx_date, disc_date, item.get("reportingGap"))
+        tx_id = str(item.get("_txId") or item.get("id") or "")
 
         rows.append({
+            "TxId": tx_id,
             "Ticker": tkr,
             "Asset": asset_desc[:55],
             "Politician": member,
@@ -565,7 +576,17 @@ def _fetch_capitol_page(page_num):
         pass
     return []
 
-@st.cache_data(ttl=3600, show_spinner=False)
+def deduplicate_trades(df):
+    if df.empty:
+        return df
+    has_id = df["TxId"].notna() & (df["TxId"].astype(str).str.strip() != "")
+    df_with_id = df[has_id].drop_duplicates(subset=["TxId"])
+    df_no_id = df[~has_id].drop_duplicates(
+        subset=["DiscDate", "TxDate", "Politician", "Ticker", "Asset", "TypeKey", "AmountRange"]
+    )
+    return pd.concat([df_with_id, df_no_id], ignore_index=True)
+
+@st.cache_data(ttl=1800, show_spinner=False)
 def fetch_congress_trades(bargo_key="", ticker_query=None):
     headers = {"User-Agent": random.choice(USER_AGENTS), "Accept": "application/json"}
 
@@ -585,7 +606,7 @@ def fetch_congress_trades(bargo_key="", ticker_query=None):
                 if raw_trades:
                     rows = parse_bargo_records(raw_trades)
                     if rows:
-                        df_b = pd.DataFrame(rows).sort_values("DiscDate", ascending=False).reset_index(drop=True)
+                        df_b = deduplicate_trades(pd.DataFrame(rows)).sort_values("DiscDate", ascending=False).reset_index(drop=True)
                         return df_b, "Bargo Congress API (bargo.ai)"
         except Exception:
             pass
@@ -597,10 +618,7 @@ def fetch_congress_trades(bargo_key="", ticker_query=None):
             all_rows.extend(fut.result())
 
     if all_rows:
-        df_cap = pd.DataFrame(all_rows)
-        df_cap = df_cap.drop_duplicates(
-            subset=["DiscDate", "TxDate", "Politician", "Ticker", "Asset", "TypeKey", "AmountRange"]
-        ).sort_values("DiscDate", ascending=False).reset_index(drop=True)
+        df_cap = deduplicate_trades(pd.DataFrame(all_rows)).sort_values("DiscDate", ascending=False).reset_index(drop=True)
         if ticker_query:
             df_cap = df_cap[df_cap["Ticker"] == ticker_query.upper()]
         return df_cap, "Capitol Trades Feed (800)"
@@ -620,7 +638,7 @@ def fetch_congress_trades(bargo_key="", ticker_query=None):
             if raw_trades:
                 rows = parse_bargo_records(raw_trades)
                 if rows:
-                    df_b = pd.DataFrame(rows).sort_values("DiscDate", ascending=False).reset_index(drop=True)
+                    df_b = deduplicate_trades(pd.DataFrame(rows)).sort_values("DiscDate", ascending=False).reset_index(drop=True)
                     if ticker_query:
                         df_b = df_b[df_b["Ticker"] == ticker_query.upper()]
                     return df_b, "Bargo Congress API (bargo.ai)"
@@ -648,7 +666,7 @@ if df_base.empty:
     st.stop()
 
 # --- FILTERS BAR ---
-f1, f2, f3, f4, f5, f6 = st.columns([1.2, 1.2, 1.4, 0.9, 0.9, 1.1])
+f1, f2, f3, f4, f5, f6, f7 = st.columns([1.1, 1.1, 1.4, 0.85, 0.85, 0.85, 1.05])
 custom_tick = f1.text_input(_["f_tick_cust"], placeholder=_["f_tick_ph"]).upper().strip()
 db_tick = f2.selectbox(_["f_tick_db"], my_tickers, index=None, placeholder=_["f_db_ph"])
 target_ticker = custom_tick if custom_tick else db_tick
@@ -657,15 +675,17 @@ all_pols = sorted([p for p in df_base["Politician"].dropna().unique() if p and p
 sel_pol = f3.selectbox(_["f_pol"], [_["f_pol_all"]] + all_pols)
 sel_chamber = f4.selectbox(_["f_chamber"], [_["all"], "House", "Senate"])
 sel_party = f5.selectbox(_["f_party"], [_["all"], "Democrat", "Republican"])
-sel_sort = f6.selectbox(_["f_sort"], [_["sort_disc"], _["sort_tx"], _["sort_vol"]])
+max_lag_opt = f6.selectbox(_["f_max_lag"], ["ALL", "60d", "180d", "365d"], index=0)
+sel_sort = f7.selectbox(_["f_sort"], [_["sort_disc"], _["sort_tx"], _["sort_vol"]])
 
-f7, f8, f9, f10 = st.columns([1.3, 1.4, 1.4, 1.5])
-sel_type = f7.radio(_["f_type"], [_["all"], _["buy"], _["sell"]], horizontal=True, label_visibility="collapsed")
-only_with_tkr = f8.checkbox(_["f_only_tkr"], value=True)
-only_my_wl = f9.checkbox(_["f_only_wl"], value=False)
+f8, f9, f10, f11, f12 = st.columns([1.3, 1.3, 1.3, 1.4, 1.4])
+sel_type = f8.radio(_["f_type"], [_["all"], _["buy"], _["sell"]], horizontal=True, label_visibility="collapsed")
+only_with_tkr = f9.checkbox(_["f_only_tkr"], value=True)
+only_my_wl = f10.checkbox(_["f_only_wl"], value=False)
+hide_bulk_dumps = f11.checkbox(_["f_hide_bulk"], value=True)
 
 deep_ticker_df = pd.DataFrame()
-with f10:
+with f12:
     if target_ticker:
         if st.button(f"{_['f_deep_btn']}: {target_ticker}", use_container_width=True):
             with st.spinner(_["loading"]):
@@ -697,6 +717,20 @@ if sel_type == _["buy"]:
     df_work = df_work[df_work["TypeKey"] == "BUY"]
 elif sel_type == _["sell"]:
     df_work = df_work[df_work["TypeKey"] == "SELL"]
+if max_lag_opt != "ALL":
+    lag_limit = int(max_lag_opt.replace("d", ""))
+    df_work = df_work[df_work["LagDays"].notna() & (df_work["LagDays"] <= lag_limit)]
+
+bulk_dropped = 0
+if hide_bulk_dumps and not df_work.empty:
+    grp_counts = df_work.groupby(["Politician", "DiscDate"])["Asset"].transform("count")
+    bulk_mask = grp_counts > 50
+    bulk_dropped = int(bulk_mask.sum())
+    if bulk_dropped > 0 and bulk_dropped < len(df_work):
+        df_work = df_work[~bulk_mask]
+
+if bulk_dropped > 0:
+    st.warning(_["bulk_warn"].format(cnt=bulk_dropped))
 
 if df_work.empty:
     st.info(_["no_matches"])
@@ -853,7 +887,7 @@ with tab_over:
 # --- TAB 2: PORTFOLIO OVERLAP & TOP POLITICIANS ---
 with tab_stats:
     st.markdown(f'<div class="cong-sec-label">{_["wl_overlap_h"]}</div>', unsafe_allow_html=True)
-    df_ov = df_base[df_base["Ticker"].isin(my_tickers)].copy()
+    df_ov = df_work[df_work["Ticker"].isin(my_tickers)].copy()
     if df_ov.empty:
         st.info(_["wl_overlap_empty"])
     else:
@@ -951,13 +985,13 @@ PŘÍSNÁ PRAVIDLA:
 
 STRUKTURA VÝSTUPU:
 1. **CELKOVÝ TOK KAPITÁLU & SHODA STRAN**
-   - Zhodnoť čistý tok (${net_flow:+,.0f}), poměr nákupů vs. prodejů a zda se na klíčových tickerech shodují demokraté i republikáni.
+  - Zhodnoť čistý tok (${net_flow:+,.0f}), poměr nákupů vs. prodejů a zda se na klíčových tickerech shodují demokraté i republikáni.
 2. **SEKTOROVÁ KONCENTRACE & NEJVÝZNAMNĚJŠÍ OBCHODY**
-   - Vypíchni nejčastěji nakupované a prodávané tituly, nejaktivnější politiky a případný průnik s mým portfoliem.
+  - Vypíchni nejčastěji nakupované a prodávané tituly, nejaktivnější politiky a případný průnik s mým portfoliem.
 3. **KVALITA SIGNÁLU & PRODLEVA HLÁŠENÍ**
-   - Vyhodnoť čerstvost dat (průměrná prodleva {avg_lag_str}) a odděl signál od šumu (malé rutinní rebalancování vs. velké sázky).
+  - Vyhodnoť čerstvost dat (průměrná prodleva {avg_lag_str}) a odděl signál od šumu (malé rutinní rebalancování vs. velké sázky).
 4. **AKČNÍ ZÁVĚR PRO INVESTORA**
-   - 2–3 konkrétní body, které tituly stojí za hlubší fundamentální analýzu.
+  - 2–3 konkrétní body, které tituly stojí za hlubší fundamentální analýzu.
 
 SUROVÁ DATA STOCK ACT:
 {cong_json_str}"""
