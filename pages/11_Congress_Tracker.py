@@ -107,7 +107,6 @@ t = {
         "f_only_wl": "Pouze Portfolio & Watchlist",
         "f_only_tkr": "Pouze akcie & ETF (s tickerem)",
         "f_deep_btn": "Stáhnout historii tickeru",
-        "bulk_warn": "Detekovány hromadné dávky ({cnt} řádků nad limitem >50 obchodů/politik/den). Pro zobrazení celého výpisu vypni „Skrýt hromadné dávky“.",
         "all": "Vše",
         "buy": "NÁKUP",
         "sell": "PRODEJ",
@@ -181,7 +180,6 @@ t = {
         "f_only_wl": "Portfolio & Watchlist only",
         "f_only_tkr": "Stocks & ETFs only (with ticker)",
         "f_deep_btn": "Fetch ticker history",
-        "bulk_warn": "Bulk dumps detected ({cnt} rows above >50 trades/politician/day). Uncheck 'Hide bulk dumps' to view all rows.",
         "all": "All",
         "buy": "BUY",
         "sell": "SELL",
@@ -721,16 +719,12 @@ if max_lag_opt != "ALL":
     lag_limit = int(max_lag_opt.replace("d", ""))
     df_work = df_work[df_work["LagDays"].notna() & (df_work["LagDays"] <= lag_limit)]
 
-bulk_dropped = 0
 if hide_bulk_dumps and not df_work.empty:
     grp_counts = df_work.groupby(["Politician", "DiscDate"])["Asset"].transform("count")
     bulk_mask = grp_counts > 50
     bulk_dropped = int(bulk_mask.sum())
     if bulk_dropped > 0 and bulk_dropped < len(df_work):
         df_work = df_work[~bulk_mask]
-
-if bulk_dropped > 0:
-    st.warning(_["bulk_warn"].format(cnt=bulk_dropped))
 
 if df_work.empty:
     st.info(_["no_matches"])
