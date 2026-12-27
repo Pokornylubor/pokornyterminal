@@ -197,7 +197,7 @@ st.markdown("""
     padding: 28px 32px;
     background-color: #0D0F12;
     border: 1px solid #1F2227;
-    border-radius: 6px;
+    border-radius: 8px;
 }
 .brief-meta {
     font-family: 'JetBrains Mono', monospace;
@@ -209,7 +209,7 @@ st.markdown("""
 }
 .brief-headline {
     font-family: 'Inter', sans-serif;
-    font-size: 1.70rem;
+    font-size: 1.72rem;
     font-weight: 700;
     color: #F4F4F5;
     line-height: 1.25;
@@ -222,23 +222,45 @@ st.markdown("""
     font-weight: 600;
     padding: 3px 10px;
     border-radius: 3px;
-    margin-bottom: 18px;
+    margin-bottom: 14px;
+}
+.brief-tape {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 4px 0 16px 0;
+}
+.brief-tape-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    color: #E4E4E7;
+    background-color: #14171C;
+    border: 1px solid #242830;
+    padding: 4px 10px;
+    border-radius: 4px;
 }
 .brief-divider { border: none; border-top: 1px solid #1F2227; margin: 18px 0; }
 .brief-sec-label {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.74rem;
     font-weight: 600;
-    color: #71717A;
+    color: #9CA3AF;
     text-transform: uppercase;
     letter-spacing: 0.09em;
-    margin: 20px 0 8px 0;
+    margin: 22px 0 8px 0;
 }
 .brief-body {
-    font-size: 0.98rem;
-    line-height: 1.7;
+    font-size: 0.97rem;
+    line-height: 1.72;
     color: #D4D4D8;
     margin: 0;
+}
+.brief-ptf-box {
+    background-color: #11151C;
+    border-left: 3px solid #38BDF8;
+    border-radius: 4px;
+    padding: 14px 18px;
+    margin-top: 10px;
 }
 .brief-lib-row { padding: 14px 0; border-bottom: 1px solid #1F2227; }
 .brief-lib-title { font-size: 1.06rem; font-weight: 600; color: #F4F4F5; margin-top: 4px; }
@@ -259,15 +281,15 @@ t = {
         "tab_gen": "MARKET BRIEF (SOUHRN)",
         "tab_lib": "ARCHIV REPORTŮ",
         "refresh_btn": "Obnovit",
-        "scan_btn": "AI Sken (Top 15)",
-        "scan_spin": "AI vyhodnocuje sentiment a dopad 15 nejnovějších zpráv...",
+        "scan_btn": "AI Sken (Top 25)",
+        "scan_spin": "AI vyhodnocuje sentiment a dopad 25 nejnovějších zpráv...",
         "filter_lbl": "FILTR ZPRÁV",
         "time_lbl": "ČASOVÉ OKNO",
-        "search_lbl": "HLEDAT TICKER NEBO TÉMA",
-        "search_ph": "Ticker nebo téma (např. NVDA, Fed, oil)...",
+        "search_lbl": "HLEDAT",
+        "search_ph": "Vyhledat...",
         "noise_exp": "Filtr šumu (blokovaná slova a skryté zprávy)",
         "noise_inp": "Vlastní blokovaná slova (oddělená čárkou):",
-        "noise_ph": "např. 401(k), BMW, Moneyist, Buy the Dip",
+        "noise_ph": "Zadat...",
         "noise_reset": "Obnovit skryté zprávy",
         "m_total": "Relevantní zprávy",
         "m_fresh": "Čerstvé (< 3h)",
@@ -295,28 +317,34 @@ t = {
         "why_move": "PROČ TO HÝBE TRHEM (FUNDAMENT)",
         "how_reacted": "JAK TRH REAGOVAL",
         "react_pending": "Doplní se 30 minut po zprávě z minutových cen.",
-        "watch_next": "CO SLEDOVAT DÁL",
+        "watch_next": "CO SLEDOVAT DÁL (KATALYZÁTORY)",
+        "sec_exec": "HLAVNÍ OBRAZ TRHU (EXECUTIVE SUMMARY)",
+        "sec_macro": "MAKRO, CENTRÁLNÍ BANKY & SAZBY",
+        "sec_eq": "AKCIE, SEKTORY & VÝSLEDKY",
+        "sec_geo": "GEOPOLITIKA, KOMODITY & MĚNY",
+        "sec_ptf": "DOPAD NA TVÉ PORTFOLIO & WATCHLIST",
         "ask_news_h": "Vaše otázky k této zprávě",
         "ask_news_sub": "Zeptejte se, proč pohnula trhem, jak reagovaly ceny nebo co k tématu zaznělo v posledních dnech.",
         "ask_news_ph": "Zeptat se AI na tuto zprávu...",
         "save_card": "Uložit zprávu do Archivu (GitHub)",
         "mode_lbl": "REŽIM ANALÝZY",
-        "mode_macro": "MARKET BRIEF (Trh & Makro)",
+        "mode_macro": "GLOBÁLNÍ MARKET BRIEF (Kompletní přehled trhu & světa)",
         "mode_stock": "AKCIE (Ticker)",
-        "macro_preset": "TRŽNÍ OKRUH",
-        "macro_custom": "VLASTNÍ TÉMA",
-        "macro_ph": "Zadejte vlastní téma...",
+        "macro_custom": "VOLITELNÉ VLASTNÍ ZAMĚŘENÍ (nechte prázdné pro kompletní globální přehled)",
+        "macro_ph": "Vyhledat...",
         "tick_db": "DATABÁZE",
         "tick_cust": "VLASTNÍ TICKER",
         "tick_ph": "Vyhledat...",
         "db_ph": "Vybrat...",
-        "btn_ai": "Vygenerovat souhrnný report",
+        "btn_ai_global": "Vygenerovat kompletní Globální Market Brief",
+        "btn_ai_stock": "Vygenerovat AI report pro akcii",
         "btn_save": "Uložit do Archivu (GitHub)",
         "saved_ok": "Uloženo do Archivu a synchronizováno na GitHub.",
         "already_saved": "Již uloženo v Archivu.",
         "spin_search": "Stahování tržních zpráv z CNBC, WSJ, MarketWatch, Seeking Alpha, Investing.com, Fed, Reuters, Yahoo & Watchlistu...",
         "spin_ticker_search": "Stahování čerstvých zpráv přímo pro {tkr}...",
         "spin_ai": "AI analyzuje zprávu, počítá S&P 500 skóre a měří minutovou reakci trhu...",
+        "spin_brief_ai": "AI syntetizuje globální trhy, makro, geopolitiku, komodity a dopad na tvé portfolio...",
         "spin_chat": "AI formuluje odpověď...",
         "err_api": "AI API klíč nebo model nebyl nalezen. Zkontrolujte GROQ_API_KEY v Secrets a Nastavení.",
         "err_ai": "Chyba AI enginu:",
@@ -339,6 +367,7 @@ t = {
         "lib_del": "Smazat",
         "lib_deleted": "Odstraněno z Archivu.",
         "lib_back": "← Zpět do Archivu",
+        "global_topic_lbl": "Globální trhy, Makro & Geopolitika",
         "time_opts": {"ALL": "Vše", "6H": "Posledních 6h", "24H": "Posledních 24h", "72H": "Posledních 72h"},
         "filter_map": {
             "ALL": "Vše",
@@ -348,13 +377,6 @@ t = {
             "MACRO": "Makro & Centrální banky",
             "COMMODITIES": "Komodity",
             "MARKET": "Trh"
-        },
-        "presets": {
-            "US Trh & Indexy (S&P 500, Nasdaq)": "S&P 500 Nasdaq stock market Wall Street",
-            "FED, Inflace & Dluhopisy": "Federal Reserve interest rates CPI inflation treasury yields",
-            "AI & Polovodiče": "AI semiconductors Nvidia data center chip stocks",
-            "Zlato, Ropa & Komodity": "gold price XAUUSD crude oil commodities market",
-            "Makro & Měny (USD, EUR)": "global macro economy EURUSD central banks markets"
         }
     },
     "EN": {
@@ -364,15 +386,15 @@ t = {
         "tab_gen": "MARKET BRIEF (SYNTHESIS)",
         "tab_lib": "REPORT ARCHIVE",
         "refresh_btn": "Refresh",
-        "scan_btn": "AI Scan (Top 15)",
-        "scan_spin": "AI is scoring sentiment & impact for the latest 15 articles...",
+        "scan_btn": "AI Scan (Top 25)",
+        "scan_spin": "AI is scoring sentiment & impact for the latest 25 articles...",
         "filter_lbl": "NEWS FILTER",
         "time_lbl": "TIMEFRAME",
-        "search_lbl": "SEARCH TICKER OR TOPIC",
-        "search_ph": "Ticker or topic (e.g. NVDA, Fed, oil)...",
+        "search_lbl": "SEARCH",
+        "search_ph": "Search...",
         "noise_exp": "Noise filter (blocked keywords & hidden news)",
         "noise_inp": "Custom blocked keywords (comma-separated):",
-        "noise_ph": "e.g. 401(k), BMW, Moneyist, Buy the Dip",
+        "noise_ph": "Enter...",
         "noise_reset": "Restore hidden news",
         "m_total": "Relevant News",
         "m_fresh": "Fresh (< 3h)",
@@ -400,28 +422,34 @@ t = {
         "why_move": "WHY IT MOVES THE MARKET (FUNDAMENTALS)",
         "how_reacted": "HOW THE MARKET REACTED",
         "react_pending": "Populates 30 minutes after the news from 1-minute prices.",
-        "watch_next": "WHAT TO WATCH NEXT",
+        "watch_next": "WHAT TO WATCH NEXT (CATALYSTS)",
+        "sec_exec": "EXECUTIVE SUMMARY & MARKET REGIME",
+        "sec_macro": "MACRO, CENTRAL BANKS & RATES",
+        "sec_eq": "EQUITIES, SECTORS & EARNINGS",
+        "sec_geo": "GEOPOLITICS, COMMODITIES & FX",
+        "sec_ptf": "PORTFOLIO & WATCHLIST IMPACT",
         "ask_news_h": "Your questions about this news",
         "ask_news_sub": "Ask why it moved the market, how prices reacted, or recent context.",
         "ask_news_ph": "Ask AI about this news...",
         "save_card": "Save news card to Archive (GitHub)",
         "mode_lbl": "ANALYSIS MODE",
-        "mode_macro": "MARKET BRIEF (Macro & Market)",
+        "mode_macro": "GLOBAL MARKET BRIEF (Full Market & Macro Synthesis)",
         "mode_stock": "EQUITY (Ticker)",
-        "macro_preset": "MARKET FOCUS",
-        "macro_custom": "CUSTOM TOPIC",
-        "macro_ph": "Enter custom topic...",
+        "macro_custom": "OPTIONAL CUSTOM FOCUS (leave blank for full global market synthesis)",
+        "macro_ph": "Search...",
         "tick_db": "DATABASE",
         "tick_cust": "CUSTOM TICKER",
         "tick_ph": "Search...",
         "db_ph": "Select...",
-        "btn_ai": "Generate Synthesis Report",
+        "btn_ai_global": "Generate Full Global Market Brief",
+        "btn_ai_stock": "Generate Equity AI Report",
         "btn_save": "Save to Archive (GitHub)",
         "saved_ok": "Saved to Archive and synced to GitHub.",
         "already_saved": "Already saved in Archive.",
         "spin_search": "Fetching market news from CNBC, WSJ, MarketWatch, Seeking Alpha, Investing.com, Fed, Reuters, Yahoo & Watchlist...",
         "spin_ticker_search": "Fetching live news directly for {tkr}...",
         "spin_ai": "AI is analyzing article, scoring S&P 500 impact & checking 1m prices...",
+        "spin_brief_ai": "AI is synthesizing global markets, macro, geopolitics, commodities & portfolio impact...",
         "spin_chat": "AI is formulating response...",
         "err_api": "AI API key or model not found. Check GROQ_API_KEY in Secrets and Settings.",
         "err_ai": "AI Engine Error:",
@@ -444,6 +472,7 @@ t = {
         "lib_del": "Delete",
         "lib_deleted": "Removed from Archive.",
         "lib_back": "← Back to Archive",
+        "global_topic_lbl": "Global Markets, Macro & Geopolitics",
         "time_opts": {"ALL": "All", "6H": "Last 6h", "24H": "Last 24h", "72H": "Last 72h"},
         "filter_map": {
             "ALL": "All",
@@ -453,18 +482,10 @@ t = {
             "MACRO": "Macro & Central Banks",
             "COMMODITIES": "Commodities",
             "MARKET": "Market"
-        },
-        "presets": {
-            "US Market & Indices (S&P 500, Nasdaq)": "S&P 500 Nasdaq stock market Wall Street",
-            "FED, Inflation & Bonds": "Federal Reserve interest rates CPI inflation treasury yields",
-            "AI & Semiconductors": "AI semiconductors Nvidia data center chip stocks",
-            "Gold, Oil & Commodities": "gold price XAUUSD crude oil commodities market",
-            "Macro & FX (USD, EUR)": "global macro economy EURUSD central banks markets"
         }
     }
 }
 _ = t.get(current_lang, t["CZ"])
-MACRO_PRESETS = _["presets"]
 
 st.title(_["title"])
 st.caption(_["desc"])
@@ -615,7 +636,13 @@ def parse_llm_json(raw_text):
                 continue
 
     fallback = {}
-    for key in ("titulek", "hlavni_nadpis", "preklad_shrnuti", "kategorie", "rezim", "hlavni_ticker", "co_se_stalo", "proc_to_hybe_trhem", "na_co_se_zamerit"):
+    str_keys = (
+        "titulek", "hlavni_nadpis", "preklad_shrnuti", "kategorie", "rezim",
+        "hlavni_ticker", "hlavni_obraz", "makro_fed", "akcie_sektory",
+        "geopolitika_komodity", "dopad_portfolio", "co_se_stalo",
+        "proc_to_hybe_trhem", "na_co_se_zamerit"
+    )
+    for key in str_keys:
         m = re.search(rf'"{key}"\s*:\s*"([^"]*)', cleaned)
         if m:
             fallback[key] = m.group(1)
@@ -631,7 +658,7 @@ def parse_llm_json(raw_text):
 
     raise ValueError(f"Neplatný JSON z AI enginu: {cleaned[:260]}")
 
-def call_llm_api(messages, api_klic, provider, model_name, temperature=0.15, timeout=30, max_tokens=1400, json_mode=False):
+def call_llm_api(messages, api_klic, provider, model_name, temperature=0.15, timeout=35, max_tokens=1600, json_mode=False):
     url = "https://api.groq.com/openai/v1/chat/completions" if provider == "Groq" else "https://api.openai.com/v1/chat/completions"
     models_to_try = [model_name]
     if provider == "Groq":
@@ -689,6 +716,48 @@ def call_llm_api(messages, api_klic, provider, model_name, temperature=0.15, tim
                 continue
             raise RuntimeError(last_err)
     raise RuntimeError(last_err)
+
+# --- LIVE MARKET TAPE (MACRO SNAPSHOT FOR BRIEF) ---
+@st.cache_data(ttl=300, show_spinner=False)
+def fetch_live_market_tape():
+    tape_specs = [
+        ("S&P 500", "SPY", "price"),
+        ("Nasdaq", "QQQ", "price"),
+        ("VIX", "^VIX", "num"),
+        ("US 10Y", "^TNX", "yield"),
+        ("Gold", "GC=F", "price"),
+        ("WTI Oil", "CL=F", "price"),
+        ("DXY", "DX-Y.NYB", "num")
+    ]
+    syms = [s[1] for s in tape_specs]
+    out = []
+    try:
+        df = yf.download(syms, period="5d", interval="1d", group_by="ticker", progress=False, threads=True)
+        if df is None or df.empty:
+            return []
+        for lbl, sym, fmt in tape_specs:
+            try:
+                sub = df[sym] if isinstance(df.columns, pd.MultiIndex) and sym in df.columns.get_level_values(0) else df
+                closes = sub["Close"].dropna()
+                if len(closes) < 2:
+                    continue
+                last_v = float(closes.iloc[-1])
+                prev_v = float(closes.iloc[-2])
+                if prev_v <= 0:
+                    continue
+                chg_pct = ((last_v / prev_v) - 1.0) * 100.0
+                if fmt == "yield":
+                    val_str = f"{last_v:.2f}%"
+                elif fmt == "price":
+                    val_str = f"${last_v:,.2f}"
+                else:
+                    val_str = f"{last_v:.2f}"
+                out.append({"label": lbl, "symbol": sym, "val_str": val_str, "chg_pct": round(chg_pct, 2)})
+            except Exception:
+                continue
+    except Exception:
+        pass
+    return out
 
 # --- MULTI-SOURCE REAL-TIME NEWS ENGINE ---
 WIRE_FEEDS = [
@@ -892,7 +961,6 @@ def deduplicate_news_items(raw_all):
 def tag_user_tickers(items, user_tickers):
     if not user_tickers:
         return items
-    # Delší tickery první, vyhýbáme se 1písmenným kolizím v běžném textu
     valid_tkrs = sorted([tk for tk in user_tickers if len(tk) >= 2], key=len, reverse=True)
     if not valid_tkrs:
         return items
@@ -949,7 +1017,6 @@ def fetch_live_wire_feed(user_tickers_tuple):
         yf_url = f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={tkr}®ion=US&lang=en-US"
         tasks.append((f"Watchlist ({tkr})", yf_url, "EQUITIES", tkr))
 
-    # Dávkový Google News fallback pro portfolio & watchlist (funguje i při blokaci Yahoo z cloudu)
     for i in range(0, min(len(user_list), 24), 8):
         chunk = user_list[i:i + 8]
         q_wl = requests.utils.quote("(" + " OR ".join(f'"{tk}"' for tk in chunk) + ") (stock OR shares OR earnings) when:7d")
@@ -984,7 +1051,7 @@ def scrape_article_body(url, fallback_summary):
         pass
     return fallback_summary
 
-# --- BATCH AI SENTIMENT SCANNER (1-CLICK TOP 15) ---
+# --- BATCH AI SENTIMENT SCANNER (1-CLICK TOP 25) ---
 def batch_scan_headlines(items_slice, api_klic, provider, model_name):
     lines = "\n".join([f"- ID:{it['id']} | {it['title']}" for it in items_slice])
     prompt = f"""You are a quantitative S&P 500 sentiment engine.
@@ -998,7 +1065,7 @@ Headlines:
         raw_out = call_llm_api(
             [{"role": "user", "content": prompt}],
             api_klic, provider, model_name,
-            temperature=0.05, timeout=30, max_tokens=1400, json_mode=True
+            temperature=0.05, timeout=40, max_tokens=2200, json_mode=True
         )
         parsed = parse_llm_json(raw_out)
         res_map = {}
@@ -1226,20 +1293,23 @@ def render_news_card(card_obj):
         st.markdown(f"**{card_obj.get('title', '')}**")
         st.write(card_obj.get("full_text") or card_obj.get("summary") or "")
 
-# --- MARKET BRIEF GENERATOR ---
+# --- GLOBAL & EQUITY MARKET BRIEF COLLECTOR ---
 @st.cache_data(ttl=600, show_spinner=False)
-def fetch_brief_news(query_str, is_ticker=True, user_tickers_tuple=()):
+def fetch_brief_news(query_str="", is_ticker=False, user_tickers_tuple=()):
     collected = []
 
-    if is_ticker:
+    if is_ticker and query_str:
         sym = query_str.strip().upper()
         comp_name = resolve_ticker_company_name(sym)
         tkr_items = fetch_ticker_specific_news(sym, comp_name)
         for it in tkr_items:
             collected.append({
                 "title": it["title"],
+                "summary": it.get("summary", "")[:180],
                 "link": it["link"],
                 "publisher": it["source"],
+                "topic_key": it.get("topic_key", "EQUITIES"),
+                "ticker": it.get("ticker") or sym,
                 "pub_time_str": it["pub_cz"] if current_lang == "CZ" else it["pub_en"],
                 "_ts": it.get("_ts", 0.0)
             })
@@ -1249,47 +1319,54 @@ def fetch_brief_news(query_str, is_ticker=True, user_tickers_tuple=()):
             if (it.get("ticker") or "").upper() == sym or rx_tkr.search(f"{it['title']} {it['summary']}"):
                 collected.append({
                     "title": it["title"],
+                    "summary": it.get("summary", "")[:180],
                     "link": it["link"],
                     "publisher": it["source"],
+                    "topic_key": it.get("topic_key", "EQUITIES"),
+                    "ticker": sym,
                     "pub_time_str": it["pub_cz"] if current_lang == "CZ" else it["pub_en"],
                     "_ts": it.get("_ts", 0.0)
                 })
-    else:
-        wire_all = fetch_live_wire_feed(user_tickers_tuple)
-        q_low = query_str.lower()
+        collected.sort(key=lambda x: x.get("_ts", 0.0), reverse=True)
+        final_list = []
+        for row in collected:
+            t_low = row["title"].lower()
+            if any(SequenceMatcher(None, t_low[:70], ex["title"].lower()[:70]).ratio() > 0.80 for ex in final_list):
+                continue
+            row.pop("_ts", None)
+            final_list.append(row)
+            if len(final_list) >= 18:
+                break
+        return final_list
 
-        if "s&p 500" in q_low or "nasdaq" in q_low or "wall street" in q_low:
-            kw_tuple = ("s&p", "nasdaq", "dow", "stock", "stocks", "market", "wall street", "rally", "selloff", "index", "russell", "etf")
-        elif "federal reserve" in q_low or "cpi" in q_low or "inflation" in q_low:
-            kw_tuple = ("fed", "federal reserve", "powell", "fomc", "inflation", "cpi", "ppi", "pce", "treasury", "yield", "rate", "rates", "bond")
-        elif "semiconductor" in q_low or "nvidia" in q_low or "chip" in q_low:
-            kw_tuple = ("ai", "artificial intelligence", "semiconductor", "chip", "chips", "nvidia", "data center", "broadcom", "amd", "tsmc", "asml", "gpu")
-        elif "gold" in q_low or "crude oil" in q_low or "commodit" in q_low:
-            kw_tuple = ("gold", "oil", "crude", "wti", "brent", "silver", "copper", "opec", "natural gas", "commodity", "commodities")
-        elif "eurusd" in q_low or "central bank" in q_low:
-            kw_tuple = ("dollar", "dxy", "euro", "yen", "ecb", "boj", "central bank", "currency", "forex", "gdp", "economy", "tariff")
-        else:
-            kw_tuple = tuple(w.strip() for w in re.split(r"[\s,]+", q_low) if len(w.strip()) >= 2)
+    # GLOBÁLNÍ MARKET BRIEF (nebo vlastní téma)
+    wire_all = fetch_live_wire_feed(user_tickers_tuple)
+    user_set = set(str(x).upper() for x in user_tickers_tuple)
 
+    if query_str and query_str.strip():
+        q_low = query_str.strip().lower()
+        kw_tuple = tuple(w.strip() for w in re.split(r"[\s,]+", q_low) if len(w.strip()) >= 2)
         for it in wire_all:
             hay = f"{it['title']} {it['summary']}".lower()
             if any(kw in hay for kw in kw_tuple):
                 collected.append({
                     "title": it["title"],
+                    "summary": it.get("summary", "")[:160],
                     "link": it["link"],
                     "publisher": it["source"],
+                    "topic_key": it.get("topic_key", "MARKET"),
+                    "ticker": it.get("ticker") or "",
                     "pub_time_str": it["pub_cz"] if current_lang == "CZ" else it["pub_en"],
                     "_ts": it.get("_ts", 0.0)
                 })
-
-        if len(collected) < 5:
+        if len(collected) < 8:
             try:
                 q_encoded = requests.utils.quote(f"{query_str} when:7d")
                 url = f"https://news.google.com/rss/search?q={q_encoded}&hl=en-US&gl=US&ceid=US:en"
-                resp = requests.get(url, headers=get_headers(), timeout=7)
+                resp = requests.get(url, headers=get_headers(), timeout=8)
                 if resp.status_code == 200:
                     root = ET.fromstring(resp.content)
-                    for item in root.findall(".//item")[:12]:
+                    for item in root.findall(".//item")[:15]:
                         title = item.find("title").text if item.find("title") is not None else _["no_title"]
                         link = item.find("link").text if item.find("link") is not None else "#"
                         pub_raw = item.find("pubDate").text if item.find("pubDate") is not None else ""
@@ -1300,49 +1377,127 @@ def fetch_brief_news(query_str, is_ticker=True, user_tickers_tuple=()):
                         except Exception:
                             pub_str = pub_raw[:22] if len(pub_raw) > 22 else (pub_raw or _["no_time"])
                             ts = 0.0
-                        collected.append({"title": title, "link": link, "publisher": "Google News", "pub_time_str": pub_str, "_ts": ts})
+                        collected.append({
+                            "title": title, "summary": "", "link": link, "publisher": "Google News",
+                            "topic_key": "MARKET", "ticker": "", "pub_time_str": pub_str, "_ts": ts
+                        })
             except Exception:
                 pass
+        collected.sort(key=lambda x: x.get("_ts", 0.0), reverse=True)
+        final_list = []
+        for row in collected:
+            t_low = row["title"].lower()
+            if any(SequenceMatcher(None, t_low[:70], ex["title"].lower()[:70]).ratio() > 0.80 for ex in final_list):
+                continue
+            row.pop("_ts", None)
+            final_list.append(row)
+            if len(final_list) >= 20:
+                break
+        return final_list
 
-    collected.sort(key=lambda x: x.get("_ts", 0.0), reverse=True)
-    final_list = []
-    for row in collected:
-        t_low = row["title"].lower()
-        if any(SequenceMatcher(None, t_low[:70], ex["title"].lower()[:70]).ratio() > 0.80 for ex in final_list):
+    # KOMPLETNÍ STRATIFIKOVANÝ GLOBÁLNÍ MIX (všechny pilíře trhu + portfolio/watchlist)
+    buckets = {"MACRO": 7, "MARKET": 7, "EQUITIES": 7, "TRADE": 6, "COMMODITIES": 5}
+    counts = {k: 0 for k in buckets}
+    wl_count = 0
+    wl_limit = 6
+    picked = []
+    seen_ids = set()
+
+    for it in wire_all:
+        if it["id"] in seen_ids:
             continue
-        row.pop("_ts", None)
-        final_list.append(row)
-        if len(final_list) >= 14:
+        tkey = it.get("topic_key", "MARKET")
+        tk_hit = (it.get("ticker") or "").upper()
+        take = False
+        if tk_hit in user_set and wl_count < wl_limit:
+            wl_count += 1
+            take = True
+        elif tkey in buckets and counts[tkey] < buckets[tkey]:
+            counts[tkey] += 1
+            take = True
+
+        if take:
+            seen_ids.add(it["id"])
+            picked.append({
+                "title": it["title"],
+                "summary": it.get("summary", "")[:150],
+                "link": it["link"],
+                "publisher": it["source"],
+                "topic_key": tkey,
+                "ticker": tk_hit,
+                "pub_time_str": it["pub_cz"] if current_lang == "CZ" else it["pub_en"],
+                "_ts": it.get("_ts", 0.0)
+            })
+        if len(picked) >= 34:
             break
 
-    return final_list
+    picked.sort(key=lambda x: x.get("_ts", 0.0), reverse=True)
+    for row in picked:
+        row.pop("_ts", None)
+    return picked
 
-def generuj_ai_report(tema, typ, zpravy_text, api_klic, provider, model_name, lang):
+def generuj_ai_report(tema, typ, zpravy_text, market_tape, api_klic, provider, model_name, lang, ptf_list, wl_list):
     lang_rules = (
-        "Piš 100% čistou, přirozenou a gramaticky správnou češtinou bez anglicismů."
-        if lang == "CZ" else "Write 100% pure, natural institutional English focused on recent market developments."
+        "Piš 100% čistou, přirozenou a spisovnou češtinou na úrovni institucionálního analytika bez anglicismů a bez vaty."
+        if lang == "CZ" else "Write 100% pure, concise, institutional English in the style of a Goldman Sachs / Bloomberg morning desk brief."
     )
-    kontext_role = "souhrnný makro a tržní přehled" if typ == "MARKET BRIEF" else f"analýzu akcie {tema}"
-    prompt = f"""Jsi analytik akciového trhu a makra připravující přehled pro {kontext_role} ({tema}).
+    tape_str = ", ".join([f"{m['label']}: {m['val_str']} ({m['chg_pct']:+.2f}%)" for m in market_tape]) if market_tape else "N/A"
+
+    if typ == "MARKET BRIEF":
+        prompt = f"""Jsi Chief Market Strategist připravující kompletní institucionální Globální Market Brief ({tema}).
 {lang_rules}
-Syntetizuj níže uvedené nejnovější zprávy do jasného, věcného reportu. Vrať VÝHRADNĚ platný JSON bez neescapovaných uvozovek uvnitř řetězců.
-Zprávy:
+Syntetizuj níže uvedená živá tržní data a všechny klíčové zprávy napříč ekonomikou, centrálními bankami, akciemi, geopolitikou i komoditami do jednoho uceleného reportu.
+Vrať VÝHRADNĚ platný JSON bez neescapovaných uvozovek uvnitř řetězců. Používej pouze fakta a čísla z přiložených dat.
+
+ŽIVÁ TRŽNÍ DATA:
+{tape_str}
+
+MOJE PORTFOLIO: {", ".join(ptf_list) if ptf_list else "žádné"}
+MŮJ WATCHLIST: {", ".join(wl_list) if wl_list else "žádný"}
+
+ZPRÁVY NAPŘÍČ TRHY:
 {zpravy_text}
 
 Struktura JSON:
 {{
-    "hlavni_nadpis": "Výstižný, věcný titulek shrnující hlavní dění.",
+    "hlavni_nadpis": "Výstižný, silný titulek shrnující hlavní režim a dění na globálních trzích.",
     "rezim": "RISK-ON" nebo "RISK-OFF" nebo "NEUTRAL",
-    "sentiment_skore": <desetinné číslo od -1.0 do 1.0>,
-    "co_se_stalo": "Shrnutí hlavních událostí v 4–6 věcných větách s konkrétními čísly.",
-    "proc_to_hybe_trhem": "Dopad na trhy, sazby, marže, valuace a likviditu.",
-    "na_co_se_zamerit": "2–3 konkrétní faktory nebo úrovně ke sledování jako prostý text."
+    "sentiment_skore": <desetinné číslo od -1.00 do 1.00>,
+    "hlavni_obraz": "3-5 hutných vět shrnujících celkový obraz trhu, náladu investorů a hlavní hybatel dne s konkrétními čísly.",
+    "makro_fed": "3-4 věty o centrálních bankách (Fed/ECB), inflaci, sazbách, dluhopisech a makrodatech.",
+    "akcie_sektory": "3-4 věty o hlavních indexech, výsledcích firem, AI/technologiích a sektorové rotaci.",
+    "geopolitika_komodity": "2-4 věty o clech, obchodních válkách, geopolitice, ropě, zlatu a měnách (USD).",
+    "dopad_portfolio": "2-4 věty vyhodnocující přímý nebo sektorový dopad aktuálního dění na tickery z Mého Portfolia a Watchlistu.",
+    "na_co_se_zamerit": "3 konkrétní katalyzátory, cenové úrovně nebo makro události ke sledování v nejbližších dnech jako souvislý text."
 }}"""
+        max_tok = 3000
+    else:
+        prompt = f"""Jsi seniorní akciový analytik připravující hloubkový zpravodajský přehled pro akcii {tema}.
+{lang_rules}
+Syntetizuj níže uvedené nejnovější zprávy do jasného, věcného reportu. Vrať VÝHRADNĚ platný JSON bez neescapovaných uvozovek uvnitř řetězců.
+
+ŽIVÝ KONTEXT TRHU:
+{tape_str}
+
+ZPRÁVY PRO {tema}:
+{zpravy_text}
+
+Struktura JSON:
+{{
+    "hlavni_nadpis": "Výstižný, věcný titulek shrnující hlavní dění kolem {tema}.",
+    "rezim": "RISK-ON" nebo "RISK-OFF" nebo "NEUTRAL",
+    "sentiment_skore": <desetinné číslo od -1.00 do 1.00>,
+    "co_se_stalo": "Shrnutí hlavních událostí v 4-6 věcných větách s konkrétními čísly.",
+    "proc_to_hybe_trhem": "Dopad na valuaci, marže, růst tržeb, konkurenční pozici a sentiment investorů.",
+    "na_co_se_zamerit": "2-3 konkrétní faktory, katalyzátory nebo rizika ke sledování jako prostý text."
+}}"""
+        max_tok = 2200
+
     try:
         vysledek = call_llm_api(
             [{"role": "user", "content": prompt}],
             api_klic, provider, model_name,
-            temperature=0.1, timeout=35, max_tokens=2200, json_mode=True
+            temperature=0.1, timeout=45, max_tokens=max_tok, json_mode=True
         )
         return parse_llm_json(vysledek)
     except Exception as e:
@@ -1355,7 +1510,7 @@ def chat_s_ai(otazka, context_str, historie, api_klic, provider, model_name, lan
         messages.append({"role": msg["role"], "content": msg["content"]})
     messages.append({"role": "user", "content": otazka})
     try:
-        return call_llm_api(messages, api_klic, provider, model_name, temperature=0.25, timeout=25, max_tokens=1100)
+        return call_llm_api(messages, api_klic, provider, model_name, temperature=0.25, timeout=30, max_tokens=1200)
     except Exception as e:
         return f"AI Error ({e})."
 
@@ -1373,30 +1528,64 @@ def vykresli_report_kartu(rep):
     else:
         badge_bg, badge_fg = "rgba(161,161,170,0.14)", "#A1A1AA"
 
+    tape_html = ""
+    tape_items = rep.get("market_tape") or []
+    if tape_items:
+        pills = []
+        for m in tape_items:
+            c_pct = float(m.get("chg_pct", 0.0))
+            c_col = "#22C55E" if c_pct > 0 else ("#EF4444" if c_pct < 0 else "#A1A1AA")
+            pills.append(
+                f'<span class="brief-tape-pill"><b>{m.get("label", "")}</b> {m.get("val_str", "")} '
+                f'<span style="color:{c_col};">{c_pct:+.2f}%</span></span>'
+            )
+        tape_html = f'<div class="brief-tape">{"".join(pills)}</div>'
+
+    sections_html = []
+    if rep.get("hlavni_obraz"):
+        sections_html.append(f'<div class="brief-sec-label">{_["sec_exec"]}</div><p class="brief-body">{rep["hlavni_obraz"]}</p>')
+    if rep.get("makro_fed"):
+        sections_html.append(f'<div class="brief-sec-label">{_["sec_macro"]}</div><p class="brief-body">{rep["makro_fed"]}</p>')
+    if rep.get("akcie_sektory"):
+        sections_html.append(f'<div class="brief-sec-label">{_["sec_eq"]}</div><p class="brief-body">{rep["akcie_sektory"]}</p>')
+    if rep.get("geopolitika_komodity"):
+        sections_html.append(f'<div class="brief-sec-label">{_["sec_geo"]}</div><p class="brief-body">{rep["geopolitika_komodity"]}</p>')
+    if rep.get("dopad_portfolio"):
+        sections_html.append(
+            f'<div class="brief-sec-label">{_["sec_ptf"]}</div>'
+            f'<div class="brief-ptf-box"><p class="brief-body">{rep["dopad_portfolio"]}</p></div>'
+        )
+
+    # Zpětná kompatibilita pro akciové reporty a starší archivované reporty
+    if not sections_html:
+        if rep.get("co_se_stalo"):
+            sections_html.append(f'<div class="brief-sec-label">{_["what_happened"]}</div><p class="brief-body">{rep["co_se_stalo"]}</p>')
+        if rep.get("proc_to_hybe_trhem"):
+            sections_html.append(f'<div class="brief-sec-label">{_["why_move"]}</div><p class="brief-body">{rep["proc_to_hybe_trhem"]}</p>')
+
     watch_val = rep.get("na_co_se_zamerit", "")
     if isinstance(watch_val, list):
         watch_val = " ".join([str(x) for x in watch_val])
-    watch_html = f'<div class="brief-sec-label">{_["watch_next"]}</div><p class="brief-body">{watch_val}</p>' if watch_val else ""
+    if watch_val:
+        sections_html.append(f'<div class="brief-sec-label">{_["watch_next"]}</div><p class="brief-body">{watch_val}</p>')
 
     html_card = (
         f'<div class="brief-article">'
         f'<div class="brief-meta">{rep.get("datum", "")}  ·  {rep.get("typ", "")}  ·  {rep.get("tema", "")}</div>'
         f'<h1 class="brief-headline">{rep.get("hlavni_nadpis", "")}</h1>'
         f'<span class="brief-badge" style="background-color:{badge_bg}; color:{badge_fg};">{rezim}   {skore:+.2f}</span>'
+        f'{tape_html}'
         f'<hr class="brief-divider" />'
-        f'<div class="brief-sec-label">{_["what_happened"]}</div>'
-        f'<p class="brief-body">{rep.get("co_se_stalo", "")}</p>'
-        f'<div class="brief-sec-label">{_["why_move"]}</div>'
-        f'<p class="brief-body">{rep.get("proc_to_hybe_trhem", "")}</p>'
-        f'{watch_html}'
+        f'{"".join(sections_html)}'
         f'</div>'
     )
     st.markdown(html_card, unsafe_allow_html=True)
 
     if rep.get("zdroje"):
-        with st.expander(_["sources"]):
+        with st.expander(f"{_['sources']} ({len(rep['zdroje'])})"):
             for article in rep["zdroje"]:
-                st.markdown(f"- `{article.get('pub_time_str', '')}` · [{article.get('title', '')}]({article.get('link', '#')})")
+                tag = f" `{article.get('topic_key')}`" if article.get("topic_key") else ""
+                st.markdown(f"- `{article.get('pub_time_str', '')}`{tag} · [{article.get('title', '')}]({article.get('link', '#')})")
 
 # --- MAIN TABS ---
 tab_live, tab_gen, tab_lib = st.tabs([_["tab_live"], _["tab_gen"], _["tab_lib"]])
@@ -1494,6 +1683,7 @@ with tab_live:
             fetch_live_wire_feed.clear()
             fetch_ticker_specific_news.clear()
             fetch_brief_news.clear()
+            fetch_live_market_tape.clear()
             st.session_state.live_visible_count = 50
             st.rerun()
 
@@ -1566,7 +1756,7 @@ with tab_live:
             filtered_wire.append(it)
 
         if do_batch_scan and filtered_wire:
-            to_scan = [it for it in filtered_wire[:15] if it["id"] not in st.session_state.live_quick_scores]
+            to_scan = [it for it in filtered_wire[:25] if it["id"] not in st.session_state.live_quick_scores]
             if to_scan:
                 with st.spinner(_["scan_spin"]):
                     sc_map, sc_err = batch_scan_headlines(to_scan, api_key, model_provider, selected_model)
@@ -1585,7 +1775,6 @@ with tab_live:
             if rid not in unique_analyzed or c_val.get("lang") == current_lang:
                 unique_analyzed[rid] = c_val
 
-        # Kombinovaný sentiment (detailní karty mají přednost před rychlým skenem)
         combined_scores = {}
         for rid, qv in st.session_state.live_quick_scores.items():
             if rid not in st.session_state.live_excluded_sentiment:
@@ -1693,40 +1882,55 @@ with tab_gen:
     is_macro = (mode == _["mode_macro"])
 
     target_label = None
-    search_query = None
+    search_query = ""
+    btn_label = _["btn_ai_global"] if is_macro else _["btn_ai_stock"]
 
     if is_macro:
-        c1, c2 = st.columns([1.2, 1.8])
-        preset_name = c1.selectbox(_["macro_preset"], list(MACRO_PRESETS.keys()))
-        custom_topic = c2.text_input(_["macro_custom"], placeholder=_["macro_ph"])
-        if custom_topic.strip():
-            target_label = custom_topic.strip()
-            search_query = custom_topic.strip()
+        custom_topic = st.text_input(_["macro_custom"], placeholder=_["macro_ph"]).strip()
+        if custom_topic:
+            target_label = custom_topic
+            search_query = custom_topic
         else:
-            target_label = preset_name
-            search_query = MACRO_PRESETS[preset_name]
+            target_label = _["global_topic_lbl"]
+            search_query = ""
     else:
         c1, c2 = st.columns([1.2, 1.2])
         custom_val = c1.text_input(_["tick_cust"], placeholder=_["tick_ph"])
         dropdown_val = c2.selectbox(_["tick_db"], tickers, index=None, placeholder=_["db_ph"])
         vybrany_ticker = custom_val.strip().upper() if custom_val.strip() else dropdown_val
         target_label = vybrany_ticker
-        search_query = vybrany_ticker
+        search_query = vybrany_ticker or ""
 
     if target_label:
-        if st.button(_["btn_ai"], use_container_width=True, type="primary"):
+        if st.button(btn_label, use_container_width=True, type="primary"):
             with st.spinner(_["spin_search"]):
                 news_data = fetch_brief_news(search_query, is_ticker=(not is_macro), user_tickers_tuple=tuple(tickers))
+                market_tape = fetch_live_market_tape()
             if not news_data:
                 st.warning(_["err_news"])
             else:
-                agregovany_text = "\n".join([f"- {n['pub_time_str']} ({n['publisher']}): {n['title']}" for n in news_data])
+                lines_brief = []
+                for n in news_data:
+                    tag_t = f"[{n.get('topic_key', 'MARKET')}]"
+                    tkr_t = f" ({n['ticker']})" if n.get("ticker") else ""
+                    snip = f" — {n['summary']}" if n.get("summary") else ""
+                    lines_brief.append(f"- {n['pub_time_str']} {tag_t}{tkr_t} ({n['publisher']}): {n['title']}{snip}")
+                agregovany_text = "\n".join(lines_brief)
                 typ_str = "MARKET BRIEF" if is_macro else "AKCIE"
-                with st.spinner(_["spin_ai"]):
-                    analyza = generuj_ai_report(target_label, typ_str, agregovany_text, api_key, model_provider, selected_model, current_lang)
+
+                with st.spinner(_["spin_brief_ai"] if is_macro else _["spin_ai"]):
+                    analyza = generuj_ai_report(
+                        target_label, typ_str, agregovany_text, market_tape,
+                        api_key, model_provider, selected_model, current_lang,
+                        portfolio_tickers, watchlist_tickers
+                    )
                     if "error" not in analyza:
                         now_dt = datetime.now(ZoneInfo("Europe/Prague"))
-                        rep_id = f"{now_dt.strftime('%Y%m%d_%H%M%S')}_{'MACRO' if is_macro else target_label}"
+                        rep_id = f"{now_dt.strftime('%Y%m%d_%H%M%S')}_{'GLOBAL' if is_macro else target_label}"
+                        try:
+                            sc_num = float(analyza.get("sentiment_skore", 0.0))
+                        except Exception:
+                            sc_num = 0.0
                         st.session_state.lab_current_report = {
                             "id": rep_id,
                             "datum": now_dt.strftime("%d. %m. %Y %H:%M"),
@@ -1734,7 +1938,13 @@ with tab_gen:
                             "tema": target_label,
                             "hlavni_nadpis": analyza.get("hlavni_nadpis", ""),
                             "rezim": analyza.get("rezim", "NEUTRAL"),
-                            "sentiment_skore": float(analyza.get("sentiment_skore", 0.0)),
+                            "sentiment_skore": sc_num,
+                            "market_tape": market_tape,
+                            "hlavni_obraz": analyza.get("hlavni_obraz", ""),
+                            "makro_fed": analyza.get("makro_fed", ""),
+                            "akcie_sektory": analyza.get("akcie_sektory", ""),
+                            "geopolitika_komodity": analyza.get("geopolitika_komodity", ""),
+                            "dopad_portfolio": analyza.get("dopad_portfolio", ""),
                             "co_se_stalo": analyza.get("co_se_stalo", ""),
                             "proc_to_hybe_trhem": analyza.get("proc_to_hybe_trhem", ""),
                             "na_co_se_zamerit": analyza.get("na_co_se_zamerit", ""),
@@ -1830,7 +2040,7 @@ with tab_lib:
                 if typ_filtr == _["lib_stock_lbl"] and r_typ not in ("AKCIE", "EQUITY"):
                     continue
                 if hledat:
-                    haystack = f"{r.get('tema', '')} {r.get('hlavni_nadpis', '')} {r.get('co_se_stalo', '')}".lower()
+                    haystack = f"{r.get('tema', '')} {r.get('hlavni_nadpis', '')} {r.get('hlavni_obraz', '')} {r.get('co_se_stalo', '')}".lower()
                     if hledat not in haystack:
                         continue
                 filtered.append(r)
