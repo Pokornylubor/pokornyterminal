@@ -59,9 +59,9 @@ st.markdown("""
 }
 .news-time {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: #71717A;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 .news-title {
     font-family: 'Inter', sans-serif;
@@ -92,20 +92,49 @@ st.markdown("""
 }
 .news-cat-pill {
     font-family: 'Inter', sans-serif;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 600;
     color: #E4E4E7;
     background-color: #181B20;
     border: 1px solid #272A30;
-    padding: 3px 10px;
-    border-radius: 5px;
+    padding: 2px 9px;
+    border-radius: 4px;
 }
 .news-score-pill {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 5px;
+    padding: 2px 9px;
+    border-radius: 4px;
+}
+.badge-ptf {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #38BDF8;
+    background: rgba(56,189,248,0.14);
+    border: 1px solid rgba(56,189,248,0.35);
+    padding: 1px 6px;
+    border-radius: 3px;
+}
+.badge-wl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #FBBF24;
+    background: rgba(251,191,36,0.14);
+    border: 1px solid rgba(251,191,36,0.35);
+    padding: 1px 6px;
+    border-radius: 3px;
+}
+.badge-imp-high {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #F87171;
+    background: rgba(239,68,68,0.15);
+    padding: 1px 6px;
+    border-radius: 3px;
 }
 .news-caption {
     font-size: 0.80rem;
@@ -153,11 +182,11 @@ st.markdown("""
     margin: 0;
 }
 .news-feed-row {
-    padding: 12px 14px;
+    padding: 11px 14px;
     border-bottom: 1px solid #1F2227;
 }
 .news-feed-title {
-    font-size: 1.01rem;
+    font-size: 1.00rem;
     font-weight: 600;
     color: #F4F4F5;
     margin-top: 3px;
@@ -229,23 +258,29 @@ t = {
         "tab_live": "ŽIVÝ RADAR",
         "tab_gen": "MARKET BRIEF (SOUHRN)",
         "tab_lib": "ARCHIV REPORTŮ",
-        "refresh_btn": "Obnovit zprávy",
+        "refresh_btn": "Obnovit",
+        "scan_btn": "AI Sken (Top 15)",
+        "scan_spin": "AI vyhodnocuje sentiment a dopad 15 nejnovějších zpráv...",
         "filter_lbl": "FILTR ZPRÁV",
+        "time_lbl": "ČASOVÉ OKNO",
         "search_lbl": "HLEDAT TICKER NEBO TÉMA",
-        "search_ph": "Vyhledat...",
+        "search_ph": "Ticker nebo téma (např. NVDA, Fed, oil)...",
         "noise_exp": "Filtr šumu (blokovaná slova a skryté zprávy)",
         "noise_inp": "Vlastní blokovaná slova (oddělená čárkou):",
         "noise_ph": "např. 401(k), BMW, Moneyist, Buy the Dip",
         "noise_reset": "Obnovit skryté zprávy",
+        "m_total": "Relevantní zprávy",
+        "m_fresh": "Čerstvé (< 3h)",
+        "m_wl": "Portfolio / Watchlist",
+        "m_sent": "S&P 500 Sentiment",
         "feed_count": "Zobrazeno {shown} z {total} relevantních tržních zpráv",
         "ticker_match_info": "Zobrazeny zprávy pro ticker **{tkr}** ({name})",
         "load_more": "Načíst dalších 50 zpráv",
-        "session_stats": "Započítáno v sentimentu: **{cnt}** zpráv | Kumulativní S&P 500 Sentiment: **{reg} ({sc:+.4f})**",
-        "sent_mgr_exp": "Spravovat zprávy v celkovém sentimentu",
+        "sent_mgr_exp": "Spravovat zprávy v celkovém sentimentu ({cnt})",
         "sent_include": "Započítat do celkového S&P 500 sentimentu",
         "sent_remove": "Odebrat",
-        "sent_excluded_tag": "(vypnuto ze sentimentu)",
-        "open_card": "AI Vysvětlení →",
+        "sent_excluded_tag": "(vypnuto)",
+        "open_card": "AI Rozbor →",
         "open_cached": "Otevřít kartu →",
         "back_feed": "← Zpět na živý přehled zpráv",
         "btn_tr_other": "Strojový překlad → EN",
@@ -304,6 +339,7 @@ t = {
         "lib_del": "Smazat",
         "lib_deleted": "Odstraněno z Archivu.",
         "lib_back": "← Zpět do Archivu",
+        "time_opts": {"ALL": "Vše", "6H": "Posledních 6h", "24H": "Posledních 24h", "72H": "Posledních 72h"},
         "filter_map": {
             "ALL": "Vše",
             "WATCHLIST": "Moje Portfolio & Watchlist",
@@ -327,23 +363,29 @@ t = {
         "tab_live": "LIVE RADAR",
         "tab_gen": "MARKET BRIEF (SYNTHESIS)",
         "tab_lib": "REPORT ARCHIVE",
-        "refresh_btn": "Refresh News",
+        "refresh_btn": "Refresh",
+        "scan_btn": "AI Scan (Top 15)",
+        "scan_spin": "AI is scoring sentiment & impact for the latest 15 articles...",
         "filter_lbl": "NEWS FILTER",
+        "time_lbl": "TIMEFRAME",
         "search_lbl": "SEARCH TICKER OR TOPIC",
-        "search_ph": "Search...",
+        "search_ph": "Ticker or topic (e.g. NVDA, Fed, oil)...",
         "noise_exp": "Noise filter (blocked keywords & hidden news)",
         "noise_inp": "Custom blocked keywords (comma-separated):",
         "noise_ph": "e.g. 401(k), BMW, Moneyist, Buy the Dip",
         "noise_reset": "Restore hidden news",
+        "m_total": "Relevant News",
+        "m_fresh": "Fresh (< 3h)",
+        "m_wl": "Portfolio / Watchlist",
+        "m_sent": "S&P 500 Sentiment",
         "feed_count": "Showing {shown} of {total} relevant market articles",
         "ticker_match_info": "Showing news for ticker **{tkr}** ({name})",
         "load_more": "Load 50 more articles",
-        "session_stats": "Included in sentiment: **{cnt}** news | Cumulative S&P 500 Sentiment: **{reg} ({sc:+.4f})**",
-        "sent_mgr_exp": "Manage news in cumulative sentiment",
+        "sent_mgr_exp": "Manage news in cumulative sentiment ({cnt})",
         "sent_include": "Include in cumulative S&P 500 sentiment",
         "sent_remove": "Remove",
-        "sent_excluded_tag": "(excluded from sentiment)",
-        "open_card": "AI Explanation →",
+        "sent_excluded_tag": "(excluded)",
+        "open_card": "AI Brief →",
         "open_cached": "Open Card →",
         "back_feed": "← Back to live news feed",
         "btn_tr_other": "Machine Translation → CZ",
@@ -402,6 +444,7 @@ t = {
         "lib_del": "Delete",
         "lib_deleted": "Removed from Archive.",
         "lib_back": "← Back to Archive",
+        "time_opts": {"ALL": "All", "6H": "Last 6h", "24H": "Last 24h", "72H": "Last 72h"},
         "filter_map": {
             "ALL": "All",
             "WATCHLIST": "My Portfolio & Watchlist",
@@ -467,9 +510,11 @@ def save_archive(archive_list, commit_msg="AI Radar: Aktualizace archivu"):
 
 app_data = load_app_data()
 saved_settings = app_data.get("settings", {})
-portfolio_tickers = app_data.get("portfolio", [])
-watchlist_tickers = app_data.get("watchlist", [])
-tickers = sorted(list(set(portfolio_tickers + watchlist_tickers)))
+portfolio_tickers = [str(x).upper().strip() for x in app_data.get("portfolio", []) if str(x).strip()]
+watchlist_tickers = [str(x).upper().strip() for x in app_data.get("watchlist", []) if str(x).strip()]
+portfolio_set = set(portfolio_tickers)
+watchlist_set = set(watchlist_tickers)
+tickers = sorted(list(portfolio_set | watchlist_set))
 
 api_key = str(st.secrets.get("GROQ_API_KEY", "")).strip()
 model_provider = st.session_state.get("ai_provider", saved_settings.get("ai_provider", "Groq"))
@@ -483,6 +528,7 @@ if not api_key or not selected_model:
 for key, default in [
     ("live_selected_item", None),
     ("live_analyzed_cache", {}),
+    ("live_quick_scores", {}),
     ("live_card_lang_override", {}),
     ("live_excluded_sentiment", set()),
     ("live_chat_history", {}),
@@ -644,7 +690,7 @@ def call_llm_api(messages, api_klic, provider, model_name, temperature=0.15, tim
             raise RuntimeError(last_err)
     raise RuntimeError(last_err)
 
-# --- MULTI-SOURCE REAL-TIME NEWS ENGINE (STRICT MARKET FILTERING) ---
+# --- MULTI-SOURCE REAL-TIME NEWS ENGINE ---
 WIRE_FEEDS = [
     ("CNBC Top News", "https://www.cnbc.com/id/100003114/device/rss/rss.html", "MARKET"),
     ("CNBC World Markets", "https://www.cnbc.com/id/15837362/device/rss/rss.html", "MARKET"),
@@ -730,6 +776,15 @@ def format_timestamp(dt_utc, lang="CZ"):
         return f"{day_abbr} {dt_prg.strftime('%Y-%m-%d %H:%M')} CET"
     day_abbr = CZ_DAYS.get(dt_prg.weekday(), "")
     return f"{day_abbr} {dt_prg.day}. {dt_prg.month}. {dt_prg.year} {dt_prg.strftime('%H:%M')} SEČ"
+
+def format_age_short(ts_unix):
+    diff_min = max(0, int((datetime.now(ZoneInfo("UTC")).timestamp() - ts_unix) // 60))
+    if diff_min < 60:
+        return f"{diff_min}m"
+    diff_h = diff_min // 60
+    if diff_h < 24:
+        return f"{diff_h}h"
+    return f"{diff_h // 24}d"
 
 def clean_html_text(raw_html):
     if not raw_html:
@@ -834,6 +889,21 @@ def deduplicate_news_items(raw_all):
             deduped.append(cand)
     return deduped
 
+def tag_user_tickers(items, user_tickers):
+    if not user_tickers:
+        return items
+    # Delší tickery první, vyhýbáme se 1písmenným kolizím v běžném textu
+    valid_tkrs = sorted([tk for tk in user_tickers if len(tk) >= 2], key=len, reverse=True)
+    if not valid_tkrs:
+        return items
+    rx = re.compile(r"\b(" + "|".join(re.escape(tk) for tk in valid_tkrs) + r")\b")
+    for it in items:
+        if not it.get("ticker"):
+            m = rx.search(f"{it['title']} {it['summary']}".upper())
+            if m:
+                it["ticker"] = m.group(1)
+    return items
+
 @st.cache_data(ttl=3600, show_spinner=False)
 def resolve_ticker_company_name(sym):
     try:
@@ -874,17 +944,25 @@ def fetch_live_wire_feed(user_tickers_tuple):
     for src_name, url, tkey in WIRE_FEEDS:
         tasks.append((src_name, url, tkey, None))
 
-    for tkr in list(user_tickers_tuple):
+    user_list = list(user_tickers_tuple)
+    for tkr in user_list:
         yf_url = f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={tkr}®ion=US&lang=en-US"
         tasks.append((f"Watchlist ({tkr})", yf_url, "EQUITIES", tkr))
 
+    # Dávkový Google News fallback pro portfolio & watchlist (funguje i při blokaci Yahoo z cloudu)
+    for i in range(0, min(len(user_list), 24), 8):
+        chunk = user_list[i:i + 8]
+        q_wl = requests.utils.quote("(" + " OR ".join(f'"{tk}"' for tk in chunk) + ") (stock OR shares OR earnings) when:7d")
+        tasks.append(("Watchlist Wire", f"https://news.google.com/rss/search?q={q_wl}&hl=en-US&gl=US&ceid=US:en", "EQUITIES", None))
+
     raw_all = []
-    with ThreadPoolExecutor(max_workers=14) as ex:
+    with ThreadPoolExecutor(max_workers=16) as ex:
         futures = [ex.submit(parse_single_rss, s, u, tg, tk, 50) for (s, u, tg, tk) in tasks]
         for fut in as_completed(futures):
             raw_all.extend(fut.result())
 
-    return deduplicate_news_items(raw_all)[:600]
+    deduped = deduplicate_news_items(raw_all)[:650]
+    return tag_user_tickers(deduped, user_list)
 
 @st.cache_data(ttl=1800, show_spinner=False)
 def scrape_article_body(url, fallback_summary):
@@ -905,6 +983,40 @@ def scrape_article_body(url, fallback_summary):
     except Exception:
         pass
     return fallback_summary
+
+# --- BATCH AI SENTIMENT SCANNER (1-CLICK TOP 15) ---
+def batch_scan_headlines(items_slice, api_klic, provider, model_name):
+    lines = "\n".join([f"- ID:{it['id']} | {it['title']}" for it in items_slice])
+    prompt = f"""You are a quantitative S&P 500 sentiment engine.
+Score each headline below for its real market impact on the S&P 500 (-0.8000 to +0.8000) and impact level (HIGH, MED, LOW).
+Return ONLY valid JSON:
+{{"items": [{{"id": "...", "score": 0.0450, "impact": "MED"}}]}}
+
+Headlines:
+{lines}"""
+    try:
+        raw_out = call_llm_api(
+            [{"role": "user", "content": prompt}],
+            api_klic, provider, model_name,
+            temperature=0.05, timeout=30, max_tokens=1400, json_mode=True
+        )
+        parsed = parse_llm_json(raw_out)
+        res_map = {}
+        for row in parsed.get("items", []):
+            rid = str(row.get("id", "")).strip()
+            if not rid:
+                continue
+            try:
+                sc = float(row.get("score", 0.0))
+            except Exception:
+                sc = 0.0
+            imp = str(row.get("impact", "LOW")).upper().strip()
+            if imp not in ("HIGH", "MED", "LOW"):
+                imp = "LOW"
+            res_map[rid] = {"score": sc, "impact": imp}
+        return res_map, None
+    except Exception as e:
+        return {}, str(e)
 
 # --- 1-MINUTE MARKET REACTION ENGINE (T0 vs T0 + 30 MIN) ---
 @st.cache_data(ttl=300, show_spinner=False)
@@ -1114,7 +1226,7 @@ def render_news_card(card_obj):
         st.markdown(f"**{card_obj.get('title', '')}**")
         st.write(card_obj.get("full_text") or card_obj.get("summary") or "")
 
-# --- MARKET BRIEF GENERATOR (MULTI-SOURCE FALLBACK) ---
+# --- MARKET BRIEF GENERATOR ---
 @st.cache_data(ttl=600, show_spinner=False)
 def fetch_brief_news(query_str, is_ticker=True, user_tickers_tuple=()):
     collected = []
@@ -1364,18 +1476,21 @@ with tab_live:
                     st.rerun()
     else:
         fmap = _["filter_map"]
+        tmap = _["time_opts"]
         filter_keys = ["ALL", "WATCHLIST", "EQUITIES", "TRADE", "MACRO", "COMMODITIES"]
+        time_keys = ["ALL", "6H", "24H", "72H"]
 
-        c_top1, c_top2, c_top3 = st.columns([1.4, 2.2, 0.9])
+        c_top1, c_top2, c_top3, c_top4, c_top5 = st.columns([1.3, 0.9, 1.9, 1.0, 0.75])
         sel_filter_key = c_top1.selectbox(
-            _["filter_lbl"],
-            filter_keys,
-            format_func=lambda k: fmap[k],
-            label_visibility="collapsed"
+            _["filter_lbl"], filter_keys, format_func=lambda k: fmap[k], label_visibility="collapsed"
         )
-        q_raw = c_top2.text_input(_["search_lbl"], placeholder=_["search_ph"], label_visibility="collapsed").strip()
+        sel_time_key = c_top2.selectbox(
+            _["time_lbl"], time_keys, format_func=lambda k: tmap[k], label_visibility="collapsed"
+        )
+        q_raw = c_top3.text_input(_["search_lbl"], placeholder=_["search_ph"], label_visibility="collapsed").strip()
         q_filter = q_raw.lower()
-        if c_top3.button(_["refresh_btn"], use_container_width=True):
+        do_batch_scan = c_top4.button(_["scan_btn"], type="primary", use_container_width=True)
+        if c_top5.button(_["refresh_btn"], use_container_width=True):
             fetch_live_wire_feed.clear()
             fetch_ticker_specific_news.clear()
             fetch_brief_news.clear()
@@ -1415,6 +1530,53 @@ with tab_live:
             with st.spinner(_["spin_search"]):
                 wire_items = fetch_live_wire_feed(tuple(tickers))
 
+        custom_blocks = [w.strip().lower() for w in st.session_state.live_custom_block.split(",") if w.strip()]
+        now_ts = datetime.now(ZoneInfo("UTC")).timestamp()
+        time_cutoffs = {"6H": 6 * 3600, "24H": 24 * 3600, "72H": 72 * 3600}
+
+        search_regex = None
+        if q_filter:
+            terms = [re.escape(q_filter)]
+            if detected_company and detected_company.lower() != q_filter:
+                terms.append(re.escape(detected_company.lower()))
+            search_regex = re.compile(r"\b(?:" + "|".join(terms) + r")\b", re.IGNORECASE)
+
+        filtered_wire = []
+        for it in wire_items:
+            if it["id"] in st.session_state.live_hidden_ids:
+                continue
+            if custom_blocks and any(b in it["title"].lower() for b in custom_blocks):
+                continue
+            if sel_time_key in time_cutoffs and (now_ts - it["_ts"]) > time_cutoffs[sel_time_key]:
+                continue
+            if not detected_ticker:
+                if sel_filter_key == "WATCHLIST":
+                    tk_hit = (it.get("ticker") or "").upper()
+                    if tk_hit not in portfolio_set and tk_hit not in watchlist_set:
+                        continue
+                elif sel_filter_key != "ALL" and it.get("topic_key") != sel_filter_key:
+                    continue
+            if q_filter:
+                if detected_ticker and (it.get("ticker") or "").upper() == detected_ticker:
+                    pass
+                else:
+                    hay = f"{it['title']} {it['summary']} {it.get('ticker') or ''}"
+                    if search_regex and not search_regex.search(hay):
+                        continue
+            filtered_wire.append(it)
+
+        if do_batch_scan and filtered_wire:
+            to_scan = [it for it in filtered_wire[:15] if it["id"] not in st.session_state.live_quick_scores]
+            if to_scan:
+                with st.spinner(_["scan_spin"]):
+                    sc_map, sc_err = batch_scan_headlines(to_scan, api_key, model_provider, selected_model)
+                if sc_err:
+                    st.error(f"{_['err_ai']} {sc_err}")
+                else:
+                    st.session_state.live_quick_scores.update(sc_map)
+                    st.rerun()
+
+        # --- TELEMETRY & SENTIMENT BAR ---
         unique_analyzed = {}
         for k_cache, c_val in st.session_state.live_analyzed_cache.items():
             rid = c_val.get("raw_id")
@@ -1423,14 +1585,29 @@ with tab_live:
             if rid not in unique_analyzed or c_val.get("lang") == current_lang:
                 unique_analyzed[rid] = c_val
 
-        if unique_analyzed:
-            included_cards = [c for rid, c in unique_analyzed.items() if rid not in st.session_state.live_excluded_sentiment]
-            tot_sc = sum(float(c.get("sentiment_score", 0.0)) for c in included_cards)
-            cnt_sc = len(included_cards)
-            reg_lbl = "RISK-ON" if tot_sc > 0.02 else ("RISK-OFF" if tot_sc < -0.02 else "NEUTRAL")
-            st.info(_["session_stats"].format(cnt=cnt_sc, reg=reg_lbl, sc=tot_sc))
+        # Kombinovaný sentiment (detailní karty mají přednost před rychlým skenem)
+        combined_scores = {}
+        for rid, qv in st.session_state.live_quick_scores.items():
+            if rid not in st.session_state.live_excluded_sentiment:
+                combined_scores[rid] = float(qv.get("score", 0.0))
+        for rid, c_obj in unique_analyzed.items():
+            if rid not in st.session_state.live_excluded_sentiment:
+                combined_scores[rid] = float(c_obj.get("sentiment_score", 0.0))
 
-            with st.expander(_["sent_mgr_exp"], expanded=False):
+        tot_sc = sum(combined_scores.values())
+        cnt_sc = len(combined_scores)
+        reg_lbl = "RISK-ON" if tot_sc > 0.02 else ("RISK-OFF" if tot_sc < -0.02 else "NEUTRAL")
+        fresh_cnt = sum(1 for it in filtered_wire if (now_ts - it["_ts"]) <= 3 * 3600)
+        wl_cnt = sum(1 for it in wire_items if (it.get("ticker") or "").upper() in (portfolio_set | watchlist_set))
+
+        km1, km2, km3, km4 = st.columns(4)
+        km1.metric(_["m_total"], f"{len(filtered_wire)}")
+        km2.metric(_["m_fresh"], f"{fresh_cnt}")
+        km3.metric(_["m_wl"], f"{wl_cnt}")
+        km4.metric(_["m_sent"], f"{tot_sc:+.4f}", f"{reg_lbl} ({cnt_sc}x)", delta_color="off")
+
+        if unique_analyzed:
+            with st.expander(_["sent_mgr_exp"].format(cnt=len(unique_analyzed)), expanded=False):
                 for rid, c_obj in unique_analyzed.items():
                     is_in = rid not in st.session_state.live_excluded_sentiment
                     m1, m2 = st.columns([5.2, 1.2])
@@ -1446,35 +1623,6 @@ with tab_live:
                             st.session_state.live_excluded_sentiment.remove(rid)
                         st.rerun()
 
-        custom_blocks = [w.strip().lower() for w in st.session_state.live_custom_block.split(",") if w.strip()]
-
-        search_regex = None
-        if q_filter:
-            terms = [re.escape(q_filter)]
-            if detected_company and detected_company.lower() != q_filter:
-                terms.append(re.escape(detected_company.lower()))
-            search_regex = re.compile(r"\b(?:" + "|".join(terms) + r")\b", re.IGNORECASE)
-
-        filtered_wire = []
-        for it in wire_items:
-            if it["id"] in st.session_state.live_hidden_ids:
-                continue
-            if custom_blocks and any(b in it["title"].lower() for b in custom_blocks):
-                continue
-            if not detected_ticker:
-                if sel_filter_key == "WATCHLIST" and not it.get("ticker"):
-                    continue
-                elif sel_filter_key not in ("ALL", "WATCHLIST") and it.get("topic_key") != sel_filter_key:
-                    continue
-            if q_filter:
-                if detected_ticker and (it.get("ticker") or "").upper() == detected_ticker:
-                    pass
-                else:
-                    hay = f"{it['title']} {it['summary']} {it.get('ticker') or ''}"
-                    if search_regex and not search_regex.search(hay):
-                        continue
-            filtered_wire.append(it)
-
         if not filtered_wire:
             st.info(_["err_news"])
         else:
@@ -1483,23 +1631,41 @@ with tab_live:
 
             for it in shown_items:
                 cached_c = st.session_state.live_analyzed_cache.get(f"{it['id']}_{current_lang}") or unique_analyzed.get(it["id"])
+                quick_c = st.session_state.live_quick_scores.get(it["id"])
                 disp_title = cached_c["hlavni_nadpis"] if (cached_c and cached_c.get("lang") == current_lang) else it["title"]
                 pub_show = it["pub_en"] if current_lang == "EN" else it["pub_cz"]
-                tkr_badge = f" · `{it['ticker']}`" if it.get("ticker") else ""
+                age_tag = format_age_short(it["_ts"])
+
+                tk_u = (it.get("ticker") or "").upper()
+                if tk_u in portfolio_set:
+                    tkr_badge = f'  <span class="badge-ptf">PTF · {tk_u}</span>'
+                elif tk_u in watchlist_set:
+                    tkr_badge = f'  <span class="badge-wl">WL · {tk_u}</span>'
+                elif tk_u:
+                    tkr_badge = f'  ·  <b>{tk_u}</b>'
+                else:
+                    tkr_badge = ""
+
                 if cached_c:
                     sc = float(cached_c["sentiment_score"])
                     sc_col = "#22C55E" if sc > 0.005 else ("#EF4444" if sc < -0.005 else "#A1A1AA")
                     ex_note = f' <span style="color:#71717A;">{_["sent_excluded_tag"]}</span>' if it["id"] in st.session_state.live_excluded_sentiment else ""
-                    sc_html = f' · <span style="color:{sc_col}; font-weight:600;">{cached_c["kategorie"]} {sc:+.4f}</span>{ex_note}'
+                    sc_html = f'  ·  <span style="color:{sc_col}; font-weight:600;">{cached_c["kategorie"]} {sc:+.4f}</span>{ex_note}'
+                elif quick_c:
+                    sc = float(quick_c["score"])
+                    sc_col = "#22C55E" if sc > 0.005 else ("#EF4444" if sc < -0.005 else "#A1A1AA")
+                    imp_html = ' <span class="badge-imp-high">HIGH</span>' if quick_c.get("impact") == "HIGH" else ""
+                    topic_lbl = fmap.get(it.get("topic_key", "MARKET"), fmap["MARKET"])
+                    sc_html = f'  ·  <span style="color:#A1A1AA;">{topic_lbl}</span>  <span style="color:{sc_col}; font-weight:600;">{sc:+.4f}</span>{imp_html}'
                 else:
                     topic_lbl = fmap.get(it.get("topic_key", "MARKET"), fmap["MARKET"])
-                    sc_html = f' · <span style="color:#A1A1AA;">{topic_lbl}</span>'
+                    sc_html = f'  ·  <span style="color:#A1A1AA;">{topic_lbl}</span>'
 
                 r1, r2, r3 = st.columns([5.2, 1.2, 0.35])
                 with r1:
                     st.markdown(
                         f'<div class="news-feed-row">'
-                        f'<div class="news-time" style="margin-bottom:2px;">{pub_show}  ·  {it["source"]}{tkr_badge}{sc_html}</div>'
+                        f'<div class="news-time" style="margin-bottom:2px;"><b>{age_tag}</b>  ·  {pub_show}  ·  {it["source"]}{tkr_badge}{sc_html}</div>'
                         f'<div class="news-feed-title">{disp_title}</div>'
                         f'</div>',
                         unsafe_allow_html=True
