@@ -279,7 +279,7 @@ t = {
         "btn_save": "Uložit do Archivu (GitHub)",
         "saved_ok": "Uloženo do Archivu a synchronizováno na GitHub.",
         "already_saved": "Již uloženo v Archivu.",
-        "spin_search": "Stahování tržních zpráv z CNBC, WSJ, MarketWatch, Seeking Alpha, Investing.com, Reuters, Yahoo & Watchlistu...",
+        "spin_search": "Stahování tržních zpráv z CNBC, WSJ, MarketWatch, Seeking Alpha, Investing.com, Fed, Reuters, Yahoo & Watchlistu...",
         "spin_ticker_search": "Stahování čerstvých zpráv přímo pro {tkr}...",
         "spin_ai": "AI analyzuje zprávu, počítá S&P 500 skóre a měří minutovou reakci trhu...",
         "spin_chat": "AI formuluje odpověď...",
@@ -377,7 +377,7 @@ t = {
         "btn_save": "Save to Archive (GitHub)",
         "saved_ok": "Saved to Archive and synced to GitHub.",
         "already_saved": "Already saved in Archive.",
-        "spin_search": "Fetching market news from CNBC, WSJ, MarketWatch, Seeking Alpha, Investing.com, Reuters, Yahoo & Watchlist...",
+        "spin_search": "Fetching market news from CNBC, WSJ, MarketWatch, Seeking Alpha, Investing.com, Fed, Reuters, Yahoo & Watchlist...",
         "spin_ticker_search": "Fetching live news directly for {tkr}...",
         "spin_ai": "AI is analyzing article, scoring S&P 500 impact & checking 1m prices...",
         "spin_chat": "AI is formulating response...",
@@ -647,6 +647,7 @@ def call_llm_api(messages, api_klic, provider, model_name, temperature=0.15, tim
 # --- MULTI-SOURCE REAL-TIME NEWS ENGINE (STRICT MARKET FILTERING) ---
 WIRE_FEEDS = [
     ("CNBC Top News", "https://www.cnbc.com/id/100003114/device/rss/rss.html", "MARKET"),
+    ("CNBC World Markets", "https://www.cnbc.com/id/15837362/device/rss/rss.html", "MARKET"),
     ("CNBC Finance", "https://www.cnbc.com/id/10000664/device/rss/rss.html", "EQUITIES"),
     ("CNBC Economy", "https://www.cnbc.com/id/20910258/device/rss/rss.html", "MACRO"),
     ("CNBC Earnings", "https://www.cnbc.com/id/15839135/device/rss/rss.html", "EQUITIES"),
@@ -663,7 +664,11 @@ WIRE_FEEDS = [
     ("Investing.com Economy", "https://www.investing.com/rss/news_14.rss", "MACRO"),
     ("Investing.com Commodities", "https://www.investing.com/rss/news_11.rss", "COMMODITIES"),
     ("Yahoo Finance", "https://finance.yahoo.com/news/rssindex", "MARKET"),
-    ("Reuters / Bloomberg Wire", "https://news.google.com/rss/search?q=(site:reuters.com+OR+site:bloomberg.com)+(stocks+OR+Fed+OR+tariffs+OR+oil+OR+gold)+when:2d&hl=en-US&gl=US&ceid=US:en", "MARKET")
+    ("Federal Reserve", "https://www.federalreserve.gov/feeds/press_all.xml", "MACRO"),
+    ("Reuters / Bloomberg Wire", "https://news.google.com/rss/search?q=(site:reuters.com+OR+site:bloomberg.com)+(stocks+OR+Fed+OR+tariffs+OR+oil+OR+gold)+when:2d&hl=en-US&gl=US&ceid=US:en", "MARKET"),
+    ("Google News Markets", "https://news.google.com/rss/search?q=(stocks+OR+S%26P+500+OR+Nasdaq+OR+Wall+Street)+when:3d&hl=en-US&gl=US&ceid=US:en", "MARKET"),
+    ("Google News Macro", "https://news.google.com/rss/search?q=(Fed+OR+inflation+OR+CPI+OR+interest+rates+OR+treasury)+when:3d&hl=en-US&gl=US&ceid=US:en", "MACRO"),
+    ("Google News Equities", "https://news.google.com/rss/search?q=(earnings+OR+guidance+OR+Nvidia+OR+Apple+OR+Amazon)+when:3d&hl=en-US&gl=US&ceid=US:en", "EQUITIES")
 ]
 
 BLOCKED_URL_SECTIONS = (
@@ -673,8 +678,8 @@ BLOCKED_URL_SECTIONS = (
 )
 
 DEFAULT_NOISE_PATTERNS = (
-    "why ", "3 stocks to", "2 stocks to", "5 stocks to", "motley fool", "investorplace",
-    "prediction:", "401(k)", "roth ira", "social security check", "i'm in my", "i am in my",
+    "3 stocks to", "2 stocks to", "5 stocks to", "motley fool", "investorplace",
+    "401(k)", "roth ira", "social security check", "i'm in my", "i am in my",
     "should i ", "am i a ", "my son", "my daughter", "my husband", "my wife", "my brother",
     "my sister", "my mom", "my dad", "my parents", "my family", "dying mother", "dying father",
     "in hospital", "inheritance", "estate planning", "divorce", "wedding", "credit card",
@@ -762,7 +767,7 @@ def classify_topic_key(title_lower, default_key):
         return "EQUITIES"
     return default_key
 
-def parse_single_rss(source_name, url, default_key, matched_ticker=None, max_items=25):
+def parse_single_rss(source_name, url, default_key, matched_ticker=None, max_items=50):
     items_out = []
     try:
         resp = requests.get(url, headers=get_headers(is_html=False), timeout=10)
@@ -815,7 +820,7 @@ def deduplicate_news_items(raw_all):
         is_dup = False
         for ex_item in deduped:
             sim = SequenceMatcher(None, c_low[:75], ex_item["title"].lower()[:75]).ratio()
-            if sim > 0.72:
+            if sim > 0.80:
                 is_dup = True
                 if "news.google.com" in ex_item["link"] and "news.google.com" not in cand["link"]:
                     ex_item["link"] = cand["link"]
@@ -857,11 +862,11 @@ def fetch_ticker_specific_news(sym, company_name=None):
 
     raw_tkr = []
     with ThreadPoolExecutor(max_workers=4) as ex:
-        futures = [ex.submit(parse_single_rss, s, u, tg, tk, 30) for (s, u, tg, tk) in tasks]
+        futures = [ex.submit(parse_single_rss, s, u, tg, tk, 50) for (s, u, tg, tk) in tasks]
         for fut in as_completed(futures):
             raw_tkr.extend(fut.result())
 
-    return deduplicate_news_items(raw_tkr)[:60]
+    return deduplicate_news_items(raw_tkr)[:100]
 
 @st.cache_data(ttl=300, show_spinner=False)
 def fetch_live_wire_feed(user_tickers_tuple):
@@ -874,21 +879,12 @@ def fetch_live_wire_feed(user_tickers_tuple):
         tasks.append((f"Watchlist ({tkr})", yf_url, "EQUITIES", tkr))
 
     raw_all = []
-    with ThreadPoolExecutor(max_workers=12) as ex:
-        futures = [ex.submit(parse_single_rss, s, u, tg, tk, 25) for (s, u, tg, tk) in tasks]
+    with ThreadPoolExecutor(max_workers=14) as ex:
+        futures = [ex.submit(parse_single_rss, s, u, tg, tk, 50) for (s, u, tg, tk) in tasks]
         for fut in as_completed(futures):
             raw_all.extend(fut.result())
 
-    if len(raw_all) < 10:
-        fallback_urls = [
-            ("Google News Markets", "https://news.google.com/rss/search?q=(stocks+OR+S%26P+500+OR+Nasdaq+OR+Wall+Street)+when:3d&hl=en-US&gl=US&ceid=US:en", "MARKET"),
-            ("Google News Macro", "https://news.google.com/rss/search?q=(Fed+OR+inflation+OR+CPI+OR+interest+rates+OR+treasury)+when:3d&hl=en-US&gl=US&ceid=US:en", "MACRO"),
-            ("Google News Equities", "https://news.google.com/rss/search?q=(earnings+OR+guidance+OR+Nvidia+OR+Apple+OR+Amazon)+when:3d&hl=en-US&gl=US&ceid=US:en", "EQUITIES"),
-        ]
-        for src_name, url, tkey in fallback_urls:
-            raw_all.extend(parse_single_rss(src_name, url, tkey, None, max_items=30))
-
-    return deduplicate_news_items(raw_all)[:350]
+    return deduplicate_news_items(raw_all)[:600]
 
 @st.cache_data(ttl=1800, show_spinner=False)
 def scrape_article_body(url, fallback_summary):
@@ -1200,7 +1196,7 @@ def fetch_brief_news(query_str, is_ticker=True, user_tickers_tuple=()):
     final_list = []
     for row in collected:
         t_low = row["title"].lower()
-        if any(SequenceMatcher(None, t_low[:70], ex["title"].lower()[:70]).ratio() > 0.72 for ex in final_list):
+        if any(SequenceMatcher(None, t_low[:70], ex["title"].lower()[:70]).ratio() > 0.80 for ex in final_list):
             continue
         row.pop("_ts", None)
         final_list.append(row)
